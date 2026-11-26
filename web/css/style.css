@@ -596,7 +596,7 @@ a:focus-visible {
 .minimap-panel {
   position: absolute;
   left: 10px;
-  bottom: 122px;
+  bottom: 10px;
   background: rgba(13, 21, 32, 0.92);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
@@ -625,10 +625,12 @@ a:focus-visible {
 /* Bottom 12-Lens Dock */
 .lens-dock {
   position: absolute;
-  left: 50%;
+  left: 254px;
+  right: 10px;
   bottom: 10px;
-  transform: translateX(-50%);
-  max-width: calc(100% - 20px);
+  width: fit-content;
+  margin: 0 auto;
+  max-width: calc(100% - 264px);
   background: rgba(13, 21, 32, 0.93);
   backdrop-filter: blur(8px);
   border: 1px solid var(--border-subtle);
