@@ -694,11 +694,17 @@ export function initPanels(app) {
       }
     }
 
-    // 4. Build Menu
+    // 4. Build Menu (memoized by hex/ownership/affordability so ticks never detach mid-click)
     if (el.inspectorBuildCard) {
       const canBuildOnHex = Boolean(hex && !hex.water && ownerIso === sim.playerIso3);
       const nat = sim.nations?.[sim.playerIso3];
-      el.inspectorBuildCard.innerHTML = `
+      const affordMask = Object.values(STRUCTURE_CATALOG)
+        .map((s) => ((nat?.treasuryB ?? 0) >= s.costB ? "1" : "0"))
+        .join("");
+      const buildSig = `${hex?.id ?? "none"}:${canBuildOnHex ? "1" : "0"}:${affordMask}`;
+      if (el.inspectorBuildCard.dataset.buildSig !== buildSig) {
+        el.inspectorBuildCard.dataset.buildSig = buildSig;
+        el.inspectorBuildCard.innerHTML = `
         <div class="card-head">
           <h3>Construct Infrastructure</h3>
           <span class="muted" style="font-size:10.5px;">${canBuildOnHex ? `Target: Hex #${hex.id}` : "Select owned land hex"}</span>
@@ -731,6 +737,7 @@ export function initPanels(app) {
             .join("")}
         </div>
       `;
+      }
     }
 
     // 5. Forces & Deployment
