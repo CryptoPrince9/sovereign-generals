@@ -46,8 +46,8 @@ function makeMockCtx() {
     rect(x, y, w, h) { record("rect", [x, y, w, h]); },
     fillRect(x, y, w, h) { record("fillRect", [x, y, w, h]); },
     strokeRect(x, y, w, h) { record("strokeRect", [x, y, w, h]); },
-    fill() { record("fill", []); },
-    stroke() { record("stroke", []); },
+    fill() { record("fill", [this.fillStyle]); },
+    stroke() { record("stroke", [this.strokeStyle]); },
     fillText(txt, x, y) { record("fillText", [txt, x, y]); },
     strokeText(txt, x, y) { record("strokeText", [txt, x, y]); },
     measureText(txt) { return { width: String(txt).length * 7 }; },
@@ -356,4 +356,53 @@ test("equalEarthKm aligns with hex_world.json and full 90-country render runs cl
   const ctxOverlay = makeMockCtx();
   drawOverlay(ctxOverlay, screenVp, ws, null, { selectedCountryIso3: "EGY", nowMs: 5000 });
   assert.ok(ctxOverlay.calls.length > 10);
+});
+
+test("drawOverlay renders chokepoint rings as open (#38bdf8), toll (#f59e0b), and blockaded (#ef4444) even when cp.toll_base > 0", () => {
+  const { worldState } = makeRenderFixture();
+  // Ensure static chokepoint has toll_base > 0
+  assert.ok(worldState.chokepoints[0].toll_base > 0);
+
+  const cam = new Camera({ width: 1000, height: 700, minZoom: 0.03, maxZoom: 3.0 });
+  cam.fitBounds({ minX: -250, maxX: 300, minY: -200, maxY: 200 }, 40);
+  const screenVp = cam.computeScreenViewport(1);
+
+  const strokeColorsOf = (sim) => {
+    const ctx = makeMockCtx();
+    drawOverlay(ctx, screenVp, worldState, sim, { nowMs: 1000 });
+    return ctx.calls.filter((c) => c.name === "stroke").map((c) => c.args[0]);
+  };
+
+  // 1. simState === null -> open (#38bdf8), NOT toll (#f59e0b)
+  const openNull = strokeColorsOf(null);
+  assert.ok(openNull.includes("#38bdf8"), `Expected #38bdf8 open ring when simState is null, got ${openNull}`);
+  assert.ok(!openNull.includes("#f59e0b"), "Expected no toll ring when simState is null");
+
+  // 2. tollActive: false & tollRevenueB: 0 -> open (#38bdf8)
+  const openExplicit = strokeColorsOf({
+    chokepoints: { Suez: { id: "Suez", name: "Suez", tollActive: false, tollRevenueB: 0, blockadedBy: null } },
+  });
+  assert.ok(openExplicit.includes("#38bdf8"));
+  assert.ok(!openExplicit.includes("#f59e0b"));
+
+  // 3a. tollActive: true -> toll (#f59e0b)
+  const tollActive = strokeColorsOf({
+    chokepoints: { Suez: { id: "Suez", name: "Suez", tollActive: true, tollRevenueB: 0, blockadedBy: null } },
+  });
+  assert.ok(tollActive.includes("#f59e0b"));
+  assert.ok(!tollActive.includes("#38bdf8"));
+
+  // 3b. tollRevenueB > 0 -> toll (#f59e0b)
+  const tollRev = strokeColorsOf({
+    chokepoints: { Suez: { id: "Suez", name: "Suez", tollActive: false, tollRevenueB: 0.4, blockadedBy: null } },
+  });
+  assert.ok(tollRev.includes("#f59e0b"));
+
+  // 4. blockadedBy set -> blockaded (#ef4444)
+  const blockaded = strokeColorsOf({
+    chokepoints: { Suez: { id: "Suez", name: "Suez", tollActive: true, tollRevenueB: 1.0, blockadedBy: "EGY" } },
+  });
+  assert.ok(blockaded.includes("#ef4444"));
+  assert.ok(!blockaded.includes("#f59e0b"));
+  assert.ok(!blockaded.includes("#38bdf8"));
 });

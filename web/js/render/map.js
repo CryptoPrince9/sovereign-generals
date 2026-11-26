@@ -747,7 +747,7 @@ export function drawOverlay(ctx, vp, worldState, simState = null, uiState = {}) 
       const [cx, cy] = worldToCanvas(h.x_km, h.y_km, vp);
       const cpState = simState?.chokepoints?.[cp.name] ?? simState?.chokepoints?.[cp.id] ?? null;
       const isBlockaded = Boolean(cpState?.blockaded || cpState?.blockadedBy);
-      const isToll = !isBlockaded && Boolean(cpState?.tollActive || (cpState?.tollRevenueB ?? 0) > 0 || (cp.toll_base ?? 0) > 0);
+      const isToll = !isBlockaded && Boolean(cpState?.tollActive || (cpState?.tollRevenueB ?? 0) > 0);
 
       const ringR = clamp(hexR * 0.34, 6, 13) + (isBlockaded ? pulse * 3 : 0);
       ctx.strokeStyle = isBlockaded ? "#ef4444" : isToll ? "#f59e0b" : "#38bdf8";
