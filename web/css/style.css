@@ -376,11 +376,21 @@ a:focus-visible {
   cursor: crosshair;
 }
 
-/* Floating Promotions Bar */
-.floating-bar {
+/* Floating Left Stack: Promotions Bar + Alert Pills */
+.floating-left-stack {
   position: absolute;
   top: 10px;
   left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: min(440px, calc(100% - 365px));
+  z-index: 6;
+  pointer-events: none;
+}
+
+.floating-bar {
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -389,9 +399,8 @@ a:focus-visible {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
   padding: 8px 10px;
-  max-width: 440px;
+  width: 100%;
   box-shadow: var(--shadow);
-  z-index: 5;
 }
 
 .promo-header {
@@ -1552,4 +1561,141 @@ a:focus-visible {
     padding: 0 !important;
     overflow: visible !important;
   }
+}
+
+/* Executive Yield Buttons, Alert Pills, Sparklines & War Room */
+.yield-chip-btn {
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.yield-chip-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--gold);
+}
+
+.exec-alerts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  pointer-events: auto;
+}
+
+.alert-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(13, 21, 32, 0.94);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: transform 100ms ease, border-color 120ms ease;
+}
+
+.alert-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold-bright);
+}
+
+.alert-pill.danger {
+  border-color: rgba(248, 113, 113, 0.8);
+  background: rgba(127, 29, 29, 0.72);
+}
+
+.alert-pill.warn {
+  border-color: rgba(245, 158, 11, 0.75);
+  background: rgba(120, 53, 15, 0.65);
+}
+
+.alert-pill.ok {
+  border-color: rgba(52, 211, 153, 0.75);
+  background: rgba(6, 78, 59, 0.65);
+}
+
+.alert-pill.info {
+  border-color: rgba(56, 189, 248, 0.75);
+}
+
+.sparkline-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sparkline-box {
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.sparkline-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.milestone-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+}
+
+.war-room-card {
+  background: rgba(127, 29, 29, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.warscore-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.35) 0%, rgba(100, 116, 139, 0.35) 50%, rgba(16, 185, 129, 0.35) 100%);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+
+.warscore-mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #e2e8f0;
+  opacity: 0.7;
+}
+
+.warscore-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transition: left 180ms ease, width 180ms ease;
+}
+
+.tooltip-combat {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(249, 115, 22, 0.45);
+  font-size: 10.5px;
 }

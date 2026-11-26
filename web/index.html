@@ -28,9 +28,10 @@
       </div>
 
       <div id="hud-yields" class="topbar-yields" aria-label="National Yields">
-        <div class="yield-chip" title="Sovereign Treasury Reserves ($B)">
+        <div class="yield-chip" title="Sovereign Treasury Reserves ($B) &amp; Net Weekly Cashflow">
           <span class="yield-label">Treasury</span>
           <span id="hud-treasury" class="yield-val mono">--</span>
+          <span id="hud-treasury-delta" class="status-pill ok">+0.0/wk</span>
         </div>
         <div class="yield-chip" id="hud-power-chip" title="Total Owned Power Produced vs Required (MW)">
           <span class="yield-label">Power Grid</span>
@@ -57,6 +58,14 @@
           <span class="yield-label">FX Stress</span>
           <span id="hud-fx" class="yield-val mono">--</span>
         </div>
+        <button id="hud-grade-chip" class="yield-chip yield-chip-btn" type="button" title="Live Leadership Rating (Click for Economy, Victory Progress &amp; Scorecard)">
+          <span class="yield-label">Leadership</span>
+          <span id="hud-grade" class="status-pill ok">B</span>
+        </button>
+        <button id="hud-war-chip" class="yield-chip yield-chip-btn hidden" type="button" title="Active Warscore (Click to open War Room)">
+          <span class="yield-label">Warscore</span>
+          <span id="hud-war-badge" class="status-pill danger">0%</span>
+        </button>
       </div>
 
       <div class="topbar-controls">
@@ -80,16 +89,21 @@
       <section id="map-stage" aria-label="Tactical Hex Map">
         <canvas id="map-canvas"></canvas>
 
-        <!-- General Promotions & Crisis Queue Bar -->
-        <div id="promotions-bar" class="floating-bar">
-          <div class="promo-header">
-            <span class="promo-title">Doctrine Promotions</span>
-            <span id="promo-cp-badge" class="cp-badge mono">1 CP</span>
+        <!-- Top-Left Command Stack: Doctrine Promotions + Actionable Alert Pills -->
+        <div class="floating-left-stack">
+          <div id="promotions-bar" class="floating-bar">
+            <div class="promo-header">
+              <span class="promo-title">Doctrine Promotions</span>
+              <span id="promo-cp-badge" class="cp-badge mono">1 CP</span>
+            </div>
+            <div id="promotions-tiers" class="promo-tiers"></div>
+            <button id="btn-open-crises" class="btn btn-crisis hidden" type="button">
+              ⚠ <span id="crisis-queue-count">0</span> Live Crisis
+            </button>
           </div>
-          <div id="promotions-tiers" class="promo-tiers"></div>
-          <button id="btn-open-crises" class="btn btn-crisis hidden" type="button">
-            ⚠ <span id="crisis-queue-count">0</span> Live Crisis
-          </button>
+
+          <!-- Actionable Strategic Alert Pills (Victoria 3 / Stellaris pattern) -->
+          <div id="exec-alerts-bar" class="exec-alerts-bar hidden" aria-label="Strategic Action Alerts"></div>
         </div>
 
         <!-- Move Order Active Banner -->
@@ -143,9 +157,10 @@
       <!-- Right Command Sidebar -->
       <aside id="sidebar" aria-label="Country &amp; Command Inspector">
         <nav class="sidebar-tabs" role="tablist">
-          <button class="sidebar-tab active" data-tab="inspector" type="button" role="tab" aria-selected="true">Inspector &amp; Build</button>
-          <button class="sidebar-tab" data-tab="diplomacy" type="button" role="tab" aria-selected="false">Diplomacy &amp; Union</button>
-          <button class="sidebar-tab" data-tab="crises" type="button" role="tab" aria-selected="false">Crises &amp; Log</button>
+          <button class="sidebar-tab active" data-tab="inspector" type="button" role="tab" aria-selected="true">Inspector</button>
+          <button class="sidebar-tab" data-tab="briefing" type="button" role="tab" aria-selected="false">Economy &amp; Pulse</button>
+          <button class="sidebar-tab" data-tab="diplomacy" type="button" role="tab" aria-selected="false">Diplomacy &amp; War</button>
+          <button class="sidebar-tab" data-tab="crises" type="button" role="tab" aria-selected="false">Crises</button>
         </nav>
 
         <div class="sidebar-body">
@@ -157,7 +172,14 @@
             <div id="inspector-forces-card" class="panel-card"></div>
           </section>
 
+          <section id="tab-briefing" class="tab-panel">
+            <div id="briefing-economy-card" class="panel-card"></div>
+            <div id="briefing-leadership-card" class="panel-card"></div>
+            <div id="briefing-alerts-card" class="panel-card"></div>
+          </section>
+
           <section id="tab-diplomacy" class="tab-panel">
+            <div id="diplo-war-room-card" class="panel-card"></div>
             <div class="panel-card">
               <div class="card-head">
                 <h3>Diplomatic Target</h3>

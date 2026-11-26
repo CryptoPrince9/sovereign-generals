@@ -790,8 +790,50 @@ export function drawOverlay(ctx, vp, worldState, simState = null, uiState = {}) 
     ctx.fill();
   }
 
-  // 4. Animated Task Force badges
+  // 4. Tactical movement route arrows & Animated Task Force badges
   const units = simState?.units ?? [];
+  const playerIso = simState?.playerIso3 ?? null;
+  for (const u of units) {
+    if (u.ownerIso3 !== playerIso && uiState?.selectedUnitId !== u.id) continue;
+    if (!Array.isArray(u.pathQueue) || u.pathQueue.length === 0) continue;
+
+    const finalIdx = u.pathQueue[u.pathQueue.length - 1];
+    const finalOwner = ownerByHex[finalIdx];
+    const isAttackRoute = Boolean(
+      finalOwner &&
+      finalOwner !== u.ownerIso3 &&
+      simState?.nations?.[u.ownerIso3]?.atWarWith?.includes(finalOwner)
+    );
+    const strokeCol = isAttackRoute ? "rgba(249, 115, 22, 0.9)" : "rgba(56, 189, 248, 0.85)";
+    const startH = hexes[u.hexIdx];
+    if (!startH) continue;
+
+    let prevPt = worldToCanvas(startH.x_km, startH.y_km, vp);
+    ctx.save();
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = uiState?.selectedUnitId === u.id ? 2.6 : 1.7;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(prevPt[0], prevPt[1]);
+    for (const qIdx of u.pathQueue) {
+      const qh = hexes[qIdx];
+      if (!qh) continue;
+      const nextPt = worldToCanvas(qh.x_km, qh.y_km, vp);
+      ctx.lineTo(nextPt[0], nextPt[1]);
+      prevPt = nextPt;
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Destination beacon ring
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(prevPt[0], prevPt[1], clamp(hexR * 0.28, 5, 11), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   for (const u of units) {
     const h = hexes[u.hexIdx];
     if (!h) continue;

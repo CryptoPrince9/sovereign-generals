@@ -5,7 +5,45 @@
 
 import { LENSES, LENS_MAP } from "../world.js";
 import { equalEarthKm } from "../render/map.js";
-import { STRUCTURE_CATALOG, UNIT_CATALOG, PROMOTION_CATALOG, canControlChokepoint } from "../sim/engine.js";
+import {
+  STRUCTURE_CATALOG,
+  UNIT_CATALOG,
+  PROMOTION_CATALOG,
+  canControlChokepoint,
+  estimateCombatForecast,
+  computeExecutiveStatus,
+} from "../sim/engine.js";
+
+/**
+ * Render an inline dependency-free SVG sparkline from numeric series values.
+ * @param {number[]} values
+ * @param {object} [opts]
+ * @returns {string}
+ */
+export function buildSparklineSvg(values, { width = 160, height = 34, stroke = "#34d399" } = {}) {
+  const nums = (Array.isArray(values) ? values : []).map(Number).filter(Number.isFinite);
+  if (nums.length < 2) {
+    return `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" aria-hidden="true"><line x1="2" y1="${height / 2}" x2="${width - 2}" y2="${height / 2}" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.5"/></svg>`;
+  }
+  const lo = Math.min(...nums);
+  const hi = Math.max(...nums);
+  const span = Math.max(1e-6, hi - lo);
+  const pad = 3;
+  const pts = nums
+    .map((v, i) => {
+      const x = pad + (i / (nums.length - 1)) * (width - pad * 2);
+      const y = height - pad - ((v - lo) / span) * (height - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+  const lastPt = pts.split(" ").pop().split(",");
+  return `
+    <svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" aria-hidden="true">
+      <polyline fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+      <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="2.6" fill="${stroke}" />
+    </svg>
+  `;
+}
 
 const HTML_ESCAPE_MAP = {
   "&": "&amp;",
@@ -115,6 +153,7 @@ export function initPanels(app) {
     hudWeek: document.getElementById("hud-week"),
     hudSyncBadge: document.getElementById("hud-sync-badge"),
     hudTreasury: document.getElementById("hud-treasury"),
+    hudTreasuryDelta: document.getElementById("hud-treasury-delta"),
     hudPowerChip: document.getElementById("hud-power-chip"),
     hudPower: document.getElementById("hud-power"),
     hudPowerBadge: document.getElementById("hud-power-badge"),
@@ -123,6 +162,11 @@ export function initPanels(app) {
     hudScience: document.getElementById("hud-science"),
     hudForces: document.getElementById("hud-forces"),
     hudFx: document.getElementById("hud-fx"),
+    hudGradeChip: document.getElementById("hud-grade-chip"),
+    hudGrade: document.getElementById("hud-grade"),
+    hudWarChip: document.getElementById("hud-war-chip"),
+    hudWarBadge: document.getElementById("hud-war-badge"),
+    execAlertsBar: document.getElementById("exec-alerts-bar"),
     btnOpenLauncher: document.getElementById("btn-open-launcher"),
     btnSyncLive: document.getElementById("btn-sync-live"),
     btnAlmanac: document.getElementById("btn-almanac"),
@@ -157,6 +201,10 @@ export function initPanels(app) {
     inspectorHubsCard: document.getElementById("inspector-hubs-card"),
     inspectorBuildCard: document.getElementById("inspector-build-card"),
     inspectorForcesCard: document.getElementById("inspector-forces-card"),
+    briefingEconomyCard: document.getElementById("briefing-economy-card"),
+    briefingLeadershipCard: document.getElementById("briefing-leadership-card"),
+    briefingAlertsCard: document.getElementById("briefing-alerts-card"),
+    diploWarRoomCard: document.getElementById("diplo-war-room-card"),
     diploTargetSelect: document.getElementById("diplo-target-select"),
     diploTargetCard: document.getElementById("diplo-target-card"),
     diploPathsCard: document.getElementById("diplo-paths-card"),
@@ -369,6 +417,29 @@ export function initPanels(app) {
     if (el.hudCountryName) el.hudCountryName.textContent = c?.name ?? playerIso;
     if (el.hudWeek) el.hudWeek.textContent = `Wk ${sim.tickWeek}`;
     if (el.hudTreasury) el.hudTreasury.textContent = fmtCompactMoneyB(nat?.treasuryB ?? 0);
+
+    const exec = computeExecutiveStatus(sim, world);
+    const netB = Number(exec?.budget?.netB ?? 0);
+    if (el.hudTreasuryDelta) {
+      el.hudTreasuryDelta.textContent = `${netB >= 0 ? "+" : ""}${netB.toFixed(2)}/wk`;
+      el.hudTreasuryDelta.className = `status-pill ${netB >= 0 ? "ok" : "danger"}`;
+    }
+    if (el.hudGrade && exec?.scorecard) {
+      const g = exec.scorecard.overallGrade;
+      el.hudGrade.textContent = g;
+      el.hudGrade.className = `status-pill ${g === "S" || g === "A" || g === "B" ? "ok" : "danger"}`;
+    }
+    if (el.hudWarChip && el.hudWarBadge) {
+      const wars = exec?.wars ?? [];
+      if (wars.length > 0) {
+        const primary = wars[0];
+        el.hudWarChip.classList.remove("hidden");
+        el.hudWarBadge.textContent = `${wars.length} · ${primary.warScorePct >= 0 ? "+" : ""}${primary.warScorePct}%`;
+        el.hudWarBadge.className = `status-pill ${primary.warScorePct >= 10 ? "ok" : "danger"}`;
+      } else {
+        el.hudWarChip.classList.add("hidden");
+      }
+    }
     if (el.hudPower) el.hudPower.textContent = `${fmtMw(totalPowerMw)}/${fmtMw(totalDemandMw)} MW`;
     if (el.hudPowerChip) el.hudPowerChip.classList.toggle("warning", anyBrownout);
     if (el.hudPowerBadge) {
@@ -718,12 +789,205 @@ export function initPanels(app) {
     }
   }
 
+  function renderExecAlerts() {
+    if (!el.execAlertsBar) return;
+    const sim = app.simState;
+    const world = app.worldState;
+    if (!sim || !world) {
+      el.execAlertsBar.classList.add("hidden");
+      el.execAlertsBar.innerHTML = "";
+      return;
+    }
+    const exec = computeExecutiveStatus(sim, world);
+    const alerts = exec?.alerts ?? [];
+    if (alerts.length === 0) {
+      el.execAlertsBar.classList.add("hidden");
+      el.execAlertsBar.innerHTML = "";
+      return;
+    }
+    el.execAlertsBar.classList.remove("hidden");
+    el.execAlertsBar.innerHTML = alerts
+      .map(
+        (al) => `
+        <button
+          class="alert-pill ${esc(al.level)}"
+          type="button"
+          data-alert-action="${esc(al.action)}"
+          ${typeof al.hexIdx === "number" ? `data-alert-hex="${al.hexIdx}"` : ""}
+          ${al.targetIso3 ? `data-alert-iso="${esc(al.targetIso3)}"` : ""}
+          title="${esc(al.sublabel)}"
+        >
+          <span>${esc(al.icon)}</span>
+          <span>${esc(al.label)}</span>
+        </button>
+      `
+      )
+      .join("");
+  }
+
+  function renderBriefingTab() {
+    const sim = app.simState;
+    const world = app.worldState;
+    if (!sim || !world) return;
+    const exec = computeExecutiveStatus(sim, world);
+    const b = exec.budget;
+    const sc = exec.scorecard;
+    const series = exec.historySeries;
+
+    if (el.briefingEconomyCard) {
+      const gdpSeries = series.map((pt) => pt.gdpB);
+      const netSeries = series.map((pt) => pt.netB);
+      const economyVerdict =
+        b.netB > 0 && sc.gdpGrowthPct >= 0
+          ? `<span class="prov-badge tag-live">EXPANDING (+${sc.gdpGrowthPct}% GDP)</span>`
+          : b.netB < 0
+            ? `<span class="prov-badge tag-fail">FISCAL DEFICIT</span>`
+            : `<span class="prov-badge tag-curated">STEADY BASELINE</span>`;
+      el.briefingEconomyCard.innerHTML = `
+        <div class="card-head">
+          <h3>National Economic Pulse</h3>
+          ${economyVerdict}
+        </div>
+        <div class="kv-grid">
+          <div class="kv-box"><span class="kv-label">Weekly Tax &amp; Infra Rev</span><span class="kv-val mono" style="color:var(--emerald);">+${fmtCompactMoneyB(b.revenueB)}</span></div>
+          <div class="kv-box"><span class="kv-label">Force Upkeep &amp; War Burn</span><span class="kv-val mono" style="color:${b.upkeepB + b.warBurnB > 0 ? "var(--amber)" : "var(--text-primary)"};">-${fmtCompactMoneyB(b.upkeepB + b.warBurnB)}</span></div>
+          <div class="kv-box"><span class="kv-label">Net Weekly Cashflow</span><span class="kv-val mono" style="color:${b.netB >= 0 ? "var(--emerald)" : "var(--danger)"};">${b.netB >= 0 ? "+" : ""}${b.netB.toFixed(2)}B/wk</span></div>
+          <div class="kv-box"><span class="kv-label">Output &amp; Science Flow</span><span class="kv-val mono">${fmtCompactMoneyB(b.gdpFlowWk)}/wk · +${Number(b.scienceWk ?? 0).toFixed(1)} Sci</span></div>
+        </div>
+        <div class="sparkline-grid">
+          <div class="sparkline-box">
+            <div class="sparkline-head"><span>GDP Trend (${series.length}w)</span><strong class="mono">${sc.gdpGrowthPct >= 0 ? "+" : ""}${sc.gdpGrowthPct}%</strong></div>
+            ${buildSparklineSvg(gdpSeries, { stroke: sc.gdpGrowthPct >= 0 ? "#34d399" : "#f87171" })}
+          </div>
+          <div class="sparkline-box">
+            <div class="sparkline-head"><span>Net Cashflow (${series.length}w)</span><strong class="mono">${b.netB >= 0 ? "+" : ""}${b.netB.toFixed(2)}B</strong></div>
+            ${buildSparklineSvg(netSeries, { stroke: b.netB >= 0 ? "#38bdf8" : "#f59e0b" })}
+          </div>
+        </div>
+      `;
+    }
+
+    if (el.briefingLeadershipCard) {
+      el.briefingLeadershipCard.innerHTML = `
+        <div class="card-head">
+          <h3>Leadership &amp; Victory Tracker</h3>
+          <span class="prov-badge tag-curated">Grade ${esc(sc.overallGrade)}</span>
+        </div>
+        <div class="kv-grid" style="margin-bottom:8px;">
+          <div class="kv-box"><span class="kv-label">Grid Reliability</span><span class="kv-val mono">${sc.gridUptimePct}%</span></div>
+          <div class="kv-box"><span class="kv-label">HDI / FX Stability</span><span class="kv-val mono">${sc.hdiDelta >= 0 ? "+" : ""}${sc.hdiDelta} · ${sc.fxStability}/100</span></div>
+        </div>
+        <div class="build-grid">
+          ${exec.milestones
+            .map(
+              (m) => `
+            <div class="milestone-row">
+              <div style="display:flex;justify-content:space-between;font-size:11px;">
+                <strong>${esc(m.title)}</strong>
+                <span class="mono" style="color:var(--gold);">${m.progressPct}%</span>
+              </div>
+              <div class="meter"><span style="width:${m.progressPct}%"></span></div>
+              <div class="muted" style="font-size:10.5px;">${esc(m.currentLabel)} &middot; Goal: ${esc(m.targetLabel)}</div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    if (el.briefingAlertsCard) {
+      el.briefingAlertsCard.innerHTML = `
+        <h3>Executive Action Advisories (${exec.alerts.length})</h3>
+        ${
+          exec.alerts.length === 0
+            ? `<p class="muted">All grids healthy, borders secure, and macro balances steady.</p>`
+            : `<div class="build-grid">
+                ${exec.alerts
+                  .map(
+                    (al) => `
+                  <div class="action-row">
+                    <div class="action-info">
+                      <div class="action-title">${esc(al.icon)} ${esc(al.label)}</div>
+                      <div class="action-sub">${esc(al.sublabel)}</div>
+                    </div>
+                    <button
+                      class="btn btn-xs btn-gold"
+                      type="button"
+                      data-alert-action="${esc(al.action)}"
+                      ${typeof al.hexIdx === "number" ? `data-alert-hex="${al.hexIdx}"` : ""}
+                      ${al.targetIso3 ? `data-alert-iso="${esc(al.targetIso3)}"` : ""}
+                    >Go</button>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>`
+        }
+      `;
+    }
+  }
+
   function renderDiplomacyTab() {
     const sim = app.simState;
     const world = app.worldState;
     if (!sim || !world) return;
 
     const playerIso = sim.playerIso3;
+    if (el.diploWarRoomCard) {
+      const exec = computeExecutiveStatus(sim, world);
+      const wars = exec?.wars ?? [];
+      if (wars.length === 0) {
+        el.diploWarRoomCard.innerHTML = `
+          <div class="card-head">
+            <h3>War Room &amp; Deterrence</h3>
+            <span class="prov-badge tag-live">PEACE DIVIDEND</span>
+          </div>
+          <p class="muted" style="margin:0;font-size:11.5px;">
+            0 active wars ($0.00B war burn). Peaceful GDP compounding and citizen legitimacy recovery are active.
+          </p>
+        `;
+      } else {
+        el.diploWarRoomCard.innerHTML = `
+          <div class="card-head">
+            <h3>Active War Room (${wars.length})</h3>
+            <span class="prov-badge tag-fail">WARTIME ECONOMY</span>
+          </div>
+          ${wars
+            .map((w) => {
+              const barPct = Math.abs(w.warScorePct) / 2;
+              const barLeft = w.warScorePct >= 0 ? 50 : 50 - barPct;
+              const barColor = w.warScorePct >= 0 ? "#10b981" : "#ef4444";
+              const capHex = sim.provinces?.[w.enemyIso3]?.capitalHexIdx ?? -1;
+              return `
+                <div class="war-room-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>vs ${esc(w.enemyName)} (${esc(w.enemyIso3)})</strong>
+                    <span class="prov-badge ${w.warScorePct >= 10 ? "tag-live" : "tag-fail"}">${w.warScorePct >= 0 ? "+" : ""}${w.warScorePct}% · ${esc(w.verdict)}</span>
+                  </div>
+                  <div class="warscore-track" title="Warscore: Negative = Losing, Positive = Winning">
+                    <div class="warscore-mid"></div>
+                    <div class="warscore-bar" style="left:${barLeft}%;width:${barPct}%;background:${barColor};"></div>
+                  </div>
+                  <div class="kv-grid">
+                    <div class="kv-box"><span class="kv-label">Enemy Hexes Left</span><span class="kv-val mono">${w.enemyHexesOwned}/${w.enemyHexesInitial} (Cap ≤${w.capitulationHexTarget})</span></div>
+                    <div class="kv-box"><span class="kv-label">Enemy Capital</span><span class="kv-val mono" style="color:${w.enemyCapControlled ? "var(--amber)" : "var(--emerald)"};">${w.enemyCapControlled ? "HELD" : "CAPTURED!"}</span></div>
+                    <div class="kv-box"><span class="kv-label">Field Power (You vs Foe)</span><span class="kv-val mono">${w.playerPower} vs ${w.enemyPower}</span></div>
+                    <div class="kv-box"><span class="kv-label">Battles W/L · Exhaust</span><span class="kv-val mono">${w.battlesWon}W-${w.battlesLost}L · ${w.warExhaustion}%</span></div>
+                  </div>
+                  ${w.lastBattle ? `<div class="muted mono" style="font-size:10.5px;">${esc(w.lastBattle)}</div>` : ""}
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${capHex >= 0 ? `<button class="btn btn-xs btn-accent" type="button" data-focus-war-hex="${capHex}" data-war-enemy="${esc(w.enemyIso3)}">Locate Capital</button>` : ""}
+                    <button class="btn btn-xs btn-gold" type="button" data-war-ceasefire="${esc(w.enemyIso3)}">Propose Ceasefire</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}
+        `;
+      }
+    }
+
     const otherSovereigns = Object.keys(sim.nations ?? {})
       .filter((iso) => iso !== playerIso)
       .sort((a, b) => (world.countries?.[a]?.name ?? a).localeCompare(world.countries?.[b]?.name ?? b));
@@ -947,6 +1211,7 @@ export function initPanels(app) {
   function renderSidebar() {
     if (!app.simState) return;
     if (activeSidebarTab === "inspector") renderInspectorTab();
+    else if (activeSidebarTab === "briefing") renderBriefingTab();
     else if (activeSidebarTab === "diplomacy") renderDiplomacyTab();
     else if (activeSidebarTab === "crises") renderCrisesTab();
   }
@@ -1065,6 +1330,26 @@ export function initPanels(app) {
       ? `<div style="color:var(--gold);">Chokepoint: ${esc(h.strategic_tag.slice(11))}</div>`
       : "";
 
+    const activeUnit = app.uiState.moveTargetMode && app.uiState.selectedUnitId
+      ? sim?.units?.find((u) => u.id === app.uiState.selectedUnitId)
+      : null;
+    const combatForecast = activeUnit && !h.water
+      ? estimateCombatForecast(sim, world, activeUnit, hexIdx)
+      : null;
+    const combatHtml = combatForecast
+      ? `
+        <div class="tooltip-combat">
+          <strong style="color:${combatForecast.ratio >= 1.05 ? "#34d399" : combatForecast.ratio >= 0.85 ? "#fbbf24" : "#f87171"};">
+            ⚔ Attack Odds: ${esc(combatForecast.verdict)} (${combatForecast.ratio.toFixed(2)}x)
+          </strong>
+          <div class="mono">Pwr ${combatForecast.attPower} vs Def ${combatForecast.defPower} · Est Loss -${combatForecast.estAttLossPct}% / -${combatForecast.estDefLossPct}%</div>
+          ${combatForecast.modifiers.length ? `<div class="muted">${esc(combatForecast.modifiers.join(" · "))}</div>` : ""}
+        </div>
+      `
+      : app.uiState.moveTargetMode && !h.water
+        ? `<div class="tooltip-combat muted">Click to route Task Force here</div>`
+        : "";
+
     el.mapTooltip.innerHTML = h.water
       ? `<div><strong>Maritime Hex #${h.id}</strong></div>${chTag}<div class="muted">${h.lat?.toFixed(2)}°, ${h.lon?.toFixed(2)}°</div>`
       : `
@@ -1072,6 +1357,7 @@ export function initPanels(app) {
         ${cityTag}
         <div class="muted">${esc(h.biome)} · ${Math.round(h.elev_m ?? 0)}m · Infra ${Math.round(h.infra_score ?? 0)}</div>
         ${prov ? `<div class="mono" style="font-size:10.5px;">Power ${fmtMw(prov.powerMw)}/${fmtMw(prov.demandMw)} MW · Water ${prov.waterScore.toFixed(0)}%</div>` : ""}
+        ${combatHtml}
       `;
 
     const stageRect = el.mapTooltip.parentElement?.getBoundingClientRect();
@@ -1230,12 +1516,55 @@ export function initPanels(app) {
     }
   });
 
+  function handleAlertClick(ev) {
+    const btn = ev.target.closest("[data-alert-action]");
+    if (!btn) return;
+    app.audio?.playClick();
+    const act = btn.dataset.alertAction;
+    if (act === "focus_hex" && btn.dataset.alertHex) {
+      setSidebarTab("inspector");
+      app.focusHex?.(Number(btn.dataset.alertHex));
+    } else if (act === "open_diplomacy" && btn.dataset.alertIso) {
+      app.uiState.diploTargetIso3 = btn.dataset.alertIso;
+      setSidebarTab("diplomacy");
+    } else if (act === "open_crisis") {
+      openCrisisModal();
+    } else if (act === "open_briefing") {
+      setSidebarTab("briefing");
+    }
+  }
+
+  el.hudGradeChip?.addEventListener("click", () => {
+    app.audio?.playClick();
+    setSidebarTab("briefing");
+  });
+  el.hudWarChip?.addEventListener("click", () => {
+    app.audio?.playClick();
+    const firstWar = computeExecutiveStatus(app.simState, app.worldState)?.wars?.[0];
+    if (firstWar) app.uiState.diploTargetIso3 = firstWar.enemyIso3;
+    setSidebarTab("diplomacy");
+  });
+  el.execAlertsBar?.addEventListener("click", handleAlertClick);
+  el.briefingAlertsCard?.addEventListener("click", handleAlertClick);
+
   // Diplomacy delegated events
   el.diploTargetSelect?.addEventListener("change", (ev) => {
     app.uiState.diploTargetIso3 = ev.target.value;
     renderDiplomacyTab();
   });
   document.getElementById("tab-diplomacy")?.addEventListener("click", (ev) => {
+    const warHexBtn = ev.target.closest("[data-focus-war-hex]");
+    if (warHexBtn) {
+      app.audio?.playClick();
+      if (warHexBtn.dataset.warEnemy) app.uiState.diploTargetIso3 = warHexBtn.dataset.warEnemy;
+      app.focusHex?.(Number(warHexBtn.dataset.focusWarHex));
+      return;
+    }
+    const ceasefireBtn = ev.target.closest("[data-war-ceasefire]");
+    if (ceasefireBtn) {
+      app.handleUnification(ceasefireBtn.dataset.warCeasefire, "ceasefire");
+      return;
+    }
     const unifyBtn = ev.target.closest("[data-unify-path]");
     if (unifyBtn && !unifyBtn.disabled) {
       app.handleUnification(app.uiState.diploTargetIso3, unifyBtn.dataset.unifyPath);
@@ -1295,6 +1624,7 @@ export function initPanels(app) {
   function renderAll() {
     renderTopbar();
     renderPromotions();
+    renderExecAlerts();
     renderLiveWire();
     renderLensDock();
     renderSidebar();

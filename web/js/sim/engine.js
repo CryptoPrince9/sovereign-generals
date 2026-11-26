@@ -629,6 +629,9 @@ export function createSimulation(worldState, countriesData, liveOverlay, playerI
     liveOverlay: null,
     weatherByIso3: {},
     fxRates: { base: "USD", rates: {} },
+    historySeries: [],
+    lastBudget: { revenueB: 0, upkeepB: 0, warBurnB: 0, netB: 0, gdpFlowWk: 0, scienceWk: 0 },
+    warStats: {},
     metrics: {
       playerInitialGdpB: round2((countries[resolvedPlayer]?.total_gdp ?? 20e9) / 1e9),
       playerBaseHdi: Number(countries[resolvedPlayer]?.base_hdi ?? 0.65),
@@ -651,10 +654,11 @@ export function createSimulation(worldState, countriesData, liveOverlay, playerI
     simState.liveCrisisShocks = savedShockFlag;
   }
 
-  // Initial power & chokepoint pass
+  // Initial power, chokepoint, and baseline budget snapshot
   cacheChokepointDependents(simState, worldState);
   updatePowerGrids(simState, worldState, false);
   updateChokepoints(simState, worldState, false);
+  recordPlayerEconomySnapshot(simState, worldState, false);
 
   return simState;
 }
@@ -1056,7 +1060,8 @@ function updateProvincesAndEconomy(simState, worldState) {
     const sci = nationWeeklyScience.get(iso) ?? 1.5;
     const upkeep = (unitCounts.get(iso) ?? 0) * 0.06;
     const warBurn = nat.atWarWith.length * 0.35;
-    nat.treasuryB = round2(Math.max(0, nat.treasuryB + Math.max(-0.5, rev - upkeep - warBurn)));
+    const netDelta = round2(Math.max(-0.5, rev - upkeep - warBurn));
+    nat.treasuryB = round2(Math.max(0, nat.treasuryB + netDelta));
 
     const fxShieldMult = hasUnlock(nat, "fx_shield") ? 0.5 : 1.0;
     if (nat.atWarWith.length > 0) {
@@ -1075,8 +1080,76 @@ function updateProvincesAndEconomy(simState, worldState) {
       nat.commandPoints += 1;
     }
 
+    if (iso === simState.playerIso3) {
+      simState.lastBudget = {
+        revenueB: round2(rev),
+        upkeepB: round2(upkeep),
+        warBurnB: round2(warBurn),
+        netB: round2(rev - upkeep - warBurn),
+        gdpFlowWk: round2((nationWeeklyIncome.get(iso) ?? 0) / 0.14),
+        scienceWk: round2(sci),
+      };
+    }
+
     // Keep countries cache reference harmlessly synced if needed
     void countries;
+  }
+
+  recordPlayerEconomySnapshot(simState, worldState, true);
+}
+
+function recordPlayerEconomySnapshot(simState, worldState, appendPoint = true) {
+  const playerIso = simState.playerIso3;
+  const nat = simState.nations[playerIso];
+  if (!nat) return;
+  const ownedProvs = Object.values(simState.provinces ?? {}).filter((p) => p.ownerIso3 === playerIso);
+  let totalGdp = 0;
+  let totalGdpFlow = 0;
+  let totalSciFlow = 0;
+  let surplusMw = 0;
+  let legitSum = 0;
+  for (const p of ownedProvs) {
+    totalGdp += p.gdp ?? 0;
+    totalGdpFlow += p.gdpFlow ?? 0;
+    totalSciFlow += p.scienceFlow ?? 0;
+    surplusMw += (p.powerMw ?? 0) - (p.demandMw ?? 0);
+    legitSum += p.legitimacy ?? 0;
+  }
+  const avgLegit = ownedProvs.length ? legitSum / ownedProvs.length : 0;
+
+  if (!appendPoint) {
+    let unitSupplyCount = 0;
+    for (const u of simState.units ?? []) {
+      if (u.ownerIso3 === playerIso) unitSupplyCount += UNIT_CATALOG[u.type]?.supplyConsumption ?? 1;
+    }
+    const rev = round2(totalGdpFlow * 0.14);
+    const upkeep = round2(unitSupplyCount * 0.06);
+    const warBurn = round2(nat.atWarWith.length * 0.35);
+    simState.lastBudget = {
+      revenueB: rev,
+      upkeepB: upkeep,
+      warBurnB: warBurn,
+      netB: round2(rev - upkeep - warBurn),
+      gdpFlowWk: round2(totalGdpFlow),
+      scienceWk: round2(totalSciFlow),
+    };
+  }
+
+  if (!Array.isArray(simState.historySeries)) simState.historySeries = [];
+  const prevTick = simState.historySeries[simState.historySeries.length - 1]?.tickWeek;
+  if (prevTick === simState.tickWeek && simState.historySeries.length > 0) return;
+
+  simState.historySeries.push({
+    tickWeek: simState.tickWeek,
+    treasuryB: nat.treasuryB,
+    netB: simState.lastBudget?.netB ?? 0,
+    gdpB: round2(totalGdp / 1e9),
+    powerSurplusMw: round1(surplusMw),
+    avgLegit: round1(avgLegit),
+    fxStress: nat.fxStress,
+  });
+  if (simState.historySeries.length > 40) {
+    simState.historySeries.shift();
   }
 }
 
@@ -1388,36 +1461,121 @@ function handleTotalCapitulation(simState, worldState, loserIso, winnerIso) {
   });
 }
 
-function resolveHexCombat(simState, worldState, attacker, targetHexIdx) {
-  const hexes = worldState.hexes;
-  const targetHex = hexes[targetHexIdx];
-  const defenderIso = worldState.ownerByHex[targetHexIdx];
-  const attackerNat = simState.nations[attacker.ownerIso3];
-  const defenderNat = simState.nations[defenderIso];
+function ensureWarStatsEntry(simState, enemyIso) {
+  if (!simState.warStats) simState.warStats = {};
+  if (!simState.warStats[enemyIso]) {
+    simState.warStats[enemyIso] = {
+      battlesWon: 0,
+      battlesLost: 0,
+      hexesCaptured: 0,
+      hexesLost: 0,
+      lastBattle: null,
+    };
+  }
+  return simState.warStats[enemyIso];
+}
 
-  simState.contestedHexes.add(attacker.hexIdx);
-  simState.contestedHexes.add(targetHexIdx);
+function computeHexCombatBreakdown(simState, worldState, attacker, targetHexIdx) {
+  const hexes = worldState?.hexes ?? [];
+  const targetHex = hexes[targetHexIdx];
+  const defenderIso = worldState?.ownerByHex?.[targetHexIdx] ?? null;
+  const attackerNat = simState.nations[attacker.ownerIso3];
 
   const attSpec = UNIT_CATALOG[attacker.type] ?? UNIT_CATALOG.infantry;
   const precMult = hasUnlock(attackerNat, "precision_deterrence") ? 1.3 : 1.0;
-  const attPower = attSpec.strength * (0.25 + 0.75 * attacker.readiness) * (attacker.hp / 100) * precMult;
+  const attPower = attSpec.strength * (0.25 + 0.75 * (attacker.readiness ?? 1)) * ((attacker.hp ?? 100) / 100) * precMult;
 
-  // Defender strength: stationed enemy units + terrain/city garrison
   const defenders = simState.units.filter((u) => u.hexIdx === targetHexIdx && u.ownerIso3 === defenderIso);
   let defUnitPower = 0;
   for (const d of defenders) {
     const ds = UNIT_CATALOG[d.type] ?? UNIT_CATALOG.infantry;
-    defUnitPower += ds.strength * (0.25 + 0.75 * d.readiness) * (d.hp / 100);
+    defUnitPower += ds.strength * (0.25 + 0.75 * (d.readiness ?? 1)) * ((d.hp ?? 100) / 100);
   }
   const blds = simState.builtByHex[targetHexIdx] ?? [];
   const isCap = targetHex?.strategic_tag === "capital";
-  const isCity = Boolean(targetHex?.city_id) || Boolean(worldState.citiesByHex?.has(targetHexIdx));
-  const terrainDefMult =
-    (targetHex?.biome === "alpine" || targetHex?.biome === "highland" ? 1.3 : 1.0) *
-    ((targetHex?.river_rank ?? 0) > 0 ? 1.18 : 1.0);
+  const isCity = Boolean(targetHex?.city_id) || Boolean(worldState?.citiesByHex?.has(targetHexIdx));
+  const terrainHigh = targetHex?.biome === "alpine" || targetHex?.biome === "highland";
+  const riverCross = (targetHex?.river_rank ?? 0) > 0;
+  const terrainDefMult = (terrainHigh ? 1.3 : 1.0) * (riverCross ? 1.18 : 1.0);
   const garrisonPower =
     (11 + (isCity ? 8 : 0) + (isCap ? 10 : 0) + (blds.includes("command_hq") ? 10 : 0)) * terrainDefMult;
   const totalDefPower = defUnitPower + garrisonPower;
+  const ratio = attPower / Math.max(1, totalDefPower);
+  const attLoss = clamp(Math.round(16 / Math.max(0.5, ratio)), 5, 32);
+  const defLoss = clamp(Math.round(22 * ratio), 8, 45);
+
+  return {
+    targetHex,
+    defenderIso,
+    attackerNat,
+    defenders,
+    attPower: round1(attPower),
+    defUnitPower: round1(defUnitPower),
+    garrisonPower: round1(garrisonPower),
+    totalDefPower: round1(totalDefPower),
+    ratio: round2(ratio),
+    attLoss,
+    defLoss,
+    modifiers: { terrainHigh, riverCross, isCity, isCap, hasHq: blds.includes("command_hq"), precMult },
+  };
+}
+
+/**
+ * Predict combat odds before attacking/routing onto a hostile hex (HOI4 / Civ VI style).
+ * @param {object} simState
+ * @param {object} worldState
+ * @param {object} attacker
+ * @param {number} targetHexIdx
+ * @returns {object|null}
+ */
+export function estimateCombatForecast(simState, worldState, attacker, targetHexIdx) {
+  if (!simState || !worldState || !attacker || targetHexIdx < 0) return null;
+  const ownerIso = worldState.ownerByHex?.[targetHexIdx];
+  if (!ownerIso || ownerIso === attacker.ownerIso3 || !isAtWar(simState, attacker.ownerIso3, ownerIso)) {
+    return null;
+  }
+  const c = computeHexCombatBreakdown(simState, worldState, attacker, targetHexIdx);
+  const willClearDefenders = c.defenders.every((d) => d.hp - c.defLoss <= 0);
+  const willCapture = c.ratio >= 0.85 && willClearDefenders;
+  let verdict = "CONTESTED";
+  if (c.ratio >= 1.35 && willClearDefenders) verdict = "DECISIVE WIN";
+  else if (willCapture || c.ratio >= 1.05) verdict = "FAVORABLE";
+  else if (c.ratio < 0.72) verdict = "UNFAVORABLE";
+
+  const tags = [];
+  if (c.modifiers.terrainHigh) tags.push("Highland/Alpine +30% Def");
+  if (c.modifiers.riverCross) tags.push("River Crossing +18% Def");
+  if (c.modifiers.isCap) tags.push("National Capital +10 Gar");
+  else if (c.modifiers.isCity) tags.push("City Garrison +8");
+  if (c.modifiers.hasHq) tags.push("Command HQ +10");
+  if (c.defenders.length > 0) tags.push(`${c.defenders.length} Enemy Force${c.defenders.length > 1 ? "s" : ""}`);
+
+  return {
+    defenderIso: c.defenderIso,
+    attPower: c.attPower,
+    defPower: c.totalDefPower,
+    ratio: c.ratio,
+    estAttLossPct: c.attLoss,
+    estDefLossPct: c.defLoss,
+    willCapture,
+    verdict,
+    modifiers: tags,
+  };
+}
+
+function resolveHexCombat(simState, worldState, attacker, targetHexIdx) {
+  const {
+    targetHex,
+    defenderIso,
+    attackerNat,
+    defenders,
+    ratio,
+    attLoss,
+    defLoss,
+  } = computeHexCombatBreakdown(simState, worldState, attacker, targetHexIdx);
+
+  simState.contestedHexes.add(attacker.hexIdx);
+  simState.contestedHexes.add(targetHexIdx);
 
   // Apply realistic 25-45% infrastructure damage to contested hex (clamped cumulatively per battle)
   const dmgReduction = hasUnlock(attackerNat, "precision_deterrence") ? 0.6 : 1.0;
@@ -1439,9 +1597,6 @@ function resolveHexCombat(simState, worldState, attacker, targetHexIdx) {
   }
 
   // Mutual unit attrition
-  const ratio = attPower / Math.max(1, totalDefPower);
-  const attLoss = clamp(Math.round(16 / Math.max(0.5, ratio)), 5, 32);
-  const defLoss = clamp(Math.round(22 * ratio), 8, 45);
   attacker.hp = round1(Math.max(1, attacker.hp - attLoss));
   attacker.readiness = round3(clamp(attacker.readiness - 0.08, 0.05, 1.0));
 
@@ -1450,6 +1605,10 @@ function resolveHexCombat(simState, worldState, attacker, targetHexIdx) {
     d.readiness = round3(clamp(d.readiness - 0.12, 0.05, 1.0));
   }
   simState.units = simState.units.filter((u) => u.hp > 0);
+
+  const playerIso = simState.playerIso3;
+  const isPlayerInvolved = attacker.ownerIso3 === playerIso || defenderIso === playerIso;
+  const enemyIso = attacker.ownerIso3 === playerIso ? defenderIso : attacker.ownerIso3;
 
   const remainingDefenders = simState.units.some((u) => u.hexIdx === targetHexIdx && u.ownerIso3 === defenderIso);
   if (ratio >= 0.85 && !remainingDefenders) {
@@ -1461,6 +1620,18 @@ function resolveHexCombat(simState, worldState, attacker, targetHexIdx) {
     attacker.targetHexIdx = attacker.pathQueue[0] ?? targetHexIdx;
 
     simState.metrics.warCaptures += 1;
+    if (isPlayerInvolved && enemyIso) {
+      const ws = ensureWarStatsEntry(simState, enemyIso);
+      if (attacker.ownerIso3 === playerIso) {
+        ws.battlesWon += 1;
+        ws.hexesCaptured += 1;
+        ws.lastBattle = `Wk ${simState.tickWeek}: Captured Hex #${targetHex?.id ?? targetHexIdx} (Ratio ${ratio.toFixed(2)}x)`;
+      } else {
+        ws.battlesLost += 1;
+        ws.hexesLost += 1;
+        ws.lastBattle = `Wk ${simState.tickWeek}: Lost Hex #${targetHex?.id ?? targetHexIdx} to ${enemyIso}`;
+      }
+    }
     if (attackerNat) {
       const fxShieldMult = hasUnlock(attackerNat, "fx_shield") ? 0.5 : 1.0;
       attackerNat.fxStress = round1(clamp(attackerNat.fxStress + 3.5 * fxShieldMult, 0, 100));
@@ -1488,6 +1659,16 @@ function resolveHexCombat(simState, worldState, attacker, targetHexIdx) {
     }
   } else {
     attacker.progress = 0.65; // Stalled in frontline battle
+    if (isPlayerInvolved && enemyIso) {
+      const ws = ensureWarStatsEntry(simState, enemyIso);
+      if (defenderIso === playerIso) {
+        ws.battlesWon += 1;
+        ws.lastBattle = `Wk ${simState.tickWeek}: Held Hex #${targetHex?.id ?? targetHexIdx} against ${enemyIso}`;
+      } else {
+        ws.battlesLost += 1;
+        ws.lastBattle = `Wk ${simState.tickWeek}: Repelled at Hex #${targetHex?.id ?? targetHexIdx} (Ratio ${ratio.toFixed(2)}x)`;
+      }
+    }
   }
 }
 
@@ -2561,6 +2742,9 @@ export function exportSaveState(simState, worldState = null) {
     sandboxMode: simState.sandboxMode,
     weatherByIso3: structuredClone(simState.weatherByIso3),
     fxRates: structuredClone(simState.fxRates),
+    historySeries: structuredClone(simState.historySeries ?? []),
+    lastBudget: structuredClone(simState.lastBudget ?? {}),
+    warStats: structuredClone(simState.warStats ?? {}),
     metrics: structuredClone(simState.metrics),
     ownerByHex: worldState?.ownerByHex ? [...worldState.ownerByHex] : null,
   };
@@ -2636,6 +2820,9 @@ export function hydrateSaveState(raw, worldState) {
     liveOverlay: worldState?.liveOverlay ?? null,
     weatherByIso3: structuredClone(data.weatherByIso3 ?? {}),
     fxRates: structuredClone(data.fxRates ?? { base: "USD", rates: {} }),
+    historySeries: structuredClone(data.historySeries ?? []),
+    lastBudget: structuredClone(data.lastBudget ?? { revenueB: 0, upkeepB: 0, warBurnB: 0, netB: 0, gdpFlowWk: 0, scienceWk: 0 }),
+    warStats: structuredClone(data.warStats ?? {}),
     metrics: structuredClone(data.metrics ?? {
       playerInitialGdpB: 20,
       playerBaseHdi: 0.65,
@@ -2646,5 +2833,261 @@ export function hydrateSaveState(raw, worldState) {
     }),
   };
   cacheChokepointDependents(hydrated, worldState);
+  if (!Array.isArray(hydrated.historySeries) || hydrated.historySeries.length === 0) {
+    recordPlayerEconomySnapshot(hydrated, worldState, false);
+  }
   return hydrated;
+}
+
+/**
+ * Compute detailed War Room status & symmetrical Warscore (-100 to +100)
+ * for every active war of the player (Victoria 3 / HOI4 style).
+ * @param {object} simState
+ * @param {object} worldState
+ * @param {string|null} [enemyIso3=null]
+ * @returns {Array<object>}
+ */
+export function computeWarStatus(simState, worldState, enemyIso3 = null) {
+  if (!simState || !worldState) return [];
+  const playerIso = simState.playerIso3;
+  const playerNat = simState.nations?.[playerIso];
+  const origIso = simState.originalPlayerIso3 ?? playerIso;
+  if (!playerNat) return [];
+
+  const targets = enemyIso3
+    ? (playerNat.atWarWith?.includes(enemyIso3) ? [enemyIso3] : [])
+    : [...(playerNat.atWarWith ?? [])];
+
+  const playerOrigProv = simState.provinces?.[origIso];
+  const playerTotalHomeland = Math.max(1, playerOrigProv?.hexIndices?.length ?? 1);
+  let playerHeldHomeland = 0;
+  for (const idx of playerOrigProv?.hexIndices ?? []) {
+    if (worldState.ownerByHex?.[idx] === playerIso) playerHeldHomeland += 1;
+  }
+  const playerHomelandPct = Math.round((playerHeldHomeland / playerTotalHomeland) * 100);
+  const playerUnitsList = (simState.units ?? []).filter((u) => u.ownerIso3 === playerIso);
+  let playerPower = 0;
+  for (const u of playerUnitsList) {
+    const spec = UNIT_CATALOG[u.type] ?? UNIT_CATALOG.infantry;
+    playerPower += spec.strength * (0.25 + 0.75 * (u.readiness ?? 1)) * ((u.hp ?? 100) / 100);
+  }
+
+  return targets.map((enemy) => {
+    const eProv = simState.provinces?.[enemy];
+    const eCountry = worldState.countries?.[enemy];
+    const eInitHexes = Math.max(1, eProv?.hexIndices?.length ?? 1);
+    let eOwned = 0;
+    for (const idx of eProv?.hexIndices ?? []) {
+      if (worldState.ownerByHex?.[idx] === enemy) eOwned += 1;
+    }
+    const enemyHexLossPct = ((eInitHexes - eOwned) / eInitHexes) * 100;
+    const capHex = eProv?.capitalHexIdx ?? -1;
+    const enemyCapControlled = capHex >= 0 ? worldState.ownerByHex?.[capHex] === enemy : true;
+    const enemyUnitsList = (simState.units ?? []).filter((u) => u.ownerIso3 === enemy);
+    let enemyPower = 0;
+    for (const u of enemyUnitsList) {
+      const spec = UNIT_CATALOG[u.type] ?? UNIT_CATALOG.infantry;
+      enemyPower += spec.strength * (0.25 + 0.75 * (u.readiness ?? 1)) * ((u.hp ?? 100) / 100);
+    }
+
+    const ws = simState.warStats?.[enemy] ?? {};
+    const rel = simState.diplomacy?.[playerIso]?.[enemy];
+    const powerEdge = ((playerPower - enemyPower) / Math.max(10, playerPower + enemyPower)) * 25;
+    const battleEdge = clamp(((ws.battlesWon ?? 0) - (ws.battlesLost ?? 0)) * 4, -20, 20);
+    const capBonus = !enemyCapControlled ? 28 : 0;
+    const homelandPenalty = ((100 - playerHomelandPct) * 0.75);
+    const rawScore = enemyHexLossPct * 0.75 + capBonus + powerEdge + battleEdge - homelandPenalty;
+    const warScorePct = Math.round(clamp(rawScore, -100, 100));
+
+    let verdict = "STALEMATE";
+    if (warScorePct >= 45) verdict = "DECISIVE ADVANTAGE";
+    else if (warScorePct >= 12) verdict = "ADVANCING";
+    else if (warScorePct <= -15) verdict = "LOSING GROUND";
+
+    return {
+      enemyIso3: enemy,
+      enemyName: eCountry?.name ?? enemy,
+      warScorePct,
+      verdict,
+      enemyHexesOwned: eOwned,
+      enemyHexesInitial: eInitHexes,
+      enemyCapControlled,
+      capitulationHexTarget: Math.floor(eInitHexes * 0.2),
+      playerHomelandHeldPct: playerHomelandPct,
+      playerUnitsCount: playerUnitsList.length,
+      enemyUnitsCount: enemyUnitsList.length,
+      playerPower: round1(playerPower),
+      enemyPower: round1(enemyPower),
+      battlesWon: ws.battlesWon ?? 0,
+      battlesLost: ws.battlesLost ?? 0,
+      hexesCaptured: ws.hexesCaptured ?? 0,
+      hexesLost: ws.hexesLost ?? 0,
+      lastBattle: ws.lastBattle ?? null,
+      warExhaustion: round1(rel?.warExhaustion ?? 0),
+      warBurnWk: 0.35,
+    };
+  });
+}
+
+/**
+ * Compute unified executive status for Topbar deltas, Victoria 3-style Alert Pills,
+ * Economic Pulse sparklines, and Victory Progress bars.
+ * @param {object} simState
+ * @param {object} worldState
+ * @returns {object}
+ */
+export function computeExecutiveStatus(simState, worldState) {
+  if (!simState) return null;
+  const playerIso = simState.playerIso3;
+  const playerNat = simState.nations?.[playerIso];
+  const ownedProvs = Object.values(simState.provinces ?? {}).filter((p) => p.ownerIso3 === playerIso);
+  const scorecard = computeLeadershipScorecard(simState);
+  const wars = worldState ? computeWarStatus(simState, worldState) : [];
+  const budget = simState.lastBudget ?? { revenueB: 0, upkeepB: 0, warBurnB: 0, netB: 0, gdpFlowWk: 0, scienceWk: 0 };
+
+  const totalLandHexes = (worldState?.hexes ?? []).filter((h) => !h.water && h.original_iso3).length || 1;
+  let playerHexCount = 0;
+  for (const prov of Object.values(simState.provinces ?? {})) {
+    for (const idx of prov.hexIndices ?? []) {
+      if (worldState?.ownerByHex?.[idx] === playerIso) playerHexCount += 1;
+    }
+  }
+  const avgLegit = ownedProvs.length
+    ? ownedProvs.reduce((s, p) => s + (p.legitimacy ?? 0), 0) / ownedProvs.length
+    : 0;
+  const allPowered = ownedProvs.length > 0 && ownedProvs.every((p) => !p.brownout && p.waterScore >= 55);
+  const landSharePct = round1((playerHexCount / totalLandHexes) * 100);
+
+  const milestones = [
+    {
+      id: "federation",
+      title: "Regional Federation",
+      targetLabel: "5+ Provinces & ≥60% Legitimacy",
+      currentLabel: `${ownedProvs.length}/5 prov · ${Math.round(avgLegit)}%/60% legit`,
+      progressPct: Math.min(100, Math.round(Math.min(1, ownedProvs.length / 5) * 65 + Math.min(1, avgLegit / 60) * 35)),
+    },
+    {
+      id: "mastery",
+      title: "Grid & HDI Mastery",
+      targetLabel: "Wk 52+ · Full Surplus · +15% GDP · ≥80% Legit",
+      currentLabel: `Wk ${simState.tickWeek}/52 · ${allPowered ? "Grid OK" : "Fix Grid/H2O"} · ${scorecard.gdpGrowthPct >= 0 ? "+" : ""}${scorecard.gdpGrowthPct}%/15%`,
+      progressPct: Math.min(
+        100,
+        Math.round(
+          Math.min(1, simState.tickWeek / 52) * 35 +
+            (allPowered ? 25 : 5) +
+            Math.min(1, Math.max(0, scorecard.gdpGrowthPct / 15)) * 20 +
+            Math.min(1, avgLegit / 80) * 20
+        )
+      ),
+    },
+    {
+      id: "hegemony",
+      title: "Strategic Hegemony",
+      targetLabel: "12+ Provinces or 35%+ Continental Land",
+      currentLabel: `${ownedProvs.length}/12 prov · ${landSharePct}%/35% land`,
+      progressPct: Math.min(100, Math.round(Math.max(ownedProvs.length / 12, landSharePct / 35) * 100)),
+    },
+  ];
+
+  // Actionable Executive Alert Pills (Victoria 3 / Stellaris Outliner pattern)
+  const alerts = [];
+  for (const w of wars) {
+    alerts.push({
+      id: `war_${w.enemyIso3}`,
+      level: w.warScorePct < 0 ? "danger" : "warn",
+      icon: "⚔",
+      label: `War: ${w.enemyIso3} (${w.warScorePct >= 0 ? "+" : ""}${w.warScorePct}%)`,
+      sublabel: `${w.verdict} · -${w.warBurnWk}B/wk burn`,
+      action: "open_diplomacy",
+      targetIso3: w.enemyIso3,
+    });
+  }
+
+  for (const prov of ownedProvs) {
+    if (prov.brownout) {
+      alerts.push({
+        id: `brownout_${prov.iso3}`,
+        level: "danger",
+        icon: "⚡",
+        label: `Brownout: ${prov.iso3}`,
+        sublabel: "GDP & Science -50% — Build Power/Interconnector",
+        action: "focus_hex",
+        hexIdx: prov.capitalHexIdx,
+      });
+    }
+    if (prov.ownerIso3 !== prov.iso3 && prov.resistance >= 50) {
+      alerts.push({
+        id: `resist_${prov.iso3}`,
+        level: "warn",
+        icon: "🏴",
+        label: `Unrest: ${prov.iso3} (${Math.round(prov.resistance)}%)`,
+        sublabel: "Risk of secession below 20% stability",
+        action: "focus_hex",
+        hexIdx: prov.capitalHexIdx,
+      });
+    } else if (prov.waterScore < 35) {
+      alerts.push({
+        id: `water_${prov.iso3}`,
+        level: "warn",
+        icon: "💧",
+        label: `Water Deficit: ${prov.iso3} (${Math.round(prov.waterScore)}%)`,
+        sublabel: "Build Desalination to protect growth",
+        action: "focus_hex",
+        hexIdx: prov.capitalHexIdx,
+      });
+    }
+  }
+
+  if ((simState.pendingCrises?.length ?? 0) > 0) {
+    alerts.push({
+      id: "pending_crises",
+      level: "warn",
+      icon: "⚠",
+      label: `${simState.pendingCrises.length} Crisis Briefing${simState.pendingCrises.length > 1 ? "s" : ""}`,
+      sublabel: "Decide response to protect stability",
+      action: "open_crisis",
+    });
+  }
+
+  // Check if any peaceful referendum candidate is ready right now
+  const charterDisc = hasUnlock(playerNat, "union_charter") ? 15 : 0;
+  const refThreshold = 70 - charterDisc;
+  const playerLegit = simState.provinces?.[playerIso]?.legitimacy ?? 0;
+  if (playerLegit >= 55 && playerNat) {
+    const readyNeighbor = Object.entries(simState.diplomacy?.[playerIso] ?? {})
+      .filter(([iso, rel]) => iso !== playerIso && simState.nations[iso] && rel.pact !== "war" && (rel.affinity ?? 0) >= refThreshold)
+      .sort((a, b) => (b[1].affinity ?? 0) - (a[1].affinity ?? 0))[0];
+    if (readyNeighbor) {
+      alerts.push({
+        id: `ref_ready_${readyNeighbor[0]}`,
+        level: "ok",
+        icon: "🕊",
+        label: `Referendum Ready: ${readyNeighbor[0]}`,
+        sublabel: `Affinity ${Math.round(readyNeighbor[1].affinity)}% — Peaceful Union`,
+        action: "open_diplomacy",
+        targetIso3: readyNeighbor[0],
+      });
+    }
+  }
+
+  if ((playerNat?.commandPoints ?? 0) >= 1) {
+    alerts.push({
+      id: "cp_ready",
+      level: "info",
+      icon: "★",
+      label: `${playerNat.commandPoints} CP Promotion Ready`,
+      sublabel: "Unlock Doctrine tier above map",
+      action: "open_briefing",
+    });
+  }
+
+  return {
+    budget,
+    historySeries: simState.historySeries ?? [],
+    scorecard,
+    wars,
+    milestones,
+    alerts: alerts.slice(0, 5),
+  };
 }

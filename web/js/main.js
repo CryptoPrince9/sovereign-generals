@@ -350,6 +350,13 @@ async function bootstrap() {
       app.panels?.renderSidebar();
     },
 
+    focusHex(hexIdx) {
+      const h = app.worldState?.hexes?.[hexIdx];
+      if (!h) return;
+      selectHex(hexIdx);
+      app.panToWorld(h.x_km, h.y_km, false);
+    },
+
     handleBuildStructure(kind) {
       if (!app.simState || typeof app.uiState.selectedHexIdx !== "number") return;
       const res = buildStructure(app.simState, app.worldState, app.uiState.selectedHexIdx, kind);

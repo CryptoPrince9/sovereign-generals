@@ -10,17 +10,17 @@ export const TUTORIAL_STEPS = Object.freeze([
   {
     id: "yields",
     badge: "Lesson 1 / 7 · Sovereign Dashboard",
-    title: "Monitor National Yields & Brownout Risk",
+    title: "Track Economic Growth, Leadership Grade & Alert Pills",
     targetSelector: "#hud-yields",
-    sidebarTab: null,
+    sidebarTab: "briefing",
     summary:
-      "Every week ticks the economy of your nation and 89 AI states. Keep Power Grid in green surplus, watch Water/Food security, build Science to earn Command Points (CP), and track live currency FX Stress.",
+      "The Topbar displays net weekly cashflow (+B/wk), Power Grid surplus, Water, Legitimacy, FX Stress, and your live S-F Leadership Grade. Open Economy & Pulse in the right sidebar for 40-week GDP & cashflow sparklines plus Victory Progress bars.",
     bullets: [
-      "Treasury ($B): Pays for civilian infrastructure, military task forces, and diplomatic charters.",
-      "Power Grid (MW): When provincial demand exceeds supply + interconnector imports, a brownout halves local GDP & Science.",
-      "Pause / Speed (Space, 1, 2, 4): Plan thoughtfully paused or advance up to 4x speed.",
+      "Economy & Pulse Tab: Inspect Tax Revenue minus Force Upkeep & War Burn, plus rolling GDP & cashflow sparklines.",
+      "Action Pills below Doctrine Promotions flag brownouts, droughts, referendums ready, and wars—click any pill to jump right there.",
+      "Pause / Speed (Space, 1, 2, 4): Plan calmly while paused or advance up to 4x speed.",
     ],
-    leadershipLesson: "Capacity constraints bind growth: electricity and water bottlenecks undercut every other sector.",
+    leadershipLesson: "Watch net weekly trends, not single snapshots: positive cashflow + zero brownouts compounds GDP every week.",
   },
   {
     id: "inspector",
@@ -91,9 +91,9 @@ export const TUTORIAL_STEPS = Object.freeze([
     summary:
       "As national Science accumulates, you unlock Command Points (CP). Spend CP along three Doctrine Tiers: Sovereign Grid & Trade, Combined Arms Logistics, and FX & Civic Resilience.",
     bullets: [
-      "Deploy Task Forces on your owned hexes in the Inspector, click Route, and click a reachable destination hex.",
-      "Units trace BFS supply paths back to cities, depots, or ports—cut-off formations rapidly lose readiness.",
-      "Use Deterrence to defend borders without plunging your fiscal reserves into ruinous attrition.",
+      "Deploy Task Forces on owned hexes, click Move, and hover any enemy hex to preview Battle Odds & terrain multipliers before attacking.",
+      "Dashed route arrows on the map trace supply corridors from cities, depots, or ports—cut-off formations lose readiness.",
+      "During active wars, check the pulsing Topbar Warscore pill and Diplomacy & War Room to track enemy capitulation progress.",
     ],
     leadershipLesson: "Sustainable security rests on logistics, fiscal discipline, and technological depth.",
   },
