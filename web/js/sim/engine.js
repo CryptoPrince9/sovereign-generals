@@ -364,6 +364,257 @@ function resolveHexIdx(worldState, hexIdOrIdx) {
   return -1;
 }
 
+/**
+ * Derive normalized macro, human-capital, agricultural, water, and trade capability multipliers
+ * directly from a country's 15 World Bank indicators and demographic baseline.
+ */
+export function evaluateCountryCapabilities(country) {
+  const ind = country?.indicators ?? {};
+  const num = (code, fallback) => {
+    const v = Number(ind[code]?.value);
+    return Number.isFinite(v) ? v : fallback;
+  };
+  const gdp = Math.max(1e9, Number(country?.total_gdp ?? 20e9));
+  const pop = Math.max(1e5, Number(country?.total_pop ?? 5e6));
+  const gdpPcap = num("NY.GDP.PCAP.CD", gdp / pop);
+  const inflationPct = num("FP.CPI.TOTL.ZG", 5.0);
+  const tradePct = clamp(num("NE.TRD.GNFS.ZS", 65), 10, 260);
+  const urbanPct = clamp(num("SP.URB.TOTL.IN.ZS", 55), 5, 100);
+  const unempPct = clamp(num("SL.UEM.TOTL.ZS", 8.0), 0.5, 45);
+  const literacyPct = clamp(num("SE.ADT.LITR.ZS", 78), 15, 100);
+  const internetPct = clamp(num("IT.NET.USER.ZS", 58), 5, 100);
+  const healthPct = clamp(num("SH.XPD.CHEX.GD.ZS", 5.0), 1, 20);
+  const elecAccessPct = clamp(num("EG.ELC.ACCS.ZS", 85), 5, 100);
+  const renewSharePct = clamp(num("EG.FEC.RNEW.ZS", 18), 0, 95);
+  const arablePct = clamp(num("AG.LND.ARBL.ZS", 12), 0.2, 70);
+  const waterStressPct = clamp(num("ER.H2O.FWST.ZS", 45), 1, 400);
+  const milPct = clamp(num("MS.MIL.XPND.GD.ZS", 2.0), 0.1, 15);
+
+  const techReadiness = round2(
+    clamp(
+      0.55 +
+        (literacyPct / 100) * 0.32 +
+        (internetPct / 100) * 0.34 +
+        Math.min(0.42, Math.log10(Math.max(1000, gdpPcap) / 1000) * 0.24),
+      0.68,
+      1.62
+    )
+  );
+  const industrialEfficiency = round2(
+    clamp(
+      0.68 +
+        (techReadiness - 0.68) * 0.44 +
+        Math.min(0.28, (tradePct / 100) * 0.22) +
+        Math.min(0.14, (unempPct / 25) * 0.12),
+      0.72,
+      1.55
+    )
+  );
+  const tradeMultiplier = round2(clamp(0.75 + (tradePct / 100) * 0.42, 0.78, 1.55));
+  const agriPotential = round2(clamp(0.65 + (arablePct / 24) * 0.55, 0.65, 1.62));
+  const healthResilience = round2(clamp(0.7 + (healthPct / 10) * 0.55, 0.75, 1.45));
+  const desalinationNeed = round2(clamp(0.75 + (waterStressPct / 120) * 0.58, 0.75, 1.65));
+  const laborHeadroomBonus = round2(clamp((unempPct - 4) * 0.14, 0, 2.5));
+
+  return {
+    gdpPcap: round1(gdpPcap),
+    inflationPct: round1(inflationPct),
+    tradePct: round1(tradePct),
+    urbanPct: round1(urbanPct),
+    unempPct: round1(unempPct),
+    literacyPct: round1(literacyPct),
+    internetPct: round1(internetPct),
+    healthPct: round1(healthPct),
+    elecAccessPct: round1(elecAccessPct),
+    renewSharePct: round1(renewSharePct),
+    arablePct: round1(arablePct),
+    waterStressPct: round1(waterStressPct),
+    milPct: round1(milPct),
+    techReadiness,
+    industrialEfficiency,
+    tradeMultiplier,
+    agriPotential,
+    healthResilience,
+    desalinationNeed,
+    laborHeadroomBonus,
+  };
+}
+
+function isHexCoastal(worldState, hexIdx) {
+  if (!worldState?.grid || !worldState?.hexes?.[hexIdx]) return false;
+  const h = worldState.hexes[hexIdx];
+  if (h.water) return false;
+  for (let d = 0; d < 6; d++) {
+    const nb = worldState.grid.neighbour(hexIdx, d);
+    if (nb >= 0 && worldState.hexes[nb]?.water) return true;
+  }
+  return false;
+}
+
+/**
+ * Evaluate how suitable a country + hex site is for building `kind`, scaling real GDP,
+ * recurring revenue, water/science returns, and displaying transparent site ratings in UI.
+ */
+export function evaluateBuildSite(simState, worldState, actorIso, hexIdx, kind) {
+  const spec = STRUCTURE_CATALOG[kind];
+  if (!spec) {
+    return {
+      mult: 1.0,
+      tag: "Standard",
+      tier: "curated",
+      capitalBoostB: 0,
+      treasuryDelta: 0,
+      waterDelta: 0,
+      scienceDelta: 0,
+      popBoost: 0,
+      legitimacyBoost: 0,
+      forceCapDelta: 0,
+      fxRelief: 0,
+      gdpGrowthBonus: 0,
+      isCoastal: false,
+    };
+  }
+
+  const countries = getCountriesMap(worldState, null);
+  const country = countries?.[actorIso] ?? {};
+  const caps = evaluateCountryCapabilities(country);
+  const prov = simState?.provinces?.[actorIso];
+  const targetHexIdx =
+    typeof hexIdx === "number" && hexIdx >= 0 && worldState?.hexes?.[hexIdx] && !worldState.hexes[hexIdx].water
+      ? hexIdx
+      : (prov?.capitalHexIdx ?? -1);
+  const hx = targetHexIdx >= 0 ? worldState?.hexes?.[targetHexIdx] : null;
+  const origIso = hx?.original_iso3 ?? actorIso;
+  const targetCountry = countries?.[origIso] ?? country;
+  const siteCaps = origIso === actorIso ? caps : evaluateCountryCapabilities(targetCountry);
+  const liveW = simState?.weatherByIso3?.[origIso] ?? simState?.weatherByIso3?.[actorIso];
+
+  const coastal = targetHexIdx >= 0 ? isHexCoastal(worldState, targetHexIdx) : false;
+  const riverRank = Number(hx?.river_rank ?? 0);
+  const agriScore = Number(hx?.agri_score ?? 45);
+  const infraScore = Number(hx?.infra_score ?? 60);
+  const elevM = Number(hx?.elev_m ?? 250);
+  const hexSolar = Number(hx?.solar_kw ?? 5.5);
+  const hexWind = Number(hx?.wind_ms ?? 4.5);
+  const provHexCount = simState?.provinces?.[origIso]?.hexIndices?.length ?? 1;
+
+  let mult = 1.0;
+  let tag = "Balanced Fit";
+  let tier = "curated";
+  let extraWaterDelta = 0;
+  let extraLegit = 0;
+  let extraForceCap = 0;
+  let extraSci = 0;
+
+  if (kind === "solar_wind") {
+    const resMult = clamp((hexSolar / 5.5) * 0.65 + (hexWind / 5.0) * 0.35, 0.72, 1.42);
+    const liveWeatherMult = liveW ? getWeatherSolarWindMultiplier(liveW, hx) : 1.0;
+    const expBonus = 1 + Math.min(0.12, (siteCaps.renewSharePct / 100) * 0.14);
+    mult = clamp(resMult * (0.6 + 0.4 * liveWeatherMult) * expBonus, 0.72, 1.55);
+    tag = mult >= 1.2 ? "High Solar/Wind Site" : mult <= 0.85 ? "Low Irradiance Zone" : "Moderate Renewables";
+  } else if (kind === "power_plant") {
+    const coolingMult = coastal || riverRank > 0 || siteCaps.waterStressPct < 80 ? 1.08 : 0.88;
+    const indScale = clamp(0.82 + (siteCaps.industrialEfficiency - 0.7) * 0.4, 0.82, 1.32);
+    mult = clamp(coolingMult * indScale, 0.8, 1.42);
+    tag = !coastal && riverRank === 0 && siteCaps.waterStressPct >= 90
+      ? "Dry Cooling Penalty"
+      : coastal || riverRank > 0
+        ? "Water-Cooled Baseload"
+        : "Grid Baseload";
+  } else if (kind === "interconnector") {
+    const smartBonus = 0.88 + (siteCaps.internetPct / 100) * 0.22;
+    mult = clamp(siteCaps.tradeMultiplier * 0.75 * smartBonus + 0.25, 0.85, 1.48);
+    tag = siteCaps.tradePct >= 80 ? "High Trade Corridor" : "Grid Interconnect";
+  } else if (kind === "factory_zone") {
+    const infraFactor = clamp(0.8 + (infraScore / 100) * 0.38, 0.8, 1.2);
+    const elecFactor = siteCaps.elecAccessPct >= 85 ? 1.05 : 0.86;
+    mult = clamp(siteCaps.industrialEfficiency * infraFactor * elecFactor, 0.68, 1.58);
+    extraLegit = Math.round(siteCaps.laborHeadroomBonus);
+    tag = mult >= 1.2 ? "High-Yield Manufacturing" : mult <= 0.86 ? "Grid/Infra Constrained" : "Industrial Base";
+  } else if (kind === "commercial_port") {
+    const tradeScale = clamp(siteCaps.tradePct / 70, 0.82, 1.32);
+    if (coastal) {
+      mult = clamp(1.32 * tradeScale, 1.05, 1.65);
+      extraForceCap = 1;
+      tag = "Deepwater Coastal Hub";
+    } else if (riverRank > 0) {
+      mult = clamp(1.02 * tradeScale, 0.85, 1.35);
+      tag = "River Trade Terminal";
+    } else {
+      mult = clamp(0.66 * tradeScale, 0.58, 0.92);
+      tag = "Inland Dry Port (Non-Coastal)";
+    }
+  } else if (kind === "transport_hub") {
+    const terrainNeed = hx?.biome === "alpine" || hx?.biome === "highland" || elevM >= 900 || provHexCount >= 10 ? 1.24 : 1.0;
+    const urbanDemand = clamp(0.86 + (siteCaps.urbanPct / 100) * 0.3, 0.86, 1.22);
+    mult = clamp(terrainNeed * urbanDemand, 0.84, 1.48);
+    tag = terrainNeed > 1.1 ? "High-Value Corridor" : "Freight Logistics";
+  } else if (kind === "urban_district") {
+    const urbanHeadroom = clamp(0.84 + ((100 - siteCaps.urbanPct) / 60) * 0.36, 0.82, 1.34);
+    const smartTech = 0.88 + (siteCaps.techReadiness - 0.7) * 0.45;
+    mult = clamp(urbanHeadroom * smartTech, 0.78, 1.48);
+    if (siteCaps.internetPct >= 72) extraSci = 0.3;
+    tag = siteCaps.internetPct >= 75 ? "Smart Digital City" : siteCaps.urbanPct < 55 ? "Rapid Urbanization Boom" : "Urban Expansion";
+  } else if (kind === "irrigated_farm") {
+    const soilQuality = clamp((agriScore / 52) * 0.55 + (siteCaps.agriPotential) * 0.45, 0.62, 1.55);
+    const riverBonus = riverRank >= 2 ? 1.22 : riverRank === 1 ? 1.12 : 0.95;
+    const rainMod = liveW
+      ? liveW.precip_mm >= 0.5 && liveW.precip_mm <= 12
+        ? 1.14
+        : liveW.temp_c >= 39 && riverRank === 0
+          ? 0.82
+          : 1.0
+      : 1.0;
+    mult = clamp(soilQuality * riverBonus * rainMod, 0.58, 1.65);
+    tag = mult >= 1.25 ? "Fertile Basin/Delta" : mult <= 0.78 ? "Arid Marginal Soil" : "Irrigated Cropland";
+  } else if (kind === "desalination") {
+    const stressUrgency = siteCaps.waterStressPct >= 70 || (simState?.provinces?.[origIso]?.waterScore ?? 50) < 48 ? 1.25 : 0.82;
+    const coastRO = coastal ? 1.18 : 0.82;
+    mult = clamp(stressUrgency * coastRO, 0.68, 1.55);
+    if (coastal && siteCaps.waterStressPct >= 65) extraWaterDelta = 4;
+    tag = coastal && siteCaps.waterStressPct >= 65
+      ? "Priority Coastal Desalination"
+      : !coastal
+        ? "Inland Brackish RO"
+        : "Low Water Stress Region";
+  } else if (kind === "tech_campus") {
+    mult = clamp(siteCaps.techReadiness, 0.68, 1.62);
+    tag = siteCaps.techReadiness >= 1.25
+      ? "High-Skill R&D Ecosystem"
+      : siteCaps.techReadiness <= 0.88
+        ? "Foundational Literacy Push"
+        : "Emerging Tech Cluster";
+  } else if (kind === "depot_port" || kind === "command_hq") {
+    const defenseScale = clamp(0.85 + (siteCaps.milPct / 6) * 0.35 + (coastal ? 0.12 : 0), 0.85, 1.42);
+    mult = defenseScale;
+    tag = coastal ? "Littoral Command Post" : "Interior Logistics Base";
+  }
+
+  mult = round2(mult);
+  if (mult >= 1.2) tier = "live";
+  else if (mult <= 0.8) tier = "imputed";
+
+  const scaleVal = (v) => (v ? round2(v * mult) : 0);
+  return {
+    mult,
+    tag,
+    tier,
+    isCoastal: coastal,
+    capabilities: siteCaps,
+    costB: spec.costB,
+    capitalBoostB: scaleVal(spec.capitalBoostB),
+    treasuryDelta: round3((spec.treasuryDelta ?? 0) * mult),
+    waterDelta: (spec.waterDelta ?? 0) + extraWaterDelta,
+    scienceDelta: round2((spec.scienceDelta ?? 0) * (kind === "tech_campus" ? mult : (0.85 + 0.15 * mult)) + extraSci),
+    popBoost: Math.round((spec.popBoost ?? 0) * (kind === "urban_district" ? mult : 1)),
+    legitimacyBoost: (spec.legitimacyBoost ?? 0) + extraLegit,
+    forceCapDelta: (spec.forceCapDelta ?? 0) + extraForceCap,
+    fxRelief: round2((spec.fxRelief ?? 0) * mult),
+    gdpGrowthBonus: (spec.gdpGrowthBonus ?? 0) * mult,
+    powerMw: Math.round((spec.powerMw ?? 0) * (kind === "solar_wind" ? mult : 1)),
+  };
+}
+
 function getTopology(worldState) {
   if (!worldState) return null;
   if (WORLD_TOPOLOGIES.has(worldState)) return WORLD_TOPOLOGIES.get(worldState);
@@ -770,6 +1021,31 @@ export function createSimulation(worldState, countriesData, liveOverlay, playerI
   cacheChokepointDependents(simState, worldState);
   updatePowerGrids(simState, worldState, false);
   updateChokepoints(simState, worldState, false);
+  for (const prov of Object.values(simState.provinces)) {
+    const caps = evaluateCountryCapabilities(countries[prov.iso3]);
+    const liveW = simState.weatherByIso3?.[prov.iso3];
+    const tags = [];
+    if (liveW && (Number(liveW.solar_kw ?? 0) >= 0.68 || (Number(liveW.wind_ms ?? 0) >= 6.0 && Number(liveW.wind_ms ?? 0) <= 16.0))) {
+      tags.push({ label: "Clean Energy Weather Surge", mood: "positive" });
+    }
+    if (liveW && Number(liveW.temp_c ?? 24) >= 14 && Number(liveW.temp_c ?? 24) <= 29 && Number(liveW.precip_mm ?? 0) >= 0.5 && Number(liveW.precip_mm ?? 0) <= 10) {
+      tags.push({ label: "Optimal Rain & Climate (+Agri/H2O)", mood: "positive" });
+    } else if (liveW && Number(liveW.temp_c ?? 24) >= 38) {
+      tags.push({ label: "Heatwave Cooling & Drought Stress", mood: "negative" });
+    }
+    if (liveW && (Number(liveW.precip_mm ?? 0) >= 14 || Number(liveW.wind_ms ?? 0) >= 17)) {
+      tags.push({ label: "Severe Storm / Flood Disruption", mood: "negative" });
+    }
+    if (caps.healthPct >= 6.5) tags.push({ label: "Strong Health Resilience", mood: "positive" });
+    if (caps.waterStressPct >= 100 && prov.waterScore < 42) tags.push({ label: "Acute Freshwater Stress", mood: "negative" });
+    const pos = tags.filter((t) => t.mood === "positive").length;
+    const neg = tags.filter((t) => t.mood === "negative").length;
+    prov.liveEffects = {
+      mood: pos > neg ? "positive" : neg > pos ? "negative" : "neutral",
+      tags: tags.slice(0, 4),
+      caps,
+    };
+  }
   recordPlayerEconomySnapshot(simState, worldState, false);
 
   return simState;
@@ -831,6 +1107,9 @@ function updatePowerGrids(simState, worldState, recordStats = true) {
 
     // Apply subtle renewable weather modulation + built interconnector grid-loss optimization (+3.5% per tie up to +14%)
     const baseWeatherMult = liveW ? 1 + renewShare * (getWeatherSolarWindMultiplier(liveW, hexes[prov.capitalHexIdx]) - 1) * 0.25 : 1.0;
+    const climateLoadMult = liveW
+      ? (liveW.temp_c >= 38 ? 1.07 : liveW.temp_c <= -4 ? 1.06 : (liveW.temp_c >= 16 && liveW.temp_c <= 26 ? 0.97 : 1.0))
+      : 1.0;
     const warDmgFrac = prov.hexIndices.length > 0 ? damagedHexCount / prov.hexIndices.length : 0;
     const infraIntegrity = clamp(1 - warDmgFrac * 0.35, 0.55, 1.0);
     const interconnectorEffMult = 1 + Math.min(0.14, interconnectorCount * 0.035);
@@ -843,11 +1122,11 @@ function updatePowerGrids(simState, worldState, recordStats = true) {
     }
     if (prov._lastDemandMw !== undefined && Math.abs(prov.demandMw - prov._lastDemandMw) > 1e-4) {
       const delta = prov.demandMw - prov._lastDemandMw;
-      prov.baseDemandMw = Math.max(10, prov.baseDemandMw + delta);
+      prov.baseDemandMw = Math.max(10, prov.baseDemandMw + delta / climateLoadMult);
     }
 
     const localGen = round1(prov.basePowerMw * baseEffMult + builtGenMw);
-    const localDemand = round1(prov.baseDemandMw + builtDemandMw);
+    const localDemand = round1(prov.baseDemandMw * climateLoadMult + builtDemandMw);
 
     prov.localGeneratedMw = localGen;
     prov.demandMw = localDemand;
@@ -1129,20 +1408,25 @@ function updateProvincesAndEconomy(simState, worldState) {
   const nationWeeklyScience = new Map();
   const nationPortCount = new Map();
   const nationInflRelief = new Map();
+  const nationClimateInflDelta = new Map();
+  const nationFxStressRelief = new Map();
 
   for (const prov of Object.values(simState.provinces)) {
     const ownerNat = simState.nations[prov.ownerIso3];
     const isAnnexed = prov.ownerIso3 !== prov.iso3;
+    const caps = evaluateCountryCapabilities(countries[prov.iso3]);
 
-    // Count provincial infrastructure, industrial output, agriculture & water/science bonuses
+    // Count provincial infrastructure scaled by REAL country capabilities & hex resources
     let structBaseTreasury = 0;
     let structIndustrialTreasury = 0;
     let structScience = 0;
     let structGrowthBonus = 0;
     let structInflRelief = 0;
+    let structFxRelief = 0;
     let desalCount = 0;
     let farmCount = 0;
     let portCount = 0;
+    let jobInfraCount = 0;
     let riverSum = 0;
     for (const idx of prov.hexIndices) {
       const hx = hexes[idx];
@@ -1150,12 +1434,8 @@ function updateProvincesAndEconomy(simState, worldState) {
       for (const kind of simState.builtByHex[idx] ?? []) {
         const spec = STRUCTURE_CATALOG[kind];
         if (!spec) continue;
-        let tDelta = spec.treasuryDelta;
-        if (kind === "irrigated_farm") {
-          const agriScale = clamp(((hx?.agri_score ?? 45) / 55) + ((hx?.river_rank ?? 0) > 0 ? 0.25 : 0), 0.75, 1.6);
-          tDelta *= agriScale;
-          farmCount++;
-        }
+        const site = evaluateBuildSite(simState, worldState, prov.iso3, idx, kind);
+        const tDelta = site.treasuryDelta;
         if (
           kind === "factory_zone" ||
           kind === "commercial_port" ||
@@ -1166,41 +1446,131 @@ function updateProvincesAndEconomy(simState, worldState) {
         } else {
           structBaseTreasury += tDelta;
         }
-        structScience += spec.scienceDelta;
-        structGrowthBonus += spec.gdpGrowthBonus ?? 0;
-        structInflRelief += spec.inflationRelief ?? 0;
-        if (kind === "desalination") desalCount++;
-        if (kind === "commercial_port") portCount++;
+        structScience += site.scienceDelta;
+        structGrowthBonus += site.gdpGrowthBonus ?? 0;
+        structInflRelief += (spec.inflationRelief ?? 0) * site.mult;
+        structFxRelief += site.fxRelief ?? 0;
+        if (kind === "desalination") desalCount += site.mult >= 1.15 ? 1.25 : 0.9;
+        if (kind === "irrigated_farm") {
+          farmCount += site.mult >= 1.1 ? 1.2 : 0.85;
+          jobInfraCount += 1;
+        }
+        if (kind === "commercial_port") {
+          portCount += site.isCoastal ? 1.25 : 0.7;
+          jobInfraCount += 1;
+        }
+        if (kind === "factory_zone") jobInfraCount += 1;
       }
     }
 
-    // Water score evolution
+    // Live Open-Meteo + real country capability positive & negative effects
     const liveW = simState.weatherByIso3?.[prov.iso3];
-    const droughtStress = liveW && liveW.temp_c >= 38 && (liveW.precip_mm ?? 0) < 0.2 ? -0.35 : 0;
-    const waterDrift = desalCount * 0.9 + farmCount * 0.45 + (riverSum > 0 ? 0.15 : 0) + droughtStress - (prov.brownout ? 0.4 : 0);
+    const effectTags = [];
+    let liveWaterMod = 0;
+    let liveStabMod = 0;
+    let liveGdpWeatherMult = 1.0;
+    let liveInflBias = 0;
+
+    if (liveW) {
+      const tempC = Number(liveW.temp_c ?? 24);
+      const precipMm = Number(liveW.precip_mm ?? 0);
+      const windMs = Number(liveW.wind_ms ?? 4);
+      const solarKw = Number(liveW.solar_kw ?? 0.5);
+
+      if (solarKw >= 0.68 || (windMs >= 6.0 && windMs <= 16.0)) {
+        liveStabMod += 0.1;
+        if (caps.renewSharePct >= 15) liveInflBias -= 0.04;
+        effectTags.push({ label: "Clean Energy Weather Surge", mood: "positive" });
+      }
+      if (tempC >= 14 && tempC <= 29 && precipMm >= 0.5 && precipMm <= 10.0) {
+        liveWaterMod += 0.55;
+        liveStabMod += 0.15;
+        liveGdpWeatherMult += 0.03;
+        liveInflBias -= 0.04;
+        effectTags.push({ label: "Optimal Rain & Climate (+Agri/H2O)", mood: "positive" });
+      } else if (tempC >= 38) {
+        const stressFactor = caps.waterStressPct >= 80 ? 1.3 : 1.0;
+        liveWaterMod -= 0.45 * stressFactor;
+        liveStabMod -= 0.22 / caps.healthResilience;
+        liveInflBias += 0.07;
+        effectTags.push({ label: "Heatwave Cooling & Drought Stress", mood: "negative" });
+      }
+      if (precipMm >= 14.0 || windMs >= 17.0) {
+        liveWaterMod += 0.35;
+        liveStabMod -= 0.24 / caps.healthResilience;
+        liveGdpWeatherMult -= 0.03;
+        effectTags.push({ label: "Severe Storm / Flood Disruption", mood: "negative" });
+      }
+    }
+
+    if (caps.healthPct >= 6.5) {
+      liveStabMod += 0.14;
+      effectTags.push({ label: "Strong Health Resilience", mood: "positive" });
+    }
+    if (caps.waterStressPct >= 100 && prov.waterScore < 42) {
+      liveWaterMod -= 0.18;
+      liveStabMod -= 0.1;
+      effectTags.push({ label: "Acute Freshwater Stress", mood: "negative" });
+    }
+    const fxDeltaPct = Number(ownerNat?.fxRateDeltaPct ?? 0);
+    if (fxDeltaPct <= -1.0) {
+      liveInflBias -= 0.06;
+      effectTags.push({ label: "Appreciating FX Lowers Import CPI", mood: "positive" });
+    } else if (fxDeltaPct >= 4.0) {
+      liveInflBias += 0.08;
+      effectTags.push({ label: "FX Depreciation Import Inflation", mood: "negative" });
+    }
+    if (caps.unempPct >= 14 && jobInfraCount === 0 && (prov.brownout || (ownerNat?.atWarWith?.length ?? 0) > 0)) {
+      liveStabMod -= 0.14;
+      effectTags.push({ label: "Youth Unemployment Tension", mood: "negative" });
+    } else if (caps.unempPct >= 8 && jobInfraCount > 0) {
+      liveStabMod += 0.12;
+      effectTags.push({ label: "Job Creation Dividend", mood: "positive" });
+    }
+
+    const posCount = effectTags.filter((t) => t.mood === "positive").length;
+    const negCount = effectTags.filter((t) => t.mood === "negative").length;
+    prov.liveEffects = {
+      mood: posCount > negCount ? "positive" : negCount > posCount ? "negative" : "neutral",
+      tags: effectTags.slice(0, 4),
+      caps,
+    };
+
+    const waterDrift =
+      desalCount * 0.9 +
+      farmCount * 0.45 +
+      (riverSum > 0 ? 0.15 : 0) +
+      liveWaterMod -
+      (prov.brownout ? 0.4 : 0);
     prov.waterScore = round1(clamp(prov.waterScore + waterDrift * 0.5, 5, 100));
 
-    // Base weekly flows (industrial/commercial structures throttle to 35% during brownouts; power exports add real cash)
+    // Base weekly flows scaled by real trade openness & live climate (brownouts throttle industry 35% + province 50%)
     const effectiveStructTreasury = prov.brownout
       ? structBaseTreasury + structIndustrialTreasury * 0.35
       : structBaseTreasury + structIndustrialTreasury;
     const powerRev = prov.powerExportRevB ?? 0;
-    const tradeFactor = clamp(1 - (ownerNat?.tradePenaltyPct ?? 0) / 140, 0.4, 1.0);
-    let gdpFlow = ((prov.gdp / 1e9) / 52) * tradeFactor + effectiveStructTreasury + powerRev * 1.25;
-    let scienceFlow = (1.0 + prov.baseHdi * 2.0 + structScience) * (prov.waterScore >= 40 ? 1.0 : 0.85);
+    const tradePenaltyFactor = clamp(1 - (ownerNat?.tradePenaltyPct ?? 0) / 140, 0.4, 1.0);
+    const tradeOpennessScale = 0.85 + (caps.tradeMultiplier - 0.78) * 0.28;
+    let gdpFlow =
+      ((prov.gdp / 1e9) / 52) * tradePenaltyFactor * tradeOpennessScale * liveGdpWeatherMult +
+      effectiveStructTreasury +
+      powerRev * 1.25;
+    let scienceFlow =
+      (1.0 + prov.baseHdi * 2.0 * (0.85 + caps.techReadiness * 0.15) + structScience) *
+      (prov.waterScore >= 40 ? 1.0 : 0.85);
 
     // Localized brownout halves THIS province's GDP & Science yield and degrades Legitimacy
     if (prov.brownout) {
       gdpFlow *= 0.5;
       scienceFlow *= 0.5;
       prov.legitimacy = round1(clamp(prov.legitimacy - 1.5, 0, 100));
-      prov.stability = round1(clamp(prov.stability - 1.1, 0, 100));
+      prov.stability = round1(clamp(prov.stability - 1.1 + Math.min(0, liveStabMod), 0, 100));
       if (isAnnexed) prov.resistance = round1(clamp(prov.resistance + 1.5, 0, 100));
     } else {
-      const stabRecovery = prov.waterScore >= 45 ? 0.35 : 0.05;
+      const stabRecovery = (prov.waterScore >= 45 ? 0.32 : 0.05) + liveStabMod;
       prov.stability = round1(clamp(prov.stability + stabRecovery, 0, 100));
       if (prov.legitimacy > 0) {
-        prov.legitimacy = round1(clamp(prov.legitimacy + 0.25, 0, 100));
+        prov.legitimacy = round1(clamp(prov.legitimacy + 0.25 + (liveStabMod > 0 ? 0.08 : 0), 0, 100));
       }
       if (isAnnexed && prov.integrationStage === "full_union") {
         prov.resistance = round1(clamp(prov.resistance - 0.8, 0, 100));
@@ -1216,11 +1586,15 @@ function updateProvincesAndEconomy(simState, worldState) {
       prov.legitimacy = round1(clamp(prov.legitimacy + 2.0, 0, 100));
     }
 
-    // Compounding real GDP growth when powered & stable (accelerated by factories, ports, rail, universities & power exports)
+    // Compounding real GDP growth when powered & stable (accelerated by site-fit factories, ports, rail, R&D & power exports)
     if (!prov.brownout && prov.stability >= 50) {
       const peaceScale = !ownerNat || ownerNat.atWarWith.length === 0 ? 1.0 : 0.25;
       const exportBonus = Math.min(0.0008, powerRev * 0.002);
-      const growthRate = (0.0005 + structScience * 0.00018 + structGrowthBonus + exportBonus) * peaceScale;
+      const weatherGrowth = liveGdpWeatherMult > 1 ? 0.00015 : liveGdpWeatherMult < 1 ? -0.0001 : 0;
+      const growthRate = Math.max(
+        0,
+        (0.0005 + structScience * 0.00018 + structGrowthBonus + exportBonus + weatherGrowth) * peaceScale
+      );
       prov.gdp = Math.round(prov.gdp * (1 + growthRate));
     }
 
@@ -1234,11 +1608,14 @@ function updateProvincesAndEconomy(simState, worldState) {
     prov.scienceFlow = round2(scienceFlow);
 
     if (prov.ownerIso3 && simState.nations[prov.ownerIso3]) {
-      nationWeeklyIncome.set(prov.ownerIso3, (nationWeeklyIncome.get(prov.ownerIso3) ?? 0) + gdpFlow * 0.14);
-      nationWeeklyPowerExports.set(prov.ownerIso3, (nationWeeklyPowerExports.get(prov.ownerIso3) ?? 0) + powerRev);
-      nationWeeklyScience.set(prov.ownerIso3, (nationWeeklyScience.get(prov.ownerIso3) ?? 0) + scienceFlow);
-      nationPortCount.set(prov.ownerIso3, (nationPortCount.get(prov.ownerIso3) ?? 0) + portCount);
-      nationInflRelief.set(prov.ownerIso3, (nationInflRelief.get(prov.ownerIso3) ?? 0) + structInflRelief);
+      const ow = prov.ownerIso3;
+      nationWeeklyIncome.set(ow, (nationWeeklyIncome.get(ow) ?? 0) + gdpFlow * 0.14);
+      nationWeeklyPowerExports.set(ow, (nationWeeklyPowerExports.get(ow) ?? 0) + powerRev);
+      nationWeeklyScience.set(ow, (nationWeeklyScience.get(ow) ?? 0) + scienceFlow);
+      nationPortCount.set(ow, (nationPortCount.get(ow) ?? 0) + portCount);
+      nationInflRelief.set(ow, (nationInflRelief.get(ow) ?? 0) + structInflRelief);
+      nationClimateInflDelta.set(ow, (nationClimateInflDelta.get(ow) ?? 0) + liveInflBias);
+      nationFxStressRelief.set(ow, (nationFxStressRelief.get(ow) ?? 0) + structFxRelief);
     }
 
     // Secession check: neglected/destabilized annexed province reinstates original_iso3 sovereignty
@@ -1261,6 +1638,8 @@ function updateProvincesAndEconomy(simState, worldState) {
     const sci = nationWeeklyScience.get(iso) ?? 1.5;
     const ports = nationPortCount.get(iso) ?? 0;
     const farmInflRelief = nationInflRelief.get(iso) ?? 0;
+    const climateInfl = clamp(nationClimateInflDelta.get(iso) ?? 0, -0.25, 0.25);
+    const builtFxRel = nationFxStressRelief.get(iso) ?? 0;
     const upkeep = (unitCounts.get(iso) ?? 0) * 0.06;
     const warBurn = nat.atWarWith.length * 0.35;
     const netDelta = round2(Math.max(-0.5, rev - upkeep - warBurn));
@@ -1272,16 +1651,15 @@ function updateProvincesAndEconomy(simState, worldState) {
     }
 
     const fxShieldMult = hasUnlock(nat, "fx_shield") ? 0.5 : 1.0;
-    const exportFxRelief = Math.min(1.5, powerExpRev * 2.2) + Math.min(1.2, ports * 0.35);
+    const exportFxRelief = Math.min(1.5, powerExpRev * 2.2) + Math.min(1.5, ports * 0.35 + builtFxRel * 0.15);
     if (nat.atWarWith.length > 0) {
       nat.fxStress = round1(clamp(nat.fxStress + 1.4 * fxShieldMult - exportFxRelief * 0.4, 0, 100));
-      nat.inflationPct = round2(clamp(nat.inflationPct + Math.max(0.05, 0.35 * fxShieldMult - farmInflRelief * 0.5), 0.5, 120));
+      nat.inflationPct = round2(clamp(nat.inflationPct + Math.max(0.05, 0.35 * fxShieldMult - farmInflRelief * 0.5 + Math.max(0, climateInfl)), 0.5, 120));
     } else {
       nat.fxStress = round1(clamp(nat.fxStress - 0.65 - exportFxRelief, 0, 100));
       const inflFloor = Math.max(0.5, nat.initialInflationPct - Math.min(4.0, farmInflRelief * 6));
-      if (nat.inflationPct > inflFloor) {
-        nat.inflationPct = round2(Math.max(inflFloor, nat.inflationPct - 0.18 - farmInflRelief * 0.5));
-      }
+      const nextInfl = nat.inflationPct - 0.18 - farmInflRelief * 0.5 + climateInfl;
+      nat.inflationPct = round2(clamp(Math.max(inflFloor, nextInfl), 0.5, 120));
     }
 
     nat.scienceProgress = round2(nat.scienceProgress + sci);
@@ -2304,18 +2682,19 @@ function buildStructureInternal(simState, worldState, actorIso, hexIdx, kind) {
   if (!simState.builtByHex[hexIdx]) simState.builtByHex[hexIdx] = [];
   simState.builtByHex[hexIdx].push(kind);
 
+  const site = evaluateBuildSite(simState, worldState, actorIso, hexIdx, kind);
   const origIso = hex.original_iso3 ?? actorIso;
   const prov = simState.provinces[origIso];
   if (prov) {
     prov.buildings[hexIdx] = simState.builtByHex[hexIdx];
-    if (spec.capitalBoostB) {
-      prov.gdp = Math.round((prov.gdp ?? 0) + spec.capitalBoostB * 1e9);
+    if (site.capitalBoostB) {
+      prov.gdp = Math.round((prov.gdp ?? 0) + site.capitalBoostB * 1e9);
     }
-    if (spec.popBoost) {
-      prov.pop = Math.round((prov.pop ?? 0) + spec.popBoost);
+    if (site.popBoost) {
+      prov.pop = Math.round((prov.pop ?? 0) + site.popBoost);
     }
-    if (spec.legitimacyBoost) {
-      prov.legitimacy = round1(clamp(prov.legitimacy + spec.legitimacyBoost, 0, 100));
+    if (site.legitimacyBoost) {
+      prov.legitimacy = round1(clamp(prov.legitimacy + site.legitimacyBoost, 0, 100));
     }
     if (spec.interconnectorMw > 0) {
       prov.interconnectorCapMW = round1(prov.interconnectorCapMW + spec.interconnectorMw);
@@ -2328,16 +2707,16 @@ function buildStructureInternal(simState, worldState, actorIso, hexIdx, kind) {
         adjustSymmetricAffinity(simState, actorIso, edge.peer, 6);
       }
     }
-    if (spec.waterDelta !== 0) {
-      prov.waterScore = round1(clamp(prov.waterScore + spec.waterDelta, 0, 100));
+    if (site.waterDelta !== 0) {
+      prov.waterScore = round1(clamp(prov.waterScore + site.waterDelta, 0, 100));
     }
   }
 
-  if (spec.fxRelief) {
-    nation.fxStress = round1(clamp(nation.fxStress - spec.fxRelief, 0, 100));
+  if (site.fxRelief) {
+    nation.fxStress = round1(clamp(nation.fxStress - site.fxRelief, 0, 100));
   }
-  if (spec.forceCapDelta > 0) {
-    nation.forceCap += spec.forceCapDelta;
+  if (site.forceCapDelta > 0) {
+    nation.forceCap += site.forceCapDelta;
   }
   if (typeof hex.infra_score === "number") {
     hex.infra_score = round1(clamp(hex.infra_score + spec.infraBoost, 0, 100));
@@ -2348,7 +2727,7 @@ function buildStructureInternal(simState, worldState, actorIso, hexIdx, kind) {
   if (prov) {
     const tradeFactor = clamp(1 - (nation.tradePenaltyPct ?? 0) / 140, 0.4, 1.0);
     const industrialMult = prov.brownout && ["factory_zone", "commercial_port", "transport_hub", "urban_district"].includes(kind) ? 0.35 : 1.0;
-    const bonusFlow = (spec.treasuryDelta ?? 0) * industrialMult;
+    const bonusFlow = (site.treasuryDelta ?? spec.treasuryDelta ?? 0) * industrialMult;
     const baseGdpWk = ((prov.gdp / 1e9) / 52) * tradeFactor;
     prov.gdpFlow = round3(Math.max(prov.gdpFlow ?? 0, baseGdpWk) + bonusFlow + (prov.powerExportRevB ?? 0) * 0.4);
   }
@@ -2362,7 +2741,9 @@ function buildStructureInternal(simState, worldState, actorIso, hexIdx, kind) {
     kind,
     name: spec.name,
     hexIdx,
-    capitalBoostB: spec.capitalBoostB ?? 0,
+    siteMult: site.mult,
+    siteTag: site.tag,
+    capitalBoostB: site.capitalBoostB ?? 0,
     powerMw: prov?.powerMw ?? 0,
     demandMw: prov?.demandMw ?? 0,
     brownout: Boolean(prov?.brownout),
@@ -2829,9 +3210,9 @@ export function unlockPromotion(simState, powerId) {
 }
 
 /**
- * Resolve a queued Crisis Decision Card with policy option `choiceIdx`.
+ * Resolve a queued Crisis or Opportunity Decision Card with policy option `choiceIdx`.
  */
-export function resolveCrisis(simState, crisisId, choiceIdx = 0) {
+export function resolveCrisis(simState, crisisId, choiceIdx = 0, worldState = null) {
   const idx = simState.pendingCrises.findIndex((c) => c.id === crisisId);
   if (idx < 0) return { ok: false, summary: `Crisis ${crisisId} not found` };
 
@@ -2854,19 +3235,68 @@ export function resolveCrisis(simState, crisisId, choiceIdx = 0) {
     prov.stability = round1(clamp(prov.stability + (choice.stabilityDelta ?? 0), 0, 100));
     prov.legitimacy = round1(clamp(prov.legitimacy + (choice.legitimacyDelta ?? 0), 0, 100));
     prov.waterScore = round1(clamp(prov.waterScore + (choice.waterDelta ?? 0), 0, 100));
+    if (choice.gdpBoostB) {
+      prov.gdp = Math.round((prov.gdp ?? 0) + choice.gdpBoostB * 1e9);
+      prov.gdpFlow = round3((prov.gdp / 1e9) / 52 + (prov.powerExportRevB ?? 0) * 1.25);
+    }
+    if (choice.powerMwDelta) {
+      prov.basePowerMw = round1(Math.max(100, (prov.basePowerMw ?? 0) + choice.powerMwDelta));
+    }
+    if (choice.infraRepair && worldState?.hexes) {
+      for (const hIdx of prov.hexIndices ?? []) {
+        if ((simState.warDamageByHex?.[hIdx] ?? 0) > 0) {
+          simState.warDamageByHex[hIdx] = round2(Math.max(0, simState.warDamageByHex[hIdx] - 0.15));
+        }
+        if (typeof worldState.hexes[hIdx]?.infra_score === "number") {
+          worldState.hexes[hIdx].infra_score = round1(clamp(worldState.hexes[hIdx].infra_score + 4, 0, 100));
+        }
+      }
+    }
   }
-  if (ownerNat && choice.fxDelta) {
-    ownerNat.fxStress = round1(clamp(ownerNat.fxStress + choice.fxDelta, 0, 100));
+  if (ownerNat) {
+    if (choice.fxDelta) {
+      ownerNat.fxStress = round1(clamp(ownerNat.fxStress + choice.fxDelta, 0, 100));
+    }
+    if (choice.inflationDelta) {
+      ownerNat.inflationPct = round2(clamp(ownerNat.inflationPct + choice.inflationDelta, 0.5, 120));
+    }
+  }
+  if (choice.scienceDelta && playerNat) {
+    playerNat.scienceProgress = round2((playerNat.scienceProgress ?? 0) + choice.scienceDelta);
+    while (playerNat.scienceProgress >= 14) {
+      playerNat.scienceProgress = round2(playerNat.scienceProgress - 14);
+      playerNat.commandPoints += 1;
+    }
+  }
+  if (choice.readinessDelta) {
+    for (const u of simState.units ?? []) {
+      if (u.ownerIso3 === simState.playerIso3) {
+        u.readiness = round2(clamp((u.readiness ?? 1) + choice.readinessDelta, 0.2, 1.0));
+      }
+    }
   }
   if (choice.affinityDelta && targetIso !== simState.playerIso3) {
     adjustSymmetricAffinity(simState, simState.playerIso3, targetIso, choice.affinityDelta);
   }
 
+  if (worldState && (choice.powerMwDelta || choice.infraRepair || choice.gdpBoostB)) {
+    updatePowerGrids(simState, worldState, false);
+  }
+  if (targetIso === simState.playerIso3 || prov?.ownerIso3 === simState.playerIso3) {
+    recordPlayerEconomySnapshot(simState, worldState, false);
+  }
+
   simState.pendingCrises.splice(idx, 1);
-  simState.resolvedCrises.push({ id: crisis.id, title: crisis.title, choiceLabel: choice.label, tickWeek: simState.tickWeek });
+  simState.resolvedCrises.push({
+    id: crisis.id,
+    title: crisis.title,
+    category: crisis.category,
+    choiceLabel: choice.label,
+    tickWeek: simState.tickWeek,
+  });
   simState.history.push({
     tickWeek: simState.tickWeek,
-    type: "crisis_resolved",
+    type: crisis.polarity === "positive" ? "opportunity_realized" : "crisis_resolved",
     iso3: targetIso,
     summary: `${crisis.title}: ${choice.label}`,
   });
@@ -2874,8 +3304,370 @@ export function resolveCrisis(simState, crisisId, choiceIdx = 0) {
   return { ok: true, summary: `${choice.label} executed for ${targetIso}` };
 }
 
-function makeCrisisCard(simState, idHash, title, iso3, source, topic, severity, url = null) {
-  const isPlayer = simState.provinces[iso3]?.ownerIso3 === simState.playerIso3 || iso3 === simState.playerIso3;
+function classifyLiveEvent(title, topic, source, severity) {
+  const txt = `${title ?? ""} ${topic ?? ""} ${source ?? ""}`.toLowerCase();
+  const hasNegative =
+    /(airstrike|attack|clash|war|strike|missile|sanction|flood|earthquake|quake|wildfire|fire|volcan|eruption|storm|cyclone|typhoon|hurricane|drought|heatwave|blackout|outage|shortage|tension|crisis|recession|inflation|collapse|debt|deficit|غارة|حرب|هجوم|اشتباك|زلزال|فيضان|حريق|اعصار|عاصفة|انقطاع|تضخم|ازمة|عقوبات|عجز)/i.test(
+      txt
+    );
+  const hasPositive =
+    /(deal|agreement|pact|solar|wind|renewable|corridor|invest|record output|launches|opens|expansion|surplus|growth|ceasefire|peace|cooperation|اتفاق|استثمار|طاقة شمسية|افتتاح|توسع|فائض|نمو|سلام|تعاون|توقيع)/i.test(
+      txt
+    );
+
+  if (!hasNegative && hasPositive) {
+    return { category: "opportunity", label: "STRATEGIC OPPORTUNITY", polarity: "positive" };
+  }
+  if (
+    String(source ?? "").toUpperCase() === "USGS" ||
+    /(earthquake|quake|seismic|volcan|eruption|tremor|زلزال|بركان)/i.test(txt)
+  ) {
+    return { category: "earthquake", label: "SEISMIC / EARTHQUAKE", polarity: "negative" };
+  }
+  if (/(wildfire|fire|drought|heatwave|heat wave|حريق|جفاف|حرارة)/i.test(txt)) {
+    return { category: "wildfire_drought", label: "WILDFIRE / DROUGHT", polarity: "negative" };
+  }
+  if (/(flood|storm|cyclone|typhoon|hurricane|monsoon|tsunami|فيضان|اعصار|عاصفة)/i.test(txt)) {
+    return { category: "flood_storm", label: "FLOOD / SEVERE STORM", polarity: "negative" };
+  }
+  if (/(war|airstrike|clash|strike|military|missile|rebel|insurg|border|sanction|غارة|حرب|هجوم|اشتباك|قصف|عقوبات)/i.test(txt)) {
+    return { category: "conflict", label: "SECURITY / CONFLICT", polarity: "negative" };
+  }
+  if (/(fx|currency|inflation|bank|debt|tariff|budget|recession|market|trade|تضخم|عملة|بنك|ديون|رسوم|اقتصاد)/i.test(txt)) {
+    return { category: "economic_fx", label: "MACRO / FX SHOCK", polarity: "negative" };
+  }
+  if (/(grid|power|blackout|outage|electricity|fuel|gas|oil|energy|solar|reactor|كهرباء|طاقة|وقود|غاز|انقطاع)/i.test(txt)) {
+    return { category: "energy_grid", label: "ENERGY / GRID ALERT", polarity: "negative" };
+  }
+  if (Number(severity ?? 1) <= 1.5 && hasPositive) {
+    return { category: "opportunity", label: "STRATEGIC OPPORTUNITY", polarity: "positive" };
+  }
+  return { category: "humanitarian", label: "CIVIL RESILIENCE", polarity: "negative" };
+}
+
+function formatEffectPreview(choice) {
+  const tags = [];
+  if (choice.stabilityDelta) tags.push(`${choice.stabilityDelta > 0 ? "+" : ""}${choice.stabilityDelta}% Stab`);
+  if (choice.legitimacyDelta) tags.push(`${choice.legitimacyDelta > 0 ? "+" : ""}${choice.legitimacyDelta}% Legit`);
+  if (choice.waterDelta) tags.push(`${choice.waterDelta > 0 ? "+" : ""}${choice.waterDelta}% H2O`);
+  if (choice.fxDelta) tags.push(`${choice.fxDelta > 0 ? "+" : ""}${choice.fxDelta}% FX Stress`);
+  if (choice.inflationDelta) tags.push(`${choice.inflationDelta > 0 ? "+" : ""}${choice.inflationDelta}% CPI`);
+  if (choice.gdpBoostB) tags.push(`+$${choice.gdpBoostB}B GDP`);
+  if (choice.powerMwDelta) tags.push(`+${choice.powerMwDelta} MW`);
+  if (choice.scienceDelta) tags.push(`+${choice.scienceDelta} Sci`);
+  if (choice.readinessDelta) tags.push(`+${Math.round(choice.readinessDelta * 100)}% Readiness`);
+  if (choice.infraRepair) tags.push("Repairs Hex Infra");
+  if (choice.affinityDelta) tags.push(`${choice.affinityDelta > 0 ? "+" : ""}${choice.affinityDelta}% Affinity`);
+  return tags.join(" · ");
+}
+
+function makeCrisisCard(simState, worldState, idHash, title, iso3, source, topic, severity, url = null) {
+  const prov = simState.provinces[iso3];
+  const isPlayer = prov?.ownerIso3 === simState.playerIso3 || iso3 === simState.playerIso3;
+  const countries = getCountriesMap(worldState, null);
+  const country = countries?.[iso3] ?? {};
+  const caps = evaluateCountryCapabilities(country);
+  const coastal = prov?.capitalHexIdx >= 0 ? isHexCoastal(worldState, prov.capitalHexIdx) : false;
+  const gdpB = Math.max(5, (prov?.gdp ?? 20e9) / 1e9);
+  const scaleCost = (base) => round2(clamp(base * Math.pow(gdpB / 120, 0.35), 0.15, 2.2));
+
+  const cls = classifyLiveEvent(title, topic, source, severity);
+  const sevScale = clamp(Number(severity ?? 2) / 3, 0.85, 1.5);
+  let diagnostic = "";
+  let choices = [];
+
+  if (cls.category === "opportunity") {
+    const partnerCost = scaleCost(0.45);
+    const dealGdp = round2(clamp(gdpB * 0.018, 1.2, 14.0));
+    if (isPlayer) {
+      diagnostic = `Live development opportunity for ${country.name ?? iso3} (Trade openness ${caps.tradePct}% · Tech readiness ${caps.techReadiness}x). Co-financing accelerates domestic output and clean growth.`;
+      choices = [
+        {
+          label: "Sovereign Co-Investment & Export Fast-Track",
+          costB: partnerCost,
+          gdpBoostB: dealGdp,
+          scienceDelta: 3.5,
+          stabilityDelta: 3,
+          legitimacyDelta: 3,
+          fxDelta: -3,
+        },
+        {
+          label: "Private-Sector Tax Incentive Package",
+          costB: 0,
+          gdpBoostB: round2(dealGdp * 0.45),
+          scienceDelta: 1.5,
+          stabilityDelta: 1,
+          legitimacyDelta: 2,
+        },
+      ];
+    } else {
+      diagnostic = `${country.name ?? iso3} recorded an infrastructure/trade breakthrough. Participating bilaterally builds regional trust and shared supply chains.`;
+      choices = [
+        {
+          label: "Joint Venture & Grid/Trade Corridor MoU",
+          costB: scaleCost(0.3),
+          gdpBoostB: round2(clamp(gdpB * 0.01, 0.8, 5.0)),
+          affinityDelta: 12,
+          scienceDelta: 2,
+          stabilityDelta: 3,
+        },
+        {
+          label: "Send Official Congratulatory Delegation",
+          costB: 0,
+          affinityDelta: 4,
+          stabilityDelta: 1,
+        },
+      ];
+    }
+  } else if (isPlayer) {
+    if (cls.category === "earthquake") {
+      const usarCost = scaleCost(0.55 * sevScale * (2.05 - caps.healthResilience));
+      const gridSafeCost = scaleCost(0.32 * sevScale);
+      diagnostic = `Seismic disruption detected (${Number(severity ?? 5).toFixed(1)} M). Health spend (${caps.healthPct}% GDP) shapes emergency response capacity; rapid retrofit protects grids and transport arteries.`;
+      choices = [
+        {
+          label: "Deploy USAR Rescue & Seismic Grid Retrofit",
+          costB: usarCost,
+          stabilityDelta: 8,
+          legitimacyDelta: 5,
+          infraRepair: true,
+        },
+        {
+          label: "Activate Civil Defense & Emergency Hospitals",
+          costB: gridSafeCost,
+          stabilityDelta: 5,
+          legitimacyDelta: 4,
+          fxDelta: -1,
+        },
+        {
+          label: "Issue Evacuation & Aftershock Watch Only",
+          costB: 0,
+          stabilityDelta: -4,
+          legitimacyDelta: -3,
+        },
+      ];
+    } else if (cls.category === "wildfire_drought") {
+      const aerialCost = scaleCost(0.42);
+      const waterDivertCost = scaleCost(coastal ? 0.34 : 0.45);
+      diagnostic = `Heat/wildfire pressure hits freshwater balance (Country H2O stress: ${caps.waterStressPct}% · Arable: ${caps.arablePct}%). ${coastal ? "Coastal RO reserves can buffer agricultural pumps." : "Inland reservoir & aerial suppression recommended."}`;
+      choices = [
+        {
+          label: "Aerial Water-Bombing & Firebreak Containment",
+          costB: aerialCost,
+          stabilityDelta: 7,
+          legitimacyDelta: 4,
+          waterDelta: 5,
+        },
+        {
+          label: coastal ? "Boost Coastal Desalination & Aquifer Release" : "Divert River Aqueducts & Shield Farms",
+          costB: waterDivertCost,
+          stabilityDelta: 4,
+          waterDelta: coastal ? 10 : 7,
+          inflationDelta: -0.25,
+        },
+        {
+          label: "Ration Rural Irrigation Pumps (No Spend)",
+          costB: 0,
+          stabilityDelta: -3,
+          waterDelta: -4,
+          legitimacyDelta: -2,
+        },
+      ];
+    } else if (cls.category === "flood_storm") {
+      const barrierCost = scaleCost(0.45);
+      const captureCost = scaleCost(0.3);
+      diagnostic = `Heavy storm/flooding threatens ${coastal ? "coastal ports and urban drainage" : "inland transport basins"}. Capturing runoff can recharge low reservoirs.`;
+      choices = [
+        {
+          label: "Mobilize Flood Barriers & Port Pumping Crews",
+          costB: barrierCost,
+          stabilityDelta: 8,
+          legitimacyDelta: 4,
+          waterDelta: 4,
+          infraRepair: true,
+        },
+        {
+          label: "Divert Storm Surge into Strategic Reservoirs",
+          costB: captureCost,
+          stabilityDelta: 4,
+          waterDelta: 11,
+          inflationDelta: -0.15,
+        },
+        {
+          label: "Issue Shelter-in-Place Bulletins Only",
+          costB: 0,
+          stabilityDelta: -3,
+          legitimacyDelta: -2,
+          waterDelta: 1,
+        },
+      ];
+    } else if (cls.category === "conflict") {
+      const defCost = scaleCost(0.58);
+      const envoyCost = scaleCost(0.24);
+      diagnostic = `Escalation impacts risk premia and border security (Defense baseline: ${caps.milPct}% GDP). Choose military hardening or diplomatic de-escalation.`;
+      choices = [
+        {
+          label: "Harden Border Air Defense & Civil Shelters",
+          costB: defCost,
+          stabilityDelta: 6,
+          legitimacyDelta: 4,
+          readinessDelta: 0.1,
+        },
+        {
+          label: "De-Escalation Envoy & Sovereign FX Buffer",
+          costB: envoyCost,
+          stabilityDelta: 4,
+          fxDelta: -4,
+          inflationDelta: -0.2,
+        },
+        {
+          label: "Maintain Standard Security Alert (No Spend)",
+          costB: 0,
+          stabilityDelta: -3,
+          fxDelta: 3,
+        },
+      ];
+    } else if (cls.category === "economic_fx") {
+      const fxCost = scaleCost(0.48);
+      const foodCost = scaleCost(0.32);
+      diagnostic = `Macro/currency turbulence targets price stability (Trade openness: ${caps.tradePct}% · CPI: ${round1(simState.nations[iso3]?.inflationPct ?? caps.inflationPct)}%).`;
+      choices = [
+        {
+          label: "Central Bank FX Buffer & Export Credit Window",
+          costB: fxCost,
+          fxDelta: -8,
+          inflationDelta: -1.4,
+          stabilityDelta: 3,
+        },
+        {
+          label: "Targeted Essential Food & Freight Subsidy",
+          costB: foodCost,
+          inflationDelta: -1.9,
+          legitimacyDelta: 6,
+          stabilityDelta: 4,
+        },
+        {
+          label: "Free-Float Market Adjustment (No Spend)",
+          costB: 0,
+          fxDelta: 4,
+          inflationDelta: 0.5,
+          legitimacyDelta: -3,
+        },
+      ];
+    } else if (cls.category === "energy_grid") {
+      const turbineCost = scaleCost(0.5);
+      const smartDiscount = caps.internetPct >= 65 || caps.renewSharePct >= 25 ? 0.72 : 1.0;
+      const smartCost = round2(scaleCost(0.35) * smartDiscount);
+      diagnostic = `Power grid stress threatens output (Elec access: ${caps.elecAccessPct}% · Net literacy/digital: ${caps.internetPct}%). ${smartDiscount < 1 ? "High digital readiness lowers Smart-Grid dispatch costs by 28%." : ""}`;
+      choices = [
+        {
+          label: "Dispatch Mobile Peaker Turbines (+400 MW Grid)",
+          costB: turbineCost,
+          powerMwDelta: 400,
+          stabilityDelta: 6,
+          legitimacyDelta: 4,
+        },
+        {
+          label: "Smart-Grid Peak Shifting & Renewable Dispatch (+240 MW)",
+          costB: smartCost,
+          powerMwDelta: 240,
+          stabilityDelta: 5,
+          scienceDelta: 2.5,
+        },
+        {
+          label: "Scheduled Industrial Load Shedding",
+          costB: 0,
+          stabilityDelta: -4,
+          legitimacyDelta: -3,
+        },
+      ];
+    } else {
+      diagnostic = `Civil pressure reported in ${country.name ?? iso3}. Health (${caps.healthPct}% GDP) and reserve depth govern recovery speed.`;
+      choices = [
+        {
+          label: "Deploy National Relief & Infrastructure Fund",
+          costB: scaleCost(0.38),
+          stabilityDelta: 7,
+          legitimacyDelta: 5,
+        },
+        {
+          label: "Economic Reserve Stabilization Buffer",
+          costB: scaleCost(0.28),
+          stabilityDelta: 3,
+          fxDelta: -4,
+        },
+        {
+          label: "Municipal Containment Advisory",
+          costB: 0,
+          stabilityDelta: -2,
+          legitimacyDelta: -2,
+        },
+      ];
+    }
+  } else {
+    const aidCost = scaleCost(0.3);
+    if (cls.category === "earthquake" || cls.category === "flood_storm" || cls.category === "wildfire_drought") {
+      diagnostic = `Disaster in ${country.name ?? iso3} (${cls.label}). Dispatching specialized disaster aid boosts popular union affinity sharply.`;
+      choices = [
+        {
+          label:
+            cls.category === "earthquake"
+              ? "Air-Lift Heavy USAR Teams & Field Hospital"
+              : cls.category === "wildfire_drought"
+                ? "Dispatch Firefighting Planes & Water Tankers"
+                : "Send Flood Rescue Engineers & Relief Cargo",
+          costB: aidCost,
+          stabilityDelta: 8,
+          waterDelta: cls.category === "wildfire_drought" ? 6 : 2,
+          affinityDelta: 13,
+        },
+        {
+          label: "Deliver Emergency Food & Medical Kits",
+          costB: round2(aidCost * 0.55),
+          stabilityDelta: 4,
+          affinityDelta: 7,
+        },
+        {
+          label: "Issue Official Condolences Only",
+          costB: 0,
+          affinityDelta: 2,
+        },
+      ];
+    } else if (cls.category === "energy_grid" || cls.category === "economic_fx") {
+      diagnostic = `${country.name ?? iso3} faces acute ${cls.category === "energy_grid" ? "energy" : "macro FX"} pressure. Emergency swaps build durable economic influence.`;
+      choices = [
+        {
+          label: cls.category === "energy_grid" ? "Extend Emergency Grid/Fuel Swap Line" : "Extend Bilateral Currency Swap Line",
+          costB: aidCost,
+          stabilityDelta: 6,
+          fxDelta: cls.category === "economic_fx" ? -6 : -2,
+          powerMwDelta: cls.category === "energy_grid" ? 200 : 0,
+          affinityDelta: 12,
+        },
+        {
+          label: "Issue Technical Stabilization Advisory",
+          costB: 0,
+          affinityDelta: 3,
+        },
+      ];
+    } else {
+      diagnostic = `Security/diplomatic strain in ${country.name ?? iso3}. Humanitarian corridors build soft-power legitimacy across borders.`;
+      choices = [
+        {
+          label: "Sponsor Ceasefire Envoy & Relief Corridor",
+          costB: aidCost,
+          stabilityDelta: 7,
+          affinityDelta: 11,
+        },
+        {
+          label: "Issue Diplomatic Briefing Only",
+          costB: 0,
+          affinityDelta: 2,
+        },
+      ];
+    }
+  }
+
   return {
     id: `crisis_${idHash}`,
     idHash,
@@ -2885,27 +3677,26 @@ function makeCrisisCard(simState, idHash, title, iso3, source, topic, severity, 
     topic,
     severity,
     url,
+    category: cls.category,
+    categoryLabel: cls.label,
+    polarity: cls.polarity,
+    diagnostic,
     tickWeek: simState.tickWeek,
-    choices: isPlayer
-      ? [
-          { label: "Emergency Stabilization & Grid Diversion ($0.4B)", costB: 0.4, stabilityDelta: 6, legitimacyDelta: 4, fxDelta: -2 },
-          { label: "Central Bank FX Buffer Intervention ($0.3B)", costB: 0.3, stabilityDelta: 2, fxDelta: -6 },
-          { label: "Local Municipal Containment (No Spend)", costB: 0, stabilityDelta: -2, legitimacyDelta: -2, fxDelta: 2 },
-        ]
-      : [
-          { label: "Dispatch Humanitarian Aid Corridor ($0.3B)", costB: 0.3, stabilityDelta: 7, affinityDelta: 10 },
-          { label: "Issue Diplomatic Briefing Only", costB: 0, stabilityDelta: 0, affinityDelta: 2 },
-        ],
+    choices: choices.map((ch) => ({
+      ...ch,
+      effectSummary: ch.effectSummary ?? formatEffectPreview(ch),
+    })),
   };
 }
 
 /**
  * Ingest live telemetry overlay safely without mutating Treasury, builtByHex, or borders.
- * Deduplicates EONET/USGS/RSS items by id_hash/id and enforces per-country cooldowns.
+ * Applies positive and negative climate/FX/news effects, deduplicates by id_hash/id, and sets cooldowns.
  */
 export function ingestLiveOverlay(simState, worldState, overlay, opts = {}) {
   if (!overlay) return simState;
   const queueCrises = opts.queueInitialCrises !== false;
+  const countries = getCountriesMap(worldState, null);
 
   worldState?.updateLiveOverlay?.(overlay);
   simState.liveOverlay = overlay;
@@ -2929,14 +3720,31 @@ export function ingestLiveOverlay(simState, worldState, overlay, opts = {}) {
       }
     } else {
       simState.fxRates.updated_at = overlay.fx_rates.updated_at ?? overlay.synced_at ?? simState.fxRates.updated_at;
+      const fxShiftByCurrency = new Map();
       for (const [cur, val] of Object.entries(incomingRates)) {
         const numVal = Number(val);
         if (!Number.isFinite(numVal) || numVal <= 0) continue;
         const oldInit = simState.initialFxRates[cur];
         const oldCur = simState.fxRates.rates[cur];
+        if (oldInit && oldInit > 0) {
+          fxShiftByCurrency.set(cur, (numVal - oldInit) / oldInit);
+        }
         const driftRatio = oldInit && oldCur ? oldCur / oldInit : 1.0;
         simState.initialFxRates[cur] = numVal;
         simState.fxRates.rates[cur] = Number((numVal * driftRatio).toFixed(4));
+      }
+      // Reflect real-world FX strengthening (-) or depreciation (+) on nation FX stress without touching Treasury
+      if (queueCrises && fxShiftByCurrency.size > 0) {
+        for (const [iso, nat] of Object.entries(simState.nations)) {
+          const cur = countries[iso]?.currency ?? "USD";
+          if (cur === "USD" || PEGGED_CURRENCIES.has(cur)) continue;
+          const shift = fxShiftByCurrency.get(cur) ?? 0;
+          if (shift >= 0.015) {
+            nat.fxStress = round1(clamp(nat.fxStress + 1.5, 0, 100));
+          } else if (shift <= -0.015) {
+            nat.fxStress = round1(clamp(nat.fxStress - 1.5, 0, 100));
+          }
+        }
       }
     }
   }
@@ -2957,7 +3765,6 @@ export function ingestLiveOverlay(simState, worldState, overlay, opts = {}) {
   simState.newsFeed = (overlay.news ?? []).slice(0, 60);
 
   if (!queueCrises) {
-    // Seed hashes only on initial baseline load if queueInitialCrises === false
     for (const hz of overlay.hazards ?? []) {
       const h = String(hz.id_hash ?? hz.id ?? `${hz.source}:${hz.title}`);
       simState.seenEventHashes.add(h);
@@ -2983,7 +3790,9 @@ export function ingestLiveOverlay(simState, worldState, overlay, opts = {}) {
     const sev = Number(item.severity ?? 1);
     const matched = Array.isArray(item.matched_iso3) ? item.matched_iso3 : (item.matched_iso3 ? [item.matched_iso3] : []);
     const iso = matched.includes(simState.playerIso3) ? simState.playerIso3 : matched.find((x) => simState.provinces[x]);
-    if (iso && sev >= 2) {
+    if (!iso) continue;
+    const cls = classifyLiveEvent(item.title, item.topic, item.outlet, sev);
+    if (sev >= 2 || cls.polarity === "positive") {
       candidates.push({ hash, title: item.title, iso3: iso, source: item.outlet ?? "RSS", topic: item.topic ?? "news", severity: sev, url: item.url ?? null });
     }
   }
@@ -2996,15 +3805,17 @@ export function ingestLiveOverlay(simState, worldState, overlay, opts = {}) {
     if (simState.tickWeek < cooldownUntil) continue;
 
     simState.crisisCooldowns[ev.iso3] = simState.tickWeek + 4;
+    const card = makeCrisisCard(simState, worldState, ev.hash, ev.title, ev.iso3, ev.source, ev.topic, ev.severity, ev.url);
     if (simState.pendingCrises.length < 8) {
-      simState.pendingCrises.push(makeCrisisCard(simState, ev.hash, ev.title, ev.iso3, ev.source, ev.topic, ev.severity, ev.url));
+      simState.pendingCrises.push(card);
     }
 
-    // Apply at most one bounded stability shock when Live Crisis Shocks are enabled
+    // Apply bounded positive or negative real-time event shock
     if (simState.liveCrisisShocks) {
       const prov = simState.provinces[ev.iso3];
       if (prov) {
-        prov.stability = round1(clamp(prov.stability - 2, 0, 100));
+        const delta = card.polarity === "positive" ? 1.5 : -2.0;
+        prov.stability = round1(clamp(prov.stability + delta, 0, 100));
       }
     }
   }

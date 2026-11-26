@@ -399,7 +399,8 @@ async function bootstrap() {
       app.markStaticDirty();
       app.saveAutosave();
       app.panels?.renderAll();
-      const parts = [res.name || kind];
+      const siteStr = res.siteTag ? ` (${Number(res.siteMult ?? 1).toFixed(2)}x ${res.siteTag})` : "";
+      const parts = [`${res.name || kind}${siteStr}`];
       if (res.capitalBoostB > 0) parts.push(`+$${res.capitalBoostB.toFixed(1)}B GDP`);
       if (res.soldForeignMw > 0) parts.push(`Exports ${Math.round(res.soldForeignMw)} MW (+$${(res.powerExportRevB ?? 0).toFixed(2)}B/wk)`);
       else if (res.brownout) parts.push("Grid BROWNOUT");
@@ -484,13 +485,14 @@ async function bootstrap() {
 
     handleResolveCrisis(crisisId, choiceIdx) {
       if (!app.simState) return;
-      const res = resolveCrisis(app.simState, crisisId, choiceIdx);
+      const res = resolveCrisis(app.simState, crisisId, choiceIdx, app.worldState);
       if (!res.ok) {
         audio.playAlert();
         app.panels?.showToast(res.summary, "warn");
         return;
       }
       audio.playBuild();
+      app.markStaticDirty();
       app.saveAutosave();
       if (app.simState.pendingCrises.length > 0) {
         app.panels?.openCrisisModal();

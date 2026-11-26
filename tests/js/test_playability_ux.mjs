@@ -209,3 +209,112 @@ test("dynamic forex rates move with war/inflation while pegged SAR remains fixed
   assert.ok(sim.nations.EGY.fxRateDeltaPct > 0, "Player fxRateDeltaPct should reflect depreciation");
   assert.equal(sim.fxRates.rates.SAR, 3.75, "Pegged SAR must stay fixed at 3.75");
 });
+
+import {
+  evaluateBuildSite,
+  ingestLiveOverlay,
+  resolveCrisis,
+} from "../../web/js/sim/engine.js";
+
+test("real country capabilities and hex resources scale structure suitability and GDP yields", () => {
+  const rawWorld = {
+    grid: { radius_km: 55, lon0: 0 },
+    hexes: [
+      { id: 0, q: 0, r: 0, x_km: 0, y_km: 0, water: false, owner_iso3: "EGY", original_iso3: "EGY", biome: "monsoon_forest", elev_m: 30, river_rank: 2, infra_score: 78, agri_score: 82, solar_kw: 6.2, wind_ms: 5.5, strategic_tag: "capital" },
+      { id: 1, q: 1, r: 0, x_km: 95, y_km: 0, water: true, owner_iso3: null, original_iso3: null, biome: "ocean" },
+      { id: 2, q: -1, r: 0, x_km: -95, y_km: 0, water: false, owner_iso3: "SDN", original_iso3: "SDN", biome: "arid_desert", elev_m: 400, river_rank: 0, infra_score: 35, agri_score: 14, solar_kw: 6.4, wind_ms: 4.1, strategic_tag: "capital" },
+    ],
+    sea_lanes: [],
+    chokepoints: [],
+  };
+  const countries = {
+    doctrines: { nile_levant: { name: "Nile", members: ["EGY", "SDN"] } },
+    countries: {
+      EGY: {
+        iso3: "EGY", name: "Coastal High-Cap", doctrine_id: "nile_levant", total_gdp: 400e9, total_pop: 40e6, base_power_mw: 9000, base_water_score: 42, base_hdi: 0.85,
+        indicators: {
+          "NY.GDP.PCAP.CD": { value: 28000 }, "NE.TRD.GNFS.ZS": { value: 115 }, "SE.ADT.LITR.ZS": { value: 98 }, "IT.NET.USER.ZS": { value: 91 },
+          "AG.LND.ARBL.ZS": { value: 24 }, "ER.H2O.FWST.ZS": { value: 120 }, "EG.ELC.ACCS.ZS": { value: 100 }, "SH.XPD.CHEX.GD.ZS": { value: 8.5 },
+        },
+      },
+      SDN: {
+        iso3: "SDN", name: "Landlocked Arid Low-Cap", doctrine_id: "nile_levant", total_gdp: 30e9, total_pop: 40e6, base_power_mw: 2000, base_water_score: 45, base_hdi: 0.50,
+        indicators: {
+          "NY.GDP.PCAP.CD": { value: 900 }, "NE.TRD.GNFS.ZS": { value: 32 }, "SE.ADT.LITR.ZS": { value: 48 }, "IT.NET.USER.ZS": { value: 22 },
+          "AG.LND.ARBL.ZS": { value: 3.0 }, "ER.H2O.FWST.ZS": { value: 45 }, "EG.ELC.ACCS.ZS": { value: 55 }, "SH.XPD.CHEX.GD.ZS": { value: 2.5 },
+        },
+      },
+    },
+  };
+  const world = prepareWorld(rawWorld, countries, { cities: [] }, null);
+  const sim = createSimulation(world, countries, null, "EGY", { speed: 1 });
+
+  const portCoastal = evaluateBuildSite(sim, world, "EGY", 0, "commercial_port");
+  const portInland = evaluateBuildSite(sim, world, "SDN", 2, "commercial_port");
+  assert.ok(portCoastal.mult > portInland.mult * 1.4, `Coastal high-trade port (${portCoastal.mult}) must far exceed landlocked dry port (${portInland.mult})`);
+  assert.ok(portCoastal.capitalBoostB > portInland.capitalBoostB);
+
+  const farmFertile = evaluateBuildSite(sim, world, "EGY", 0, "irrigated_farm");
+  const farmArid = evaluateBuildSite(sim, world, "SDN", 2, "irrigated_farm");
+  assert.ok(farmFertile.mult > farmArid.mult * 1.4, `Arable river basin farm (${farmFertile.mult}) must beat arid desert (${farmArid.mult})`);
+
+  const techAdvanced = evaluateBuildSite(sim, world, "EGY", 0, "tech_campus");
+  const techEmerging = evaluateBuildSite(sim, world, "SDN", 2, "tech_campus");
+  assert.ok(techAdvanced.scienceDelta > techEmerging.scienceDelta, "High-literacy/internet nation must gain higher tech R&D yield");
+});
+
+test("live weather, positive opportunity news, and real disaster hazards trigger tailored bidirectional effects & relevant solutions", () => {
+  const { rawWorld, countries, cities } = makeMiniWarWorld();
+  countries.countries.EGY.currency = "EGP";
+  countries.countries.SDN.currency = "SDG";
+  const world = prepareWorld(structuredClone(rawWorld), countries, cities, null);
+  const sim = createSimulation(world, countries, {
+    fx_rates: { base: "USD", rates: { USD: 1.0, EGP: 48.0, SDG: 600.0 } },
+    weather_by_iso3: {
+      EGY: { temp_c: 22.0, wind_ms: 7.2, precip_mm: 3.5, solar_kw: 0.78 }, // Positive solar/wind/rain climate
+      SDN: { temp_c: 42.5, wind_ms: 2.0, precip_mm: 0.0, solar_kw: 0.90 }, // Severe heatwave & drought
+    },
+  }, "EGY", { speed: 1, liveCrisisShocks: true });
+
+  const egyWater0 = sim.provinces.EGY.waterScore;
+  const sdnWater0 = sim.provinces.SDN.waterScore;
+  stepSimulation(sim, world, 1.0);
+  assert.ok(sim.provinces.EGY.waterScore > egyWater0, "Favorable rain must increase waterScore positively");
+  assert.ok(sim.provinces.SDN.waterScore < sdnWater0, "Severe heatwave must erode waterScore negatively");
+  assert.ok(sim.provinces.EGY.liveEffects.tags.some((t) => t.mood === "positive"), "Expected live positive weather tags on EGY");
+  assert.ok(sim.provinces.SDN.liveEffects.tags.some((t) => t.mood === "negative"), "Expected live negative heatwave tag on SDN");
+
+  // Feed 1 Flood hazard (EGY) + 1 Positive Solar Agreement (LBY)
+  sim.crisisCooldowns = {};
+  const egyStabBefore = sim.provinces.EGY.stability;
+  const lbyStabBefore = sim.provinces.LBY.stability;
+  ingestLiveOverlay(sim, world, {
+    weather_by_iso3: sim.weatherByIso3,
+    hazards: [
+      { id: "eonet_flood_1", source: "EONET", title: "Nile Delta Severe Floods", category: "Floods", matched_iso3: "EGY", magnitude: 5.5 },
+    ],
+    news: [
+      { id_hash: "pos_deal_lby", title: "Libya signs solar power corridor investment agreement", outlet: "Al Jazeera", matched_iso3: ["LBY"], topic: "energy", severity: 1 },
+    ],
+  }, { queueInitialCrises: true });
+
+  assert.equal(sim.pendingCrises.length, 2);
+  const floodCard = sim.pendingCrises.find((c) => c.iso3 === "EGY");
+  const oppCard = sim.pendingCrises.find((c) => c.iso3 === "LBY");
+  assert.equal(floodCard.category, "flood_storm");
+  assert.equal(oppCard.category, "opportunity");
+  assert.equal(oppCard.polarity, "positive");
+  assert.ok(sim.provinces.EGY.stability < egyStabBefore, "Negative flood event must reduce EGY stability");
+  assert.ok(sim.provinces.LBY.stability > lbyStabBefore, "Positive opportunity news must boost LBY stability");
+
+  // Verify choices differ completely by event type (reservoir storm capture for flood vs joint venture investment for opportunity)
+  assert.ok(floodCard.choices.some((c) => /Reservoir|Flood Barriers/i.test(c.label)));
+  assert.ok(!floodCard.choices.some((c) => /FX Buffer/i.test(c.label)), "Flood crisis must NOT offer canned unrelated FX buffer option");
+  assert.ok(oppCard.choices.some((c) => (c.gdpBoostB ?? 0) > 0 && (c.affinityDelta ?? 0) > 5));
+
+  // Resolve Flood choice 1 ("Divert Storm Surge into Strategic Reservoirs") -> water & stability gain!
+  const waterBeforeResolve = sim.provinces.EGY.waterScore;
+  const resFlood = resolveCrisis(sim, floodCard.id, 1, world);
+  assert.equal(resFlood.ok, true);
+  assert.ok(sim.provinces.EGY.waterScore > waterBeforeResolve + 5, "Reservoir flood solution must sharply recharge water reserves");
+});

@@ -9,6 +9,8 @@ import {
   STRUCTURE_CATALOG,
   UNIT_CATALOG,
   PROMOTION_CATALOG,
+  evaluateBuildSite,
+  evaluateCountryCapabilities,
   canControlChokepoint,
   estimateCombatForecast,
   computeExecutiveStatus,
@@ -641,6 +643,21 @@ export function initPanels(app) {
             <div class="kv-box"><span class="kv-label">Weekly GDP Flow</span><span class="kv-val mono">${fmtCompactMoneyB(prov.gdpFlow)}/wk</span></div>
             <div class="kv-box"><span class="kv-label">Weekly Science</span><span class="kv-val mono">+${prov.scienceFlow.toFixed(1)}/wk</span></div>
           </div>
+          ${(() => {
+            const caps = prov.liveEffects?.caps ?? evaluateCountryCapabilities(country);
+            const tags = prov.liveEffects?.tags ?? [];
+            const tagBadges = tags.length
+              ? tags.map((t) => `<span class="prov-badge ${t.mood === "positive" ? "tag-live" : "tag-warn"}" style="font-size:10px;">${t.mood === "positive" ? "▲" : "▼"} ${esc(t.label)}</span>`).join(" ")
+              : `<span class="prov-badge tag-curated" style="font-size:10px;">Balanced Live Baseline</span>`;
+            return `
+              <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border-subtle);font-size:10.5px;">
+                <div class="muted" style="margin-bottom:4px;">
+                  <strong>Capabilities:</strong> Agri ${caps.arablePct}% · Trade ${caps.tradePct}% · Tech ${caps.techReadiness}x · H2O Stress ${caps.waterStressPct}%
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">${tagBadges}</div>
+              </div>
+            `;
+          })()}
         `;
       }
     }
@@ -698,14 +715,15 @@ export function initPanels(app) {
       }
     }
 
-    // 4. Build Menu (memoized by hex/ownership/affordability so ticks never detach mid-click)
+    // 4. Build Menu (memoized by hex/ownership/affordability/live-weather so ticks never detach mid-click)
     if (el.inspectorBuildCard) {
       const canBuildOnHex = Boolean(hex && !hex.water && ownerIso === sim.playerIso3);
       const nat = sim.nations?.[sim.playerIso3];
       const affordMask = Object.values(STRUCTURE_CATALOG)
         .map((s) => ((nat?.treasuryB ?? 0) >= s.costB ? "1" : "0"))
         .join("");
-      const buildSig = `${hex?.id ?? "none"}:${canBuildOnHex ? "1" : "0"}:${affordMask}`;
+      const wxKey = app.liveOverlay?.synced_at ?? "0";
+      const buildSig = `${sim.playerIso3}:${hex?.id ?? "none"}:${canBuildOnHex ? "1" : "0"}:${affordMask}:${wxKey}`;
       if (el.inspectorBuildCard.dataset.buildSig !== buildSig) {
         el.inspectorBuildCard.dataset.buildSig = buildSig;
         el.inspectorBuildCard.innerHTML = `
@@ -718,20 +736,22 @@ export function initPanels(app) {
             .map((s) => {
               const afford = (nat?.treasuryB ?? 0) >= s.costB;
               const disabled = !canBuildOnHex || !afford;
+              const site = evaluateBuildSite(sim, world, sim.playerIso3, hex?.id, s.id);
               const parts = [];
-              if (s.capitalBoostB) parts.push(`+$${s.capitalBoostB}B GDP`);
-              if (s.powerMw) parts.push(`+${s.powerMw} MW`);
+              if (site.capitalBoostB) parts.push(`+$${site.capitalBoostB}B GDP`);
+              if (site.treasuryDelta) parts.push(`+$${site.treasuryDelta.toFixed(2)}B/wk`);
+              if (site.powerMw) parts.push(`+${site.powerMw} MW`);
               if (s.interconnectorMw) parts.push(`+${s.interconnectorMw} MW Grid Tie`);
               if (s.demandDeltaMw) parts.push(`-${s.demandDeltaMw} MW`);
-              if (s.waterDelta > 0) parts.push(`+${s.waterDelta}% H2O`);
-              if (s.popBoost) parts.push(`+${Math.round(s.popBoost / 1000)}K Pop`);
-              if (s.scienceDelta >= 1) parts.push(`+${s.scienceDelta} Sci/wk`);
-              if (s.forceCapDelta) parts.push(`+${s.forceCapDelta} Force Cap`);
+              if (site.waterDelta > 0) parts.push(`+${site.waterDelta}% H2O`);
+              if (site.popBoost) parts.push(`+${Math.round(site.popBoost / 1000)}K Pop`);
+              if (site.scienceDelta >= 0.8) parts.push(`+${site.scienceDelta} Sci/wk`);
+              if (site.forceCapDelta) parts.push(`+${site.forceCapDelta} Force Cap`);
               const effect = parts.slice(0, 3).join(" · ");
               return `
                 <div class="action-row">
                   <div class="action-info">
-                    <div class="action-title">${esc(s.name)} <span class="mono" style="color:var(--gold)">$${s.costB}B</span></div>
+                    <div class="action-title">${esc(s.name)} <span class="mono" style="color:var(--gold)">$${s.costB}B</span> <span class="prov-badge tag-${esc(site.tier)}" style="font-size:9.5px;">${site.mult.toFixed(2)}x ${esc(site.tag)}</span></div>
                     <div class="action-sub">${esc(effect)} &middot; ${esc(s.description)}</div>
                   </div>
                   <button class="btn btn-xs btn-gold" type="button" data-build-kind="${esc(s.id)}" ${disabled ? "disabled" : ""}>Build</button>
@@ -1261,22 +1281,29 @@ export function initPanels(app) {
       el.crisisModalTitle.textContent = `${crisis.iso3 ?? ""} — ${crisis.title}`;
     }
     const safeLink = safeHttpUrl(crisis.url);
+    const playerTreas = sim.nations?.[sim.playerIso3]?.treasuryB ?? 0;
+    const badgeCls = crisis.polarity === "positive" ? "tag-live" : "tag-fail";
     el.crisisModalBody.innerHTML = `
       <div class="kv-grid">
-        <div class="kv-box"><span class="kv-label">Source</span><span class="kv-val">${esc(crisis.source)}</span></div>
-        <div class="kv-box"><span class="kv-label">Topic / Severity</span><span class="kv-val">${esc(crisis.topic)} · ${Number(crisis.severity ?? 1).toFixed(1)}</span></div>
+        <div class="kv-box"><span class="kv-label">Category</span><span class="kv-val"><span class="prov-badge ${badgeCls}">${esc(crisis.categoryLabel ?? crisis.topic ?? "LIVE EVENT")}</span></span></div>
+        <div class="kv-box"><span class="kv-label">Source / Severity</span><span class="kv-val">${esc(crisis.source)} · ${Number(crisis.severity ?? 1).toFixed(1)}</span></div>
       </div>
-      ${safeLink ? `<div><a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">Open Original Dispatch (${esc(safeLink)})</a></div>` : ""}
+      ${crisis.diagnostic ? `<div class="muted" style="font-size:12px;margin:8px 0;padding:8px;border:1px solid var(--border-subtle);border-radius:6px;background:rgba(15,23,42,0.5);">${esc(crisis.diagnostic)}</div>` : ""}
+      ${safeLink ? `<div style="margin-bottom:8px;"><a href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">Open Original Dispatch (${esc(safeLink)})</a></div>` : ""}
       <div class="build-grid">
         ${(crisis.choices ?? [])
-          .map(
-            (ch, idx) => `
-          <button class="btn btn-gold" type="button" data-crisis-choice="${idx}" style="justify-content:space-between;padding:10px 12px;">
-            <span>${esc(ch.label)}</span>
-            <span class="mono">${ch.costB ? `-$${ch.costB}B` : "Free"}</span>
-          </button>
-        `
-          )
+          .map((ch, idx) => {
+            const cantAfford = ch.costB && playerTreas < ch.costB;
+            return `
+              <button class="btn btn-gold" type="button" data-crisis-choice="${idx}" ${cantAfford ? "disabled" : ""} style="justify-content:space-between;align-items:center;padding:10px 12px;text-align:left;gap:10px;">
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                  <strong>${esc(ch.label)}</strong>
+                  ${ch.effectSummary ? `<span class="muted mono" style="font-size:10.5px;">${esc(ch.effectSummary)}</span>` : ""}
+                </div>
+                <span class="mono" style="white-space:nowrap;">${ch.costB ? `-$${ch.costB}B` : "Free"}</span>
+              </button>
+            `;
+          })
           .join("")}
       </div>
     `;
