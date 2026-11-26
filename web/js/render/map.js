@@ -24,6 +24,13 @@ const EE_A3 = 0.000893;
 const EE_A4 = 0.003796;
 const EE_M = Math.sqrt(3) / 2;
 
+export const SATELLITE_BOUNDS_KM = Object.freeze({
+  xMin: -17243.963,
+  xMax: 17243.963,
+  yMin: -8392.930,
+  yMax: 8392.930,
+});
+
 const STRUCTURE_STYLE = Object.freeze({
   solar_wind: { color: "#facc15", glyph: "☀", tag: "SOL" },
   power_plant: { color: "#f97316", glyph: "⚡", tag: "PWR" },
@@ -116,17 +123,46 @@ function applyDprTransform(ctx, vp) {
   }
 }
 
+function drawSatelliteLayer(ctx, vp, satImg, alpha) {
+  if (!satImg || (satImg.complete === false && !satImg.width)) return false;
+  const [sx0, sy1] = worldToCanvas(SATELLITE_BOUNDS_KM.xMin, SATELLITE_BOUNDS_KM.yMax, vp);
+  const [sx1, sy0] = worldToCanvas(SATELLITE_BOUNDS_KM.xMax, SATELLITE_BOUNDS_KM.yMin, vp);
+  const drawW = sx1 - sx0;
+  const drawH = sy0 - sy1;
+  if (!(drawW > 0 && drawH > 0)) return false;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(satImg, sx0, sy1, drawW, drawH);
+  ctx.restore();
+  return true;
+}
+
+function isSatelliteActive(worldState, options) {
+  return Boolean(
+    options?.showSatellite &&
+    options?.satelliteImage &&
+    Math.abs(worldState?.lon0 ?? 0) < 0.5
+  );
+}
+
 function drawWaterAndSeaLanes(ctx, vp, worldState, visibleIndices, cornerOffsets, options) {
   const cssW = vp.cssWidth ?? (vp.x1 - vp.x0) * vp.scale;
   const cssH = vp.cssHeight ?? (vp.y1 - vp.y0) * vp.scale;
   const { hexes, seaLanes, computeLensColor } = worldState;
   const lensId = options.lensId ?? "political";
+  const satActive = isSatelliteActive(worldState, options);
 
-  // 1. Ocean slate backdrop
-  ctx.fillStyle = "#0b1e30";
+  // 1. Ocean backdrop (with optional Equal Earth Blue Marble ocean bathymetry)
+  ctx.fillStyle = satActive ? "#06111e" : "#0b1e30";
   ctx.fillRect(0, 0, cssW, cssH);
+  if (satActive) {
+    drawSatelliteLayer(ctx, vp, options.satelliteImage, 0.72);
+  }
 
   // Shade special water hexes (chokepoints, weather, hazards, infra)
+  ctx.save();
+  if (satActive) ctx.globalAlpha = 0.48;
   for (let k = 0; k < visibleIndices.length; k++) {
     const idx = visibleIndices[k];
     const h = hexes[idx];
@@ -139,6 +175,7 @@ function drawWaterAndSeaLanes(ctx, vp, worldState, visibleIndices, cornerOffsets
     traceHexPath(ctx, cx, cy, cornerOffsets);
     ctx.fill();
   }
+  ctx.restore();
 
   // 2. Navigable sea-lane dashed arcs
   if (options.showRoutes === false || !Array.isArray(seaLanes) || seaLanes.length === 0) return;
@@ -184,6 +221,35 @@ function drawWaterAndSeaLanes(ctx, vp, worldState, visibleIndices, cornerOffsets
 function drawLandFills(ctx, vp, worldState, simState, visibleIndices, cornerOffsets, options) {
   const { hexes, ownerByHex, computeLensColor } = worldState;
   const lensId = options.lensId ?? "political";
+  const satActive = isSatelliteActive(worldState, options);
+
+  if (satActive) {
+    ctx.save();
+    ctx.beginPath();
+    for (let k = 0; k < visibleIndices.length; k++) {
+      const idx = visibleIndices[k];
+      const h = hexes[idx];
+      if (h.water || !ownerByHex[idx]) continue;
+      const [cx, cy] = worldToCanvas(h.x_km, h.y_km, vp);
+      traceHexPath(ctx, cx, cy, cornerOffsets);
+    }
+    ctx.clip();
+    drawSatelliteLayer(ctx, vp, options.satelliteImage, 0.96);
+    ctx.globalAlpha = lensId === "political" ? 0.34 : 0.5;
+    for (let k = 0; k < visibleIndices.length; k++) {
+      const idx = visibleIndices[k];
+      const h = hexes[idx];
+      if (h.water || !ownerByHex[idx]) continue;
+      const fill = computeLensColor(lensId, idx, simState);
+      const [cx, cy] = worldToCanvas(h.x_km, h.y_km, vp);
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      traceHexPath(ctx, cx, cy, cornerOffsets);
+      ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
 
   for (let k = 0; k < visibleIndices.length; k++) {
     const idx = visibleIndices[k];
@@ -218,7 +284,7 @@ function drawHexGrid(ctx, vp, worldState, visibleIndices, cornerOffsets, hexR) {
   ctx.restore();
 }
 
-function drawBiomeGlyphs(ctx, vp, worldState, visibleIndices, hexR) {
+function drawBiomeGlyphs(ctx, vp, worldState, visibleIndices, hexR, satActive = false) {
   if (hexR < 10) return;
   const { hexes, ownerByHex } = worldState;
   const gSize = clamp(hexR * 0.28, 3, 9);
@@ -234,7 +300,7 @@ function drawBiomeGlyphs(ctx, vp, worldState, visibleIndices, hexR) {
     const biome = h.biome ?? "";
 
     if (biome === "alpine" || biome === "highland" || (h.elev_m ?? 0) >= 1300) {
-      ctx.strokeStyle = "rgba(241, 245, 249, 0.32)";
+      ctx.strokeStyle = satActive ? "rgba(241, 245, 249, 0.24)" : "rgba(241, 245, 249, 0.32)";
       ctx.beginPath();
       ctx.moveTo(cx - gSize, cy + gSize * 0.55);
       ctx.lineTo(cx - gSize * 0.15, cy - gSize * 0.65);
@@ -242,6 +308,8 @@ function drawBiomeGlyphs(ctx, vp, worldState, visibleIndices, hexR) {
       ctx.lineTo(cx + gSize * 0.85, cy - gSize * 0.2);
       ctx.lineTo(cx + gSize * 1.25, cy + gSize * 0.55);
       ctx.stroke();
+    } else if (satActive) {
+      continue;
     } else if (biome === "arid_desert") {
       ctx.strokeStyle = "rgba(253, 224, 71, 0.22)";
       ctx.beginPath();
@@ -645,7 +713,7 @@ export function drawStatic(ctx, vp, worldState, simState = null, options = {}) {
   drawWaterAndSeaLanes(ctx, vp, worldState, visibleIndices, cornerOffsets, { ...options, simState });
   drawLandFills(ctx, vp, worldState, simState, visibleIndices, cornerOffsets, options);
   drawHexGrid(ctx, vp, worldState, visibleIndices, cornerOffsets, hexR);
-  drawBiomeGlyphs(ctx, vp, worldState, visibleIndices, hexR);
+  drawBiomeGlyphs(ctx, vp, worldState, visibleIndices, hexR, isSatelliteActive(worldState, options));
   drawRiversAndBorders(ctx, vp, worldState, visibleIndices, cornerOffsets, hexR);
   drawCities(ctx, vp, worldState, visibleIndices, hexR);
   drawInfraAndChokepoints(ctx, vp, worldState, simState, visibleIndices, hexR);

@@ -30,6 +30,25 @@ import { initTutorial } from "./ui/tutorial.js";
 import { initCertificate, loadStoredPlayerName, saveStoredPlayerName } from "./ui/certificate.js";
 
 const SAVE_STORAGE_KEY = "sovereign_generals_save_v1";
+const SATELLITE_STORAGE_KEY = "sovereign_generals_satellite_v1";
+
+function loadStoredSatellitePref() {
+  try {
+    const raw = localStorage.getItem(SATELLITE_STORAGE_KEY);
+    if (raw === "0" || raw === "false") return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+function saveStoredSatellitePref(enabled) {
+  try {
+    localStorage.setItem(SATELLITE_STORAGE_KEY, enabled ? "1" : "0");
+  } catch {
+    // Ignore storage restrictions.
+  }
+}
 
 async function fetchJson(url) {
   const res = await fetch(url, { cache: "no-store" });
@@ -134,6 +153,8 @@ async function bootstrap() {
     worldState: prepareWorld(cloneHexWorld(rawHexWorld), countriesData, citiesData, liveOverlay),
     simState: null,
     showRoutes: true,
+    showSatellite: loadStoredSatellitePref(),
+    satelliteImage: null,
     liveCrisisShocks: true,
     playerName: loadStoredPlayerName() || "Commander",
     minimapDirty: true,
@@ -294,6 +315,15 @@ async function bootstrap() {
       app.showRoutes = !app.showRoutes;
       app.markStaticDirty();
       app.panels?.renderTopbar();
+    },
+
+    toggleSatellite() {
+      app.showSatellite = !app.showSatellite;
+      saveStoredSatellitePref(app.showSatellite);
+      app.markStaticDirty();
+      app.panels?.renderTopbar();
+      app.panels?.drawMinimap();
+      app.panels?.showToast(app.showSatellite ? "Satellite Earth layer enabled" : "Satellite Earth layer hidden", "info");
     },
 
     zoomCamera(factor) {
@@ -727,8 +757,22 @@ async function bootstrap() {
       app.panels?.renderTopbar();
     } else if (ev.key === "r" || ev.key === "R") {
       app.toggleRoutes();
+    } else if (ev.key === "s" || ev.key === "S") {
+      app.toggleSatellite();
     }
   });
+
+  // Preload bundled Equal Earth NASA Blue Marble texture asynchronously (never blocks boot)
+  if (typeof Image === "function") {
+    const satImg = new Image();
+    satImg.decoding = "async";
+    satImg.onload = () => {
+      app.satelliteImage = satImg;
+      app.markStaticDirty();
+      app.panels?.drawMinimap();
+    };
+    satImg.src = "./assets/earth_equal_earth.jpg";
+  }
 
   window.addEventListener("beforeunload", () => {
     app.saveAutosave();
@@ -795,6 +839,8 @@ async function bootstrap() {
       drawStatic(cacheCtx, cacheVp, app.worldState, sim, {
         lensId: app.uiState.lensId,
         showRoutes: app.showRoutes,
+        showSatellite: app.showSatellite,
+        satelliteImage: app.satelliteImage,
       });
       staticDirty = false;
       if (sim) sim.bordersDirty = false;

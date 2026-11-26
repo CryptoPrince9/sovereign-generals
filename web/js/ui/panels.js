@@ -4,7 +4,7 @@
  */
 
 import { LENSES, LENS_MAP } from "../world.js";
-import { equalEarthKm } from "../render/map.js";
+import { equalEarthKm, SATELLITE_BOUNDS_KM } from "../render/map.js";
 import {
   STRUCTURE_CATALOG,
   UNIT_CATALOG,
@@ -171,6 +171,7 @@ export function initPanels(app) {
     btnSyncLive: document.getElementById("btn-sync-live"),
     btnAlmanac: document.getElementById("btn-almanac"),
     btnDebrief: document.getElementById("btn-debrief"),
+    btnSatellite: document.getElementById("btn-satellite"),
     btnRoutes: document.getElementById("btn-routes"),
     btnMute: document.getElementById("btn-mute"),
     speedButtons: [...document.querySelectorAll(".btn-speed")],
@@ -377,6 +378,9 @@ export function initPanels(app) {
       el.hudSyncBadge.title = `Live sync timestamp: ${app.liveOverlay?.synced_at ?? "cached"}`;
     }
 
+    if (el.btnSatellite) {
+      el.btnSatellite.classList.toggle("active", Boolean(app.showSatellite));
+    }
     if (el.btnRoutes) {
       el.btnRoutes.classList.toggle("active", Boolean(app.showRoutes));
     }
@@ -1297,7 +1301,8 @@ export function initPanels(app) {
     const spanX = Math.max(1, bounds.maxX - bounds.minX);
     const spanY = Math.max(1, bounds.maxY - bounds.minY);
 
-    const cacheKey = `${app.simState?.playerIso3 ?? "none"}:${app.simState?.tickWeek ?? 0}:${app.uiState.lensId}:${world.stateColor?.size ?? 0}`;
+    const showSat = Boolean(app.showSatellite && app.satelliteImage && Math.abs(world.lon0 ?? 0) < 0.5);
+    const cacheKey = `${app.simState?.playerIso3 ?? "none"}:${app.simState?.tickWeek ?? 0}:${app.uiState.lensId}:${world.stateColor?.size ?? 0}:${showSat ? 1 : 0}`;
     if (!minimapCacheCanvas) {
       minimapCacheCanvas = document.createElement("canvas");
       minimapCacheCanvas.width = w;
@@ -1308,8 +1313,20 @@ export function initPanels(app) {
       const mctx = minimapCacheCanvas.getContext("2d");
       mctx.fillStyle = "#081523";
       mctx.fillRect(0, 0, w, h);
+      if (showSat) {
+        const sx0 = ((SATELLITE_BOUNDS_KM.xMin - bounds.minX) / spanX) * w;
+        const sx1 = ((SATELLITE_BOUNDS_KM.xMax - bounds.minX) / spanX) * w;
+        const sy1 = ((bounds.maxY - SATELLITE_BOUNDS_KM.yMax) / spanY) * h;
+        const sy0 = ((bounds.maxY - SATELLITE_BOUNDS_KM.yMin) / spanY) * h;
+        mctx.save();
+        mctx.globalAlpha = 0.85;
+        mctx.drawImage(app.satelliteImage, sx0, sy1, sx1 - sx0, sy0 - sy1);
+        mctx.restore();
+      }
       const hexes = world.hexes;
       const lensId = app.uiState.lensId ?? "political";
+      mctx.save();
+      if (showSat) mctx.globalAlpha = 0.42;
       for (let i = 0; i < hexes.length; i += 2) {
         const hx = hexes[i];
         if (hx.water || !world.ownerByHex[i]) continue;
@@ -1318,6 +1335,7 @@ export function initPanels(app) {
         mctx.fillStyle = world.computeLensColor(lensId, i, app.simState);
         mctx.fillRect(px - 1, py - 1, 2.4, 2.4);
       }
+      mctx.restore();
       minimapCacheKey = cacheKey;
       app.minimapDirty = false;
     }
@@ -1449,6 +1467,11 @@ export function initPanels(app) {
   el.btnSyncLive?.addEventListener("click", () => {
     app.audio?.playClick();
     app.syncLiveData();
+  });
+
+  el.btnSatellite?.addEventListener("click", () => {
+    app.audio?.playClick();
+    app.toggleSatellite();
   });
 
   el.btnRoutes?.addEventListener("click", () => {

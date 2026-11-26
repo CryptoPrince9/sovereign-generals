@@ -48,6 +48,8 @@ function makeMockCtx() {
     strokeRect(x, y, w, h) { record("strokeRect", [x, y, w, h]); },
     fill() { record("fill", [this.fillStyle]); },
     stroke() { record("stroke", [this.strokeStyle]); },
+    clip() { record("clip", []); },
+    drawImage(img, x, y, w, h) { record("drawImage", [img, x, y, w, h]); },
     fillText(txt, x, y) { record("fillText", [txt, x, y]); },
     strokeText(txt, x, y) { record("strokeText", [txt, x, y]); },
     measureText(txt) { return { width: String(txt).length * 7 }; },
@@ -405,4 +407,36 @@ test("drawOverlay renders chokepoint rings as open (#38bdf8), toll (#f59e0b), an
   assert.ok(blockaded.includes("#ef4444"));
   assert.ok(!blockaded.includes("#f59e0b"));
   assert.ok(!blockaded.includes("#38bdf8"));
+});
+
+test("drawStatic renders Equal Earth Blue Marble satellite backdrop with clipped translucent land lenses when enabled", () => {
+  const { worldState } = makeRenderFixture();
+  worldState.lon0 = 0.0; // Global Equal Earth projection
+
+  const cam = new Camera({ width: 1000, height: 700, minZoom: 0.03, maxZoom: 3.0 });
+  cam.fitBounds({ minX: -250, maxX: 300, minY: -200, maxY: 200 }, 40);
+  const cacheVp = cam.computeCacheViewport(1);
+
+  const satImgMock = { complete: true, width: 2880, height: 1402 };
+  const ctxSat = makeMockCtx();
+  drawStatic(ctxSat, cacheVp, worldState, null, {
+    lensId: "political",
+    showRoutes: true,
+    showSatellite: true,
+    satelliteImage: satImgMock,
+  });
+
+  const satDraws = ctxSat.calls.filter((c) => c.name === "drawImage");
+  assert.equal(satDraws.length, 2, "Expected 1 ocean bathymetry drawImage + 1 clipped land satellite drawImage");
+  assert.ok(ctxSat.calls.some((c) => c.name === "clip"), "Expected hex land mask clip() before land satellite blit");
+
+  const ctxVec = makeMockCtx();
+  drawStatic(ctxVec, cacheVp, worldState, null, {
+    lensId: "political",
+    showRoutes: true,
+    showSatellite: false,
+    satelliteImage: satImgMock,
+  });
+  assert.equal(ctxVec.calls.filter((c) => c.name === "drawImage").length, 0, "Disabled satellite must draw 0 satellite rasters");
+  assert.ok(fs.existsSync(path.join(ROOT, "web/assets/earth_equal_earth.jpg")), "Bundled Equal Earth satellite asset must exist");
 });
