@@ -224,6 +224,7 @@ const BIOME_MOVE_MULT = Object.freeze({
 });
 
 const WORLD_TOPOLOGIES = new WeakMap();
+const SIM_CHOKEPOINT_DEPS = new WeakMap();
 
 function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
@@ -405,6 +406,27 @@ function buildDiplomacyRow(simState, isoA, countries, isoList) {
       };
     }
   }
+}
+
+function setSymmetricAffinity(simState, isoA, isoB, value) {
+  if (!isoA || !isoB || isoA === isoB) return;
+  const clamped = round1(clamp(value, 0, 100));
+  if (simState.diplomacy[isoA]?.[isoB]) simState.diplomacy[isoA][isoB].affinity = clamped;
+  if (simState.diplomacy[isoB]?.[isoA]) simState.diplomacy[isoB][isoA].affinity = clamped;
+}
+
+function adjustSymmetricAffinity(simState, isoA, isoB, delta) {
+  if (!isoA || !isoB || isoA === isoB || !delta) return;
+  const cur = simState.diplomacy[isoA]?.[isoB]?.affinity ?? simState.diplomacy[isoB]?.[isoA]?.affinity ?? 50;
+  setSymmetricAffinity(simState, isoA, isoB, cur + delta);
+}
+
+function cacheChokepointDependents(simState, worldState) {
+  const topo = getTopology(worldState);
+  if (topo?.chokepointDependents) {
+    SIM_CHOKEPOINT_DEPS.set(simState, topo.chokepointDependents);
+  }
+  return topo;
 }
 
 function isFriendlyPact(simState, isoA, isoB) {
@@ -626,6 +648,7 @@ export function createSimulation(worldState, countriesData, liveOverlay, playerI
   }
 
   // Initial power & chokepoint pass
+  cacheChokepointDependents(simState, worldState);
   updatePowerGrids(simState, worldState, false);
   updateChokepoints(simState, worldState, false);
 
@@ -763,7 +786,8 @@ function updatePowerGrids(simState, worldState, recordStats = true) {
 }
 
 function updateChokepoints(simState, worldState, applyShocks = true) {
-  const topo = getTopology(worldState);
+  const topo = worldState ? cacheChokepointDependents(simState, worldState) : null;
+  const chokepointDependents = topo?.chokepointDependents ?? SIM_CHOKEPOINT_DEPS.get(simState);
   const penaltyAccum = new Map();
   const fxAccum = new Map();
 
@@ -784,7 +808,7 @@ function updateChokepoints(simState, worldState, applyShocks = true) {
     if (cp.blockaded) {
       cp.tollActive = false;
       cp.tollRevenueB = 0;
-      const dependents = topo?.chokepointDependents.get(cp.name) ?? new Set();
+      const dependents = chokepointDependents?.get(cp.name) ?? new Set();
       for (const depOrig of dependents) {
         const depOwner = simState.provinces[depOrig]?.ownerIso3 ?? depOrig;
         if (!simState.nations[depOwner]) continue;
@@ -1267,40 +1291,89 @@ function findUnitPath(simState, worldState, unit, startIdx, goalIdx) {
   };
 }
 
+function absorbSovereignState(simState, worldState, absorbedIso, newOwnerIso, { stage = "occupied", peaceMode = false } = {}) {
+  // 1. Flip every hex directly owned by absorbedIso (including captured border hexes)
+  const ownerByHex = worldState?.ownerByHex;
+  if (Array.isArray(ownerByHex)) {
+    for (let idx = 0; idx < ownerByHex.length; idx++) {
+      if (ownerByHex[idx] === absorbedIso) {
+        ownerByHex[idx] = newOwnerIso;
+        simState.contestedHexes.delete(idx);
+      }
+    }
+  }
+
+  // 2. Transfer ALL provinces currently owned by absorbedIso (primary and previously annexed)
+  for (const prov of Object.values(simState.provinces)) {
+    if (prov.iso3 !== absorbedIso && prov.ownerIso3 !== absorbedIso) continue;
+    for (const idx of prov.hexIndices) {
+      if (ownerByHex) ownerByHex[idx] = newOwnerIso;
+      simState.contestedHexes.delete(idx);
+    }
+    prov.ownerIso3 = newOwnerIso;
+    if (peaceMode) {
+      prov.integrationStage = prov.iso3 === absorbedIso || prov.integrationStage !== "occupied" ? stage : "occupied";
+      prov.resistance = Math.min(prov.resistance, 5);
+      prov.stability = Math.max(prov.stability, stage === "stabilization" ? 62 : 76);
+      prov.legitimacy = Math.max(prov.legitimacy, stage === "stabilization" ? 64 : 76);
+    } else {
+      prov.integrationStage = "occupied";
+      prov.stability = 34;
+      prov.legitimacy = 32;
+      prov.resistance = 42;
+    }
+  }
+
+  // 3. Clear all war links, sanctions, and active pacts pointing to absorbedIso across all nations
+  for (const nat of Object.values(simState.nations)) {
+    if (nat.iso3 === absorbedIso) continue;
+    nat.atWarWith = nat.atWarWith.filter((w) => w !== absorbedIso);
+    nat.sanctionsAgainst = nat.sanctionsAgainst.filter((s) => s !== absorbedIso);
+  }
+  for (const [isoA, row] of Object.entries(simState.diplomacy)) {
+    if (isoA === absorbedIso) {
+      for (const rel of Object.values(row)) {
+        if (rel.pact !== "none") {
+          rel.pact = "none";
+          rel.ceasefireWeeks = 0;
+        }
+      }
+    } else if (row[absorbedIso] && row[absorbedIso].pact !== "none") {
+      row[absorbedIso].pact = "none";
+      row[absorbedIso].ceasefireWeeks = 0;
+    }
+  }
+
+  delete simState.nations[absorbedIso];
+
+  // 4. Transfer units on peaceful merger, or disband defeated units on capitulation
+  if (peaceMode) {
+    for (const u of simState.units) {
+      if (u.ownerIso3 === absorbedIso) {
+        u.ownerIso3 = newOwnerIso;
+        u.pathQueue = [];
+        u.targetHexIdx = u.hexIdx;
+        u.progress = 0;
+      }
+    }
+  } else {
+    simState.units = simState.units.filter((u) => u.ownerIso3 !== absorbedIso);
+  }
+
+  worldState?.recolorWorld?.(worldState.ownerByHex);
+  simState.bordersDirty = true;
+}
+
 function handleTotalCapitulation(simState, worldState, loserIso, winnerIso) {
   const countries = worldState?.countries ?? {};
   const prov = simState.provinces[loserIso];
   if (!prov) return;
 
-  for (const idx of prov.hexIndices) {
-    worldState.ownerByHex[idx] = winnerIso;
-    simState.contestedHexes.delete(idx);
-  }
-  prov.ownerIso3 = winnerIso;
-  prov.integrationStage = "occupied";
-  prov.stability = 34;
-  prov.legitimacy = 32;
-  prov.resistance = 42;
-
   if (simState.nations[winnerIso]) {
     simState.nations[winnerIso].warAnnexations += 1;
   }
 
-  // Clear diplomacy war flags & remove loser from active sovereign nations
-  if (simState.nations[loserIso]) {
-    for (const foe of simState.nations[loserIso].atWarWith) {
-      if (simState.nations[foe]) {
-        simState.nations[foe].atWarWith = simState.nations[foe].atWarWith.filter((w) => w !== loserIso);
-      }
-      if (simState.diplomacy[foe]?.[loserIso]) {
-        simState.diplomacy[foe][loserIso].pact = "none";
-      }
-    }
-    delete simState.nations[loserIso];
-  }
-
-  // Remove defeated units belonging to loserIso
-  simState.units = simState.units.filter((u) => u.ownerIso3 !== loserIso);
+  absorbSovereignState(simState, worldState, loserIso, winnerIso, { stage: "occupied", peaceMode: false });
 
   simState.history.push({
     tickWeek: simState.tickWeek,
@@ -1309,9 +1382,6 @@ function handleTotalCapitulation(simState, worldState, loserIso, winnerIso) {
     winnerIso3: winnerIso,
     summary: `${countries[loserIso]?.name ?? loserIso} capitulated to ${countries[winnerIso]?.name ?? winnerIso}.`,
   });
-
-  worldState?.recolorWorld?.(worldState.ownerByHex);
-  simState.bordersDirty = true;
 }
 
 function resolveHexCombat(simState, worldState, attacker, targetHexIdx) {
@@ -1511,10 +1581,9 @@ function updateAIAndDiplomacy(simState, worldState) {
   const nationsList = Object.values(simState.nations);
   const topo = getTopology(worldState);
 
-  // 1. Ceasefire countdown & affinity drift
+  // 1. Ceasefire countdown & symmetric affinity drift
   for (const [isoA, row] of Object.entries(simState.diplomacy)) {
     const natA = simState.nations[isoA];
-    const hasInterconnectPact = hasUnlock(natA, "interconnector_pact");
     for (const [isoB, rel] of Object.entries(row)) {
       if (rel.pact === "ceasefire" && rel.ceasefireWeeks > 0) {
         rel.ceasefireWeeks -= 1;
@@ -1522,16 +1591,20 @@ function updateAIAndDiplomacy(simState, worldState) {
           rel.pact = "none";
         }
       }
-      if (rel.pact === "trade") {
-        rel.affinity = round1(clamp(rel.affinity + 0.5, 0, 100));
-      } else if (rel.pact === "confederation") {
-        rel.affinity = round1(clamp(rel.affinity + 0.8, 0, 100));
-      } else if (rel.pact === "war") {
+      if (rel.pact === "war") {
         rel.warExhaustion = round1(rel.warExhaustion + 1.5);
-        rel.affinity = round1(clamp(rel.affinity - 2.0, 0, 100));
       }
-      if (hasInterconnectPact && (topo?.landAdjProvs.get(isoA)?.has(isoB) || rel.pact === "trade")) {
-        rel.affinity = round1(clamp(rel.affinity + 1.5, 0, 100));
+      if (isoA < isoB) {
+        const natB = simState.nations[isoB];
+        let delta = 0;
+        if (rel.pact === "trade") delta += 0.5;
+        else if (rel.pact === "confederation") delta += 0.8;
+        else if (rel.pact === "war") delta -= 2.0;
+        const eitherInterconnectPact = hasUnlock(natA, "interconnector_pact") || hasUnlock(natB, "interconnector_pact");
+        if (eitherInterconnectPact && (topo?.landAdjProvs.get(isoA)?.has(isoB) || rel.pact === "trade")) {
+          delta += 1.5;
+        }
+        if (delta !== 0) adjustSymmetricAffinity(simState, isoA, isoB, delta);
       }
     }
   }
@@ -1732,17 +1805,13 @@ function buildStructureInternal(simState, worldState, actorIso, hexIdx, kind) {
     prov.buildings[hexIdx] = simState.builtByHex[hexIdx];
     if (spec.interconnectorMw > 0) {
       prov.interconnectorCapMW = round1(prov.interconnectorCapMW + spec.interconnectorMw);
-      // Boost affinity with adjacent/sea-linked neighbors when building cross-border grid ties
+      // Boost affinity symmetrically with adjacent/sea-linked neighbors when building cross-border grid ties
       const topo = getTopology(worldState);
       for (const peer of topo?.landAdjProvs.get(origIso) ?? []) {
-        if (simState.diplomacy[actorIso]?.[peer]) {
-          simState.diplomacy[actorIso][peer].affinity = round1(clamp(simState.diplomacy[actorIso][peer].affinity + 8, 0, 100));
-        }
+        adjustSymmetricAffinity(simState, actorIso, peer, 8);
       }
       for (const edge of topo?.seaAdjProvs.get(origIso) ?? []) {
-        if (simState.diplomacy[actorIso]?.[edge.peer]) {
-          simState.diplomacy[actorIso][edge.peer].affinity = round1(clamp(simState.diplomacy[actorIso][edge.peer].affinity + 6, 0, 100));
-        }
+        adjustSymmetricAffinity(simState, actorIso, edge.peer, 6);
       }
     }
     if (spec.waterDelta !== 0) {
@@ -1842,16 +1911,6 @@ function transferProvincePeacefully(simState, worldState, targetIso, buyerIso, s
   const prov = simState.provinces[targetIso];
   if (!prov) return;
 
-  for (const idx of prov.hexIndices) {
-    worldState.ownerByHex[idx] = buyerIso;
-    simState.contestedHexes.delete(idx);
-  }
-  prov.ownerIso3 = buyerIso;
-  prov.integrationStage = stage;
-  prov.resistance = Math.min(prov.resistance, 5);
-  prov.stability = Math.max(prov.stability, stage === "stabilization" ? 62 : 76);
-  prov.legitimacy = Math.max(prov.legitimacy, stage === "stabilization" ? 64 : 76);
-
   const buyerNat = simState.nations[buyerIso];
   const targetNat = simState.nations[targetIso];
   if (buyerNat && targetNat) {
@@ -1860,14 +1919,7 @@ function transferProvincePeacefully(simState, worldState, targetIso, buyerIso, s
     buyerNat.commandPoints += 1;
   }
 
-  for (const u of simState.units) {
-    if (u.ownerIso3 === targetIso) {
-      u.ownerIso3 = buyerIso;
-      u.pathQueue = [];
-    }
-  }
-
-  delete simState.nations[targetIso];
+  absorbSovereignState(simState, worldState, targetIso, buyerIso, { stage, peaceMode: true });
   simState.peacefulUnions += 1;
 
   if (simState.provinces[buyerIso]) {
@@ -1881,9 +1933,6 @@ function transferProvincePeacefully(simState, worldState, targetIso, buyerIso, s
     byIso3: buyerIso,
     summary: `${targetIso} joined ${buyerIso} via ${stage} (0% infrastructure damage).`,
   });
-
-  worldState?.recolorWorld?.(worldState.ownerByHex);
-  simState.bordersDirty = true;
 }
 
 /**
@@ -2036,13 +2085,13 @@ export function attemptUnification(simState, worldState, targetIso3, path) {
     playerProv.legitimacy = round1(clamp(playerProv.legitimacy - 6, 0, 100));
     simState.metrics.warsDeclared += 1;
 
-    // Regional diplomatic backlash & immediate sanctions coalitions
+    // Regional diplomatic backlash & immediate sanctions coalitions (symmetric affinity)
     for (const nat of Object.values(simState.nations)) {
       if (nat.iso3 === playerIso || nat.iso3 === targetIso3) continue;
-      const nRel = simState.diplomacy[nat.iso3]?.[playerIso];
-      if (nRel) {
-        nRel.affinity = round1(clamp(nRel.affinity - 12, 0, 100));
-        if (nRel.affinity < 65 && !nat.sanctionsAgainst.includes(playerIso)) {
+      if (simState.diplomacy[nat.iso3]?.[playerIso]) {
+        adjustSymmetricAffinity(simState, nat.iso3, playerIso, -12);
+        const affAfter = simState.diplomacy[nat.iso3][playerIso].affinity;
+        if (affAfter < 65 && !nat.sanctionsAgainst.includes(playerIso)) {
           nat.sanctionsAgainst.push(playerIso);
         }
       }
@@ -2184,10 +2233,8 @@ export function resolveCrisis(simState, crisisId, choiceIdx = 0) {
   if (ownerNat && choice.fxDelta) {
     ownerNat.fxStress = round1(clamp(ownerNat.fxStress + choice.fxDelta, 0, 100));
   }
-  if (choice.affinityDelta && targetIso !== simState.playerIso3 && simState.diplomacy[simState.playerIso3]?.[targetIso]) {
-    simState.diplomacy[simState.playerIso3][targetIso].affinity = round1(
-      clamp(simState.diplomacy[simState.playerIso3][targetIso].affinity + choice.affinityDelta, 0, 100)
-    );
+  if (choice.affinityDelta && targetIso !== simState.playerIso3) {
+    adjustSymmetricAffinity(simState, simState.playerIso3, targetIso, choice.affinityDelta);
   }
 
   simState.pendingCrises.splice(idx, 1);
@@ -2496,7 +2543,7 @@ export function hydrateSaveState(raw, worldState) {
     if (copy.id) chokepoints[copy.id] = copy;
   }
 
-  return {
+  const hydrated = {
     tickWeek: data.tickWeek ?? 0,
     speed: data.speed ?? 1,
     tickAccumulator: data.tickAccumulator ?? 0,
@@ -2537,4 +2584,6 @@ export function hydrateSaveState(raw, worldState) {
       warCaptures: 0,
     }),
   };
+  cacheChokepointDependents(hydrated, worldState);
+  return hydrated;
 }

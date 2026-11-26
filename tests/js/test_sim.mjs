@@ -334,6 +334,11 @@ test("peaceful_referendum_vs_war_cost_and_chokepoint_blockade", () => {
   assert.equal(c1.stage, "trade");
 
   buildStructure(sim, worldState, 0, "interconnector");
+  assert.equal(
+    sim.diplomacy.EGY.DZA.affinity,
+    sim.diplomacy.DZA.EGY.affinity,
+    "Interconnector affinity boost must remain symmetric"
+  );
   const c2 = attemptUnification(sim, worldState, "DZA", "confederation");
   assert.equal(c2.ok, true);
   assert.equal(c2.stage, "confederation");
@@ -351,10 +356,21 @@ test("peaceful_referendum_vs_war_cost_and_chokepoint_blockade", () => {
   const fxBefore = sim.nations.EGY.fxStress;
   const infBefore = sim.nations.EGY.inflationPct;
   const sdnBorderInfraBefore = worldState.hexes[2].infra_score;
+  const sauAffBeforeWar = sim.diplomacy.EGY.SAU.affinity;
 
   const warRes = attemptUnification(sim, worldState, "SDN", "war");
   assert.equal(warRes.ok, true);
   assert.equal(warRes.stage, "war");
+  assert.equal(
+    sim.diplomacy.EGY.SAU.affinity,
+    sauAffBeforeWar - 12,
+    "War backlash must lower EGY->third-party affinity symmetrically"
+  );
+  assert.equal(
+    sim.diplomacy.SAU.EGY.affinity,
+    sim.diplomacy.EGY.SAU.affinity,
+    "Diplomatic affinity must remain symmetric between EGY and SAU"
+  );
   // Must NOT instantly annex SDN
   assert.equal(worldState.ownerByHex[2], "SDN");
   assert.equal(worldState.ownerByHex[4], "SDN");
@@ -421,13 +437,22 @@ test("peaceful_referendum_vs_war_cost_and_chokepoint_blockade", () => {
   assert.ok(sim.nations.SAU.tradePenaltyPct > sauTradeBefore, "Blockaded Suez must inflict tradePenaltyPct on SAU");
   assert.ok(sim.nations.SAU.fxStress > sauFxBefore, "Blockaded Suez must inflict FX stress on SAU");
 
-  // Lifting Suez blockade and blockading Hormuz shifts dependent penalties cleanly
+  // Lifting Suez blockade and blockading Hormuz shifts dependent penalties cleanly WITHOUT needing stepSimulation
   setChokepointBlockade(sim, "Suez", false);
   assert.equal(sim.chokepoints.Suez.blockaded, false);
+  const penaltyWarBaseline = sim.nations.SAU.tradePenaltyPct;
   setChokepointBlockade(sim, "Hormuz", true);
   assert.equal(sim.chokepoints.Hormuz.blockaded, true);
-  assert.ok(sim.nations.SAU.tradePenaltyPct > 0, "Blockaded Hormuz must hit Gulf tradePenaltyPct");
+  assert.ok(
+    sim.nations.SAU.tradePenaltyPct > penaltyWarBaseline,
+    `Expected immediate Hormuz blockade trade penalty > ${penaltyWarBaseline}, got ${sim.nations.SAU.tradePenaltyPct}`
+  );
   setChokepointBlockade(sim, "Hormuz", false);
+  assert.equal(
+    sim.nations.SAU.tradePenaltyPct,
+    penaltyWarBaseline,
+    "Lifting Hormuz blockade must immediately restore tradePenaltyPct to baseline"
+  );
 
   // Speed 0 (paused) vs Speed 4 (fast-forward)
   const wBeforePause = sim.tickWeek;
@@ -494,6 +519,13 @@ test("live_overlay_dedup_cooldown_and_promotions", () => {
   const resCrisis = resolveCrisis(sim, firstCrisis.id, 0);
   assert.equal(resCrisis.ok, true);
   assert.equal(sim.pendingCrises.length, crisesCount1 - 1);
+  if (firstCrisis.iso3 !== "EGY") {
+    assert.equal(
+      sim.diplomacy.EGY[firstCrisis.iso3].affinity,
+      sim.diplomacy[firstCrisis.iso3].EGY.affinity,
+      "Crisis resolution affinity must remain symmetric"
+    );
+  }
 
   // 3-tier unlockPromotion progression
   sim.nations.EGY.commandPoints = 6;
@@ -542,8 +574,97 @@ test("live_overlay_dedup_cooldown_and_promotions", () => {
   assert.ok(restored.contestedHexes instanceof Set);
   assert.ok(restored.seenEventHashes instanceof Set);
   assert.equal(freshWorld.ownerByHex[4], "EGY");
+  // Verify hydrated save state retains chokepointDependents for immediate blockade updates
+  const restoredPenaltyBefore = restored.nations.EGY.tradePenaltyPct;
+  setChokepointBlockade(restored, "Hormuz", true);
+  assert.ok(
+    restored.nations.EGY.tradePenaltyPct > restoredPenaltyBefore,
+    `Hydrated save state must immediately apply Hormuz blockade trade penalty (before=${restoredPenaltyBefore}, after=${restored.nations.EGY.tradePenaltyPct})`
+  );
+  setChokepointBlockade(restored, "Hormuz", false);
+  assert.equal(restored.nations.EGY.tradePenaltyPct, restoredPenaltyBefore);
   stepSimulation(restored, freshWorld, 1);
   assert.equal(restored.tickWeek, sim.tickWeek + 1);
+});
+
+test("multi-province collapse and peaceful merger transfer all owned provinces and clear war links", () => {
+  // Part A: 2-province state collapse (capitulation)
+  const { countriesData, liveOverlay, worldState } = makeSimFixture();
+  const sim = createSimulation(worldState, countriesData, liveOverlay, "EGY");
+
+  // Make SDN a 2-province state owning SDN (2,3,4) + annexed MAR (5), plus captured border hex 1
+  worldState.ownerByHex[5] = "SDN";
+  worldState.ownerByHex[1] = "SDN";
+  worldState.recolorWorld(worldState.ownerByHex);
+  sim.provinces.MAR.ownerIso3 = "SDN";
+  sim.provinces.MAR.integrationStage = "occupied";
+  delete sim.nations.MAR;
+
+  // Give SDN an active war with third-party DZA as well as EGY
+  sim.diplomacy.SDN.DZA.pact = "war";
+  sim.diplomacy.DZA.SDN.pact = "war";
+  sim.nations.SDN.atWarWith.push("DZA");
+  sim.nations.DZA.atWarWith.push("SDN");
+
+  attemptUnification(sim, worldState, "SDN", "war");
+  // Overwhelm SDN across its remaining homeland hexes to trigger total capitulation
+  for (const hexIdx of [1, 2, 3, 4]) {
+    const unitRes = deployTaskForce(sim, worldState, 0, "armor");
+    if (unitRes.ok) {
+      unitRes.unit.hp = 100;
+      unitRes.unit.readiness = 1.0;
+    }
+    if (sim.nations.SDN) {
+      // Simulate sequential frontline conquest of SDN homeland hexes
+      worldState.ownerByHex[hexIdx] = "EGY";
+    }
+  }
+  // Trigger final capital assault via a deployed armor column at hex 3 -> hex 4
+  worldState.ownerByHex[4] = "SDN";
+  worldState.ownerByHex[3] = "EGY";
+  const spearhead = deployTaskForce(sim, worldState, 3, "armor");
+  assert.equal(spearhead.ok, true);
+  assert.equal(orderMoveUnit(sim, worldState, spearhead.unit.id, 4).ok, true);
+  for (let w = 0; w < 6 && sim.nations.SDN; w++) {
+    stepSimulation(sim, worldState, 1);
+  }
+
+  assert.equal(sim.nations.SDN, undefined, "Collapsed SDN must be removed from sim.nations");
+  assert.equal(sim.provinces.SDN.ownerIso3, "EGY", "Primary SDN province must belong to EGY");
+  assert.equal(sim.provinces.MAR.ownerIso3, "EGY", "Secondary annexed MAR province must also transfer to EGY");
+  assert.equal(worldState.ownerByHex[5], "EGY", "Secondary MAR hex 5 must flip to EGY");
+  assert.equal(worldState.ownerByHex[1], "EGY", "Previously captured border hex 1 must flip back to EGY");
+  assert.equal(sim.nations.DZA.atWarWith.includes("SDN"), false, "Third-party DZA.atWarWith must not reference deleted SDN");
+  assert.equal(sim.diplomacy.DZA.SDN.pact, "none", "Third-party diplomacy pact with collapsed SDN must be cleared");
+  for (const owner of worldState.ownerByHex) {
+    assert.notEqual(owner, "SDN", "Zero hexes may remain owned by collapsed SDN");
+  }
+
+  // Part B: 2-province state peaceful referendum merger
+  const { worldState: ws2 } = makeSimFixture();
+  const sim2 = createSimulation(ws2, countriesData, liveOverlay, "EGY");
+  ws2.ownerByHex[5] = "SDN";
+  ws2.recolorWorld(ws2.ownerByHex);
+  sim2.provinces.MAR.ownerIso3 = "SDN";
+  sim2.provinces.MAR.integrationStage = "full_union";
+  delete sim2.nations.MAR;
+
+  sim2.diplomacy.SDN.DZA.pact = "war";
+  sim2.diplomacy.DZA.SDN.pact = "war";
+  sim2.nations.SDN.atWarWith.push("DZA");
+  sim2.nations.DZA.atWarWith.push("SDN");
+
+  sim2.diplomacy.EGY.SDN.affinity = 85;
+  sim2.diplomacy.SDN.EGY.affinity = 85;
+  sim2.provinces.EGY.legitimacy = 80;
+  const mergeRes = attemptUnification(sim2, ws2, "SDN", "referendum");
+  assert.equal(mergeRes.ok, true);
+  assert.equal(sim2.nations.SDN, undefined);
+  assert.equal(sim2.provinces.SDN.ownerIso3, "EGY");
+  assert.equal(sim2.provinces.MAR.ownerIso3, "EGY", "Peaceful merger must transfer secondary province MAR too");
+  assert.equal(ws2.ownerByHex[5], "EGY");
+  assert.equal(sim2.nations.DZA.atWarWith.includes("SDN"), false, "Third-party DZA.atWarWith must clear merged SDN");
+  assert.equal(sim2.diplomacy.DZA.SDN.pact, "none", "Third-party diplomacy war pact with merged SDN must clear");
 });
 
 test("defeat triggers cleanly when player capital falls or legitimacy drops to zero", () => {
