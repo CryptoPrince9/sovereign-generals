@@ -206,6 +206,67 @@ def _sync_fx(
     }
 
 
+def _extract_eonet_lonlat(geom: Any) -> tuple[float, float] | None:
+    """Extract (lon, lat) from an EONET Point, Polygon, MultiPolygon, or LineString geometry."""
+    if not isinstance(geom, dict):
+        return None
+    coords = geom.get("coordinates")
+    if not isinstance(coords, list) or not coords:
+        return None
+
+    gtype = str(geom.get("type") or "").lower()
+    try:
+        # Flat Point: [lon, lat]
+        if isinstance(coords[0], (int, float)) and len(coords) >= 2 and isinstance(coords[1], (int, float)):
+            lon, lat = float(coords[0]), float(coords[1])
+            return (lon, lat) if (math.isfinite(lon) and math.isfinite(lat)) else None
+
+        # Polygon: [[[lon, lat], ...], ...] -> outer ring centroid
+        ring: list[Any] | None = None
+        if gtype == "polygon" or (
+            isinstance(coords[0], list)
+            and coords[0]
+            and isinstance(coords[0][0], list)
+            and coords[0][0]
+            and isinstance(coords[0][0][0], (int, float))
+        ):
+            ring = coords[0]
+        # MultiPolygon: [[[[lon, lat], ...], ...], ...] -> first polygon outer ring centroid
+        elif (
+            isinstance(coords[0], list)
+            and coords[0]
+            and isinstance(coords[0][0], list)
+            and coords[0][0]
+            and isinstance(coords[0][0][0], list)
+        ):
+            ring = coords[0][0]
+        # LineString / MultiPoint: [[lon, lat], ...]
+        elif isinstance(coords[0], list) and len(coords[0]) >= 2 and isinstance(coords[0][0], (int, float)):
+            ring = coords
+
+        if not ring:
+            return None
+        pts = [
+            (float(pt[0]), float(pt[1]))
+            for pt in ring
+            if isinstance(pt, list)
+            and len(pt) >= 2
+            and isinstance(pt[0], (int, float))
+            and isinstance(pt[1], (int, float))
+            and math.isfinite(float(pt[0]))
+            and math.isfinite(float(pt[1]))
+        ]
+        if not pts:
+            return None
+        if len(pts) > 1 and pts[0] == pts[-1]:
+            pts = pts[:-1]
+        lon = sum(p[0] for p in pts) / len(pts)
+        lat = sum(p[1] for p in pts) / len(pts)
+        return (lon, lat)
+    except (TypeError, ValueError, IndexError):
+        return None
+
+
 def _sync_eonet(
     client: httpx.Client,
     cached_hazards: list[dict[str, Any]],
@@ -231,11 +292,10 @@ def _sync_eonet(
                 if not isinstance(geoms, list) or not geoms:
                     continue
                 last_g = geoms[-1]
-                coords = last_g.get("coordinates") if isinstance(last_g, dict) else None
-                if not isinstance(coords, list) or len(coords) < 2:
+                lonlat = _extract_eonet_lonlat(last_g)
+                if lonlat is None:
                     continue
-                # EONET Point coordinates are [lon, lat]
-                lon, lat = float(coords[0]), float(coords[1])
+                lon, lat = lonlat
                 if not _in_theatre(lat, lon):
                     continue
                 cats = ev.get("categories") or []

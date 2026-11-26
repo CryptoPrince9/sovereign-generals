@@ -439,3 +439,92 @@ def test_live_sync_partial_timeout_fallback(tmp_path: Path, monkeypatch: pytest.
     # Baseline files MUST NOT be touched
     assert countries_path.read_bytes() == countries_bytes
     assert hex_path.read_bytes() == hex_bytes
+
+
+def test_eonet_mixed_polygon_point_and_malformed_geometry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    from data_pipeline.live_sync import sync_live_overlay
+
+    def fake_get(self: httpx.Client, url: str, *args: Any, **kwargs: Any) -> httpx.Response:
+        req = httpx.Request("GET", url)
+        if "eonet.gsfc.nasa.gov" in url:
+            return httpx.Response(
+                200,
+                json={
+                    "events": [
+                        {
+                            "id": "EONET_POLY_IN_THEATRE",
+                            "title": "Nile Delta Flood Polygon",
+                            "categories": [{"id": "floods", "title": "Floods"}],
+                            "geometry": [
+                                {
+                                    "date": "2026-11-26T10:00:00Z",
+                                    "type": "Polygon",
+                                    "coordinates": [
+                                        [
+                                            [30.0, 30.0],
+                                            [32.0, 30.0],
+                                            [32.0, 32.0],
+                                            [30.0, 32.0],
+                                            [30.0, 30.0],
+                                        ]
+                                    ],
+                                }
+                            ],
+                            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_POLY_IN_THEATRE",
+                        },
+                        {
+                            "id": "EONET_POINT_IN_THEATRE",
+                            "title": "Arabian Sea Cyclone",
+                            "categories": [{"id": "severeStorms", "title": "Severe Storms"}],
+                            "geometry": [
+                                {
+                                    "date": "2026-11-26T11:00:00Z",
+                                    "type": "Point",
+                                    "coordinates": [58.4, 23.6],
+                                }
+                            ],
+                            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_POINT_IN_THEATRE",
+                        },
+                        {
+                            "id": "EONET_BAD_GEOM",
+                            "title": "Malformed Geometry Event",
+                            "categories": [{"id": "wildfires", "title": "Wildfires"}],
+                            "geometry": [
+                                {
+                                    "date": "2026-11-26T11:30:00Z",
+                                    "type": "Polygon",
+                                    "coordinates": [["bad", "coords"]],
+                                }
+                            ],
+                            "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_BAD_GEOM",
+                        },
+                    ]
+                },
+                request=req,
+            )
+        if "open.er-api.com" in url:
+            return httpx.Response(200, json={"rates": {"USD": 1.0, "EGP": 49.0}}, request=req)
+        if "earthquake.usgs.gov" in url:
+            return httpx.Response(200, json={"features": []}, request=req)
+        if "api.open-meteo.com" in url:
+            return httpx.Response(500, json={}, request=req)
+        return httpx.Response(
+            200,
+            content=b'<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>',
+            request=req,
+        )
+
+    monkeypatch.setattr(httpx.Client, "get", fake_get)
+
+    overlay = sync_live_overlay(tmp_path, timeout=2.0, use_live=True)
+    assert overlay["feed_status"]["eonet"]["ok"] is True
+    assert overlay["feed_status"]["eonet"]["status_tag"] == "LIVE"
+    assert overlay["feed_status"]["eonet"]["count"] == 2
+
+    by_id = {h["id"]: h for h in overlay["hazards"]}
+    assert set(by_id.keys()) == {"EONET_POLY_IN_THEATRE", "EONET_POINT_IN_THEATRE"}
+    assert by_id["EONET_POLY_IN_THEATRE"]["lat"] == 31.0
+    assert by_id["EONET_POLY_IN_THEATRE"]["lon"] == 31.0
+    assert by_id["EONET_POLY_IN_THEATRE"]["matched_iso3"] == "EGY"
+    assert by_id["EONET_POINT_IN_THEATRE"]["matched_iso3"] == "OMN"
+
