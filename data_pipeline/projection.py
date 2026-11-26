@@ -12,7 +12,7 @@ _A4 = 0.003796
 _M = math.sqrt(3.0) / 2.0
 
 
-def equal_earth_km(lat: float, lon: float, lon0: float = 52.0) -> tuple[float, float]:
+def equal_earth_km(lat: float, lon: float, lon0: float = 0.0) -> tuple[float, float]:
     """Project geographic (lat, lon) in degrees to Equal Earth (x_km, y_km)."""
     phi = math.radians(lat)
     lam = math.radians(lon - lon0)
@@ -29,7 +29,7 @@ def equal_earth_km(lat: float, lon: float, lon0: float = 52.0) -> tuple[float, f
     return (x_km, y_km)
 
 
-def inv_equal_earth(x_km: float, y_km: float, lon0: float = 52.0) -> tuple[float, float]:
+def inv_equal_earth(x_km: float, y_km: float, lon0: float = 0.0) -> tuple[float, float]:
     """Invert Equal Earth (x_km, y_km) back to geographic (lat, lon) in degrees."""
     xn = x_km / R_EARTH_KM
     yn = y_km / R_EARTH_KM
@@ -62,12 +62,12 @@ def inv_equal_earth(x_km: float, y_km: float, lon0: float = 52.0) -> tuple[float
 
 
 def generate_hex_grid(
-    lat_min: float = -36.0,
-    lat_max: float = 56.0,
-    lon_min: float = -26.0,
-    lon_max: float = 142.0,
-    radius_km: float = 55.0,
-    lon0: float = 52.0,
+    lat_min: float = -56.0,
+    lat_max: float = 72.0,
+    lon_min: float = -179.5,
+    lon_max: float = 179.5,
+    radius_km: float = 72.0,
+    lon0: float = 0.0,
 ) -> list[dict]:
     """Generate pointy-top axial hex centers covering the geographic bounding box."""
     # Sample bounding box perimeter to cover curved Equal Earth extents accurately

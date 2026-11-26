@@ -19,7 +19,7 @@ OPEN_ER_FX_URL = "https://open.er-api.com/v6/latest/USD"
 NASA_EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=50"
 USGS_QUAKES_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson"
 
-THEATRE_BOUNDS = {"lat_min": -36.0, "lat_max": 56.0, "lon_min": -26.0, "lon_max": 142.0}
+THEATRE_BOUNDS = {"lat_min": -60.0, "lat_max": 75.0, "lon_min": -180.0, "lon_max": 180.0}
 DEFAULT_USER_AGENT = "AfroArabGenerals-Telemetry/1.0 (https://localhost; zero-key-research)"
 MAX_HAZARD_DISTANCE_KM = 450.0
 

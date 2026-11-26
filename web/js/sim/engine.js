@@ -24,11 +24,13 @@ export const STRUCTURE_CATALOG = Object.freeze({
     demandDeltaMw: 0,
     interconnectorMw: 0,
     waterDelta: 0,
-    treasuryDelta: 0.08,
+    treasuryDelta: 0.1,
+    capitalBoostB: 0.9,
+    gdpGrowthBonus: 0.0002,
     scienceDelta: 0.4,
     forceCapDelta: 0,
     infraBoost: 8,
-    description: "Renewable energy park scaled by hex irradiance/wind and live Open-Meteo weather.",
+    description: "Clean energy (+900 MW) scaled by irradiance/wind. Exports surplus MW across grid ties.",
   }),
   power_plant: Object.freeze({
     id: "power_plant",
@@ -39,41 +41,13 @@ export const STRUCTURE_CATALOG = Object.freeze({
     demandDeltaMw: 0,
     interconnectorMw: 0,
     waterDelta: -1,
-    treasuryDelta: 0.14,
+    treasuryDelta: 0.16,
+    capitalBoostB: 2.0,
+    gdpGrowthBonus: 0.0003,
     scienceDelta: 0.2,
     forceCapDelta: 0,
     infraBoost: 10,
-    description: "High-capacity baseload thermal/hydro station preventing provincial brownouts.",
-  }),
-  desalination: Object.freeze({
-    id: "desalination",
-    name: "Desalination & Water Hub",
-    costB: 0.9,
-    buildWeeks: 2,
-    powerMw: 0,
-    demandDeltaMw: 120,
-    interconnectorMw: 0,
-    waterDelta: 14,
-    treasuryDelta: 0.05,
-    scienceDelta: 0.2,
-    forceCapDelta: 0,
-    infraBoost: 7,
-    description: "Boosts provincial water & agricultural security at modest power load.",
-  }),
-  depot_port: Object.freeze({
-    id: "depot_port",
-    name: "Supply Depot & Port/Rail",
-    costB: 0.8,
-    buildWeeks: 1,
-    powerMw: 0,
-    demandDeltaMw: 40,
-    interconnectorMw: 0,
-    waterDelta: 0,
-    treasuryDelta: 0.22,
-    scienceDelta: 0.1,
-    forceCapDelta: 1,
-    infraBoost: 9,
-    description: "Anchors logistics supply BFS across land corridors and sea lanes.",
+    description: "Baseload +2,600 MW thermal/hydro station ending brownouts and fueling industry.",
   }),
   interconnector: Object.freeze({
     id: "interconnector",
@@ -84,11 +58,136 @@ export const STRUCTURE_CATALOG = Object.freeze({
     demandDeltaMw: 0,
     interconnectorMw: 2500,
     waterDelta: 0,
-    treasuryDelta: 0.12,
+    treasuryDelta: 0.18,
+    capitalBoostB: 1.3,
+    gdpGrowthBonus: 0.0004,
     scienceDelta: 0.2,
     forceCapDelta: 0,
     infraBoost: 8,
-    description: "Adds +2,500 MW cross-border transmission capacity and lifts neighbor affinity.",
+    description: "+2,500 MW tie-line & +3.5% grid efficiency; sells surplus MW to deficit neighbors for FX cash.",
+  }),
+  factory_zone: Object.freeze({
+    id: "factory_zone",
+    name: "Industrial Factory Zone",
+    costB: 1.3,
+    buildWeeks: 2,
+    powerMw: 0,
+    demandDeltaMw: 450,
+    interconnectorMw: 0,
+    waterDelta: -2,
+    treasuryDelta: 0.65,
+    capitalBoostB: 3.8,
+    gdpGrowthBonus: 0.0018,
+    scienceDelta: 0.5,
+    forceCapDelta: 0,
+    infraBoost: 12,
+    description: "Heavy manufacturing & export zone (+$3.8B GDP base, strong income). Draws 450 MW; stalls in brownouts.",
+  }),
+  commercial_port: Object.freeze({
+    id: "commercial_port",
+    name: "Deepwater Commercial Port",
+    costB: 1.1,
+    buildWeeks: 2,
+    powerMw: 0,
+    demandDeltaMw: 90,
+    interconnectorMw: 0,
+    waterDelta: 0,
+    treasuryDelta: 0.52,
+    capitalBoostB: 2.8,
+    gdpGrowthBonus: 0.0011,
+    fxRelief: 1.8,
+    scienceDelta: 0.2,
+    forceCapDelta: 1,
+    infraBoost: 14,
+    description: "Maritime export terminal (+$2.8B GDP, bolsters FX reserves & eases trade friction).",
+  }),
+  transport_hub: Object.freeze({
+    id: "transport_hub",
+    name: "Rail & Highway Corridor",
+    costB: 0.95,
+    buildWeeks: 2,
+    powerMw: 0,
+    demandDeltaMw: 110,
+    interconnectorMw: 0,
+    waterDelta: 0,
+    treasuryDelta: 0.38,
+    capitalBoostB: 2.2,
+    gdpGrowthBonus: 0.001,
+    scienceDelta: 0.3,
+    forceCapDelta: 0,
+    infraBoost: 18,
+    description: "High-speed freight rail & highways (+18 Infra, +18% unit transit speed, +$2.2B GDP).",
+  }),
+  urban_district: Object.freeze({
+    id: "urban_district",
+    name: "Smart City & Housing District",
+    costB: 1.0,
+    buildWeeks: 2,
+    powerMw: 0,
+    demandDeltaMw: 220,
+    interconnectorMw: 0,
+    waterDelta: -2,
+    treasuryDelta: 0.42,
+    capitalBoostB: 2.5,
+    popBoost: 350000,
+    legitimacyBoost: 4,
+    gdpGrowthBonus: 0.0009,
+    scienceDelta: 0.9,
+    forceCapDelta: 0,
+    infraBoost: 11,
+    description: "Modern urban core (+350K citizens, +$2.5B GDP base, +4% Legitimacy, 220 MW demand).",
+  }),
+  irrigated_farm: Object.freeze({
+    id: "irrigated_farm",
+    name: "Agro-Industrial Farm & Canal",
+    costB: 0.75,
+    buildWeeks: 1,
+    powerMw: 0,
+    demandDeltaMw: 60,
+    interconnectorMw: 0,
+    waterDelta: 8,
+    treasuryDelta: 0.32,
+    capitalBoostB: 1.8,
+    inflationRelief: 0.16,
+    gdpGrowthBonus: 0.0007,
+    scienceDelta: 0.1,
+    forceCapDelta: 0,
+    infraBoost: 8,
+    description: "Modernized agriculture (+8% Water security, tames food inflation, scaled by hex Agri/rivers).",
+  }),
+  desalination: Object.freeze({
+    id: "desalination",
+    name: "Desalination & Water Hub",
+    costB: 0.9,
+    buildWeeks: 2,
+    powerMw: 0,
+    demandDeltaMw: 120,
+    interconnectorMw: 0,
+    waterDelta: 14,
+    treasuryDelta: 0.08,
+    capitalBoostB: 1.4,
+    gdpGrowthBonus: 0.0003,
+    scienceDelta: 0.2,
+    forceCapDelta: 0,
+    infraBoost: 7,
+    description: "Boosts provincial water & agricultural security at modest power load.",
+  }),
+  depot_port: Object.freeze({
+    id: "depot_port",
+    name: "Supply Depot & Logistics",
+    costB: 0.8,
+    buildWeeks: 1,
+    powerMw: 0,
+    demandDeltaMw: 40,
+    interconnectorMw: 0,
+    waterDelta: 0,
+    treasuryDelta: 0.24,
+    capitalBoostB: 1.2,
+    gdpGrowthBonus: 0.0004,
+    scienceDelta: 0.1,
+    forceCapDelta: 1,
+    infraBoost: 9,
+    description: "Anchors military supply BFS across land corridors and sea lanes (+1 Force Cap).",
   }),
   tech_campus: Object.freeze({
     id: "tech_campus",
@@ -99,11 +198,13 @@ export const STRUCTURE_CATALOG = Object.freeze({
     demandDeltaMw: 60,
     interconnectorMw: 0,
     waterDelta: 0,
-    treasuryDelta: 0.28,
+    treasuryDelta: 0.3,
+    capitalBoostB: 2.4,
+    gdpGrowthBonus: 0.0009,
     scienceDelta: 2.5,
     forceCapDelta: 0,
     infraBoost: 12,
-    description: "Accelerates GDP growth, HDI gains, and Command Point generation.",
+    description: "Accelerates high-tech GDP growth, HDI gains, and Command Point generation.",
   }),
   command_hq: Object.freeze({
     id: "command_hq",
@@ -114,7 +215,8 @@ export const STRUCTURE_CATALOG = Object.freeze({
     demandDeltaMw: 80,
     interconnectorMw: 0,
     waterDelta: 0,
-    treasuryDelta: 0.04,
+    treasuryDelta: 0.05,
+    capitalBoostB: 1.0,
     scienceDelta: 0.4,
     forceCapDelta: 3,
     infraBoost: 10,
@@ -222,6 +324,12 @@ const BIOME_MOVE_MULT = Object.freeze({
   highland: 0.72,
   alpine: 0.55,
 });
+
+const PEGGED_CURRENCIES = new Set([
+  "USD", "SAR", "AED", "QAR", "BHD", "OMR", "JOD", "BND",
+  "XOF", "XAF", "BAM", "PAB", "BSD", "BBD", "BZD", "XCD",
+  "AWG", "ANG", "CVE", "STN", "DJF", "ERN",
+]);
 
 const WORLD_TOPOLOGIES = new WeakMap();
 const SIM_CHOKEPOINT_DEPS = new WeakMap();
@@ -475,6 +583,7 @@ function createNationState(iso3, country, doctrineId, capitalHexIdx, forceCapBon
     sanctionsAgainst: [],
     tradePenaltyPct: 0,
     warAnnexations: 0,
+    fxRateDeltaPct: 0,
   };
 }
 
@@ -547,6 +656,8 @@ export function createSimulation(worldState, countriesData, liveOverlay, playerI
       localGeneratedMw: round1(basePowerMw),
       transferredMw: 0,
       exportedMw: 0,
+      soldForeignMw: 0,
+      powerExportRevB: 0,
       interconnectorCapMW,
       brownout: basePowerMw < baseDemandMw,
       waterScore: round1(baseWater),
@@ -629,8 +740,9 @@ export function createSimulation(worldState, countriesData, liveOverlay, playerI
     liveOverlay: null,
     weatherByIso3: {},
     fxRates: { base: "USD", rates: {} },
+    initialFxRates: {},
     historySeries: [],
-    lastBudget: { revenueB: 0, upkeepB: 0, warBurnB: 0, netB: 0, gdpFlowWk: 0, scienceWk: 0 },
+    lastBudget: { revenueB: 0, powerExportB: 0, upkeepB: 0, warBurnB: 0, netB: 0, gdpFlowWk: 0, scienceWk: 0 },
     warStats: {},
     metrics: {
       playerInitialGdpB: round2((countries[resolvedPlayer]?.total_gdp ?? 20e9) / 1e9),
@@ -692,6 +804,7 @@ function updatePowerGrids(simState, worldState, recordStats = true) {
 
     let builtGenMw = 0;
     let builtDemandMw = 0;
+    let interconnectorCount = 0;
     let damagedHexCount = 0;
 
     for (const idx of prov.hexIndices) {
@@ -702,6 +815,7 @@ function updatePowerGrids(simState, worldState, recordStats = true) {
       for (const kind of blds) {
         const spec = STRUCTURE_CATALOG[kind];
         if (!spec) continue;
+        if (kind === "interconnector") interconnectorCount += 1;
         if (kind === "solar_wind") {
           const hexSolar = Number(h?.solar_kw ?? 5.5);
           const hexWind = Number(h?.wind_ms ?? 4.5);
@@ -715,11 +829,12 @@ function updatePowerGrids(simState, worldState, recordStats = true) {
       }
     }
 
-    // Apply subtle renewable weather modulation to base grid only when live weather exists
+    // Apply subtle renewable weather modulation + built interconnector grid-loss optimization (+3.5% per tie up to +14%)
     const baseWeatherMult = liveW ? 1 + renewShare * (getWeatherSolarWindMultiplier(liveW, hexes[prov.capitalHexIdx]) - 1) * 0.25 : 1.0;
     const warDmgFrac = prov.hexIndices.length > 0 ? damagedHexCount / prov.hexIndices.length : 0;
     const infraIntegrity = clamp(1 - warDmgFrac * 0.35, 0.55, 1.0);
-    const baseEffMult = Math.max(0.1, baseWeatherMult * infraIntegrity);
+    const interconnectorEffMult = 1 + Math.min(0.14, interconnectorCount * 0.035);
+    const baseEffMult = Math.max(0.1, baseWeatherMult * infraIntegrity * interconnectorEffMult);
 
     // Respect manual test/external overrides on powerMw / demandMw
     if (prov._lastPowerMw !== undefined && Math.abs(prov.powerMw - prov._lastPowerMw) > 1e-4) {
@@ -738,10 +853,26 @@ function updatePowerGrids(simState, worldState, recordStats = true) {
     prov.demandMw = localDemand;
     prov.transferredMw = 0;
     prov.exportedMw = 0;
+    prov.soldForeignMw = 0;
+    prov.powerExportRevB = 0;
+    prov._interconnectorCount = interconnectorCount;
   }
 
-  // Step 2: Finite cross-border interconnector transfers ONLY between directly connected provinces of the SAME sovereign
+  // Step 2A: Priority internal transfers between directly connected provinces of the SAME sovereign
   const provList = Object.values(simState.provinces);
+  const getNeighborProvIsos = (prov, actorIso) => {
+    const neighborIsos = new Set();
+    for (const peer of topo?.landAdjProvs.get(prov.iso3) ?? []) {
+      neighborIsos.add(peer);
+    }
+    for (const edge of topo?.seaAdjProvs.get(prov.iso3) ?? []) {
+      if (canChokepointPass(simState, edge.chokepoint, actorIso)) {
+        neighborIsos.add(edge.peer);
+      }
+    }
+    return neighborIsos;
+  };
+
   for (const provB of provList) {
     const deficit = provB.demandMw - provB.localGeneratedMw;
     if (deficit <= 0) continue;
@@ -752,17 +883,7 @@ function updatePowerGrids(simState, worldState, recordStats = true) {
     const maxCapB = Math.max(0, provB.interconnectorCapMW * pactMult);
     if (maxCapB <= 0) continue;
 
-    // Collect directly adjacent same-sovereign surplus provinces
-    const neighborIsos = new Set();
-    for (const peer of topo?.landAdjProvs.get(provB.iso3) ?? []) {
-      neighborIsos.add(peer);
-    }
-    for (const edge of topo?.seaAdjProvs.get(provB.iso3) ?? []) {
-      if (canChokepointPass(simState, edge.chokepoint, ownerIso)) {
-        neighborIsos.add(edge.peer);
-      }
-    }
-
+    const neighborIsos = getNeighborProvIsos(provB, ownerIso);
     let needed = Math.min(deficit, maxCapB);
     for (const peerIso of neighborIsos) {
       if (needed <= 0) break;
@@ -779,8 +900,49 @@ function updatePowerGrids(simState, worldState, recordStats = true) {
     }
   }
 
-  // Step 3: Finalize powerMw and brownout flags
+  // Step 2B: Cross-border commercial electricity sales between non-hostile interconnected sovereigns
+  for (const provA of provList) {
+    const exporterNat = simState.nations[provA.ownerIso3];
+    const availSurplus = provA.localGeneratedMw - provA.exportedMw - provA.demandMw;
+    if (availSurplus <= 25) continue;
+
+    const pactMult = hasUnlock(exporterNat, "interconnector_pact") ? 1.5 : 1.0;
+    const maxExportCap = Math.max(0, provA.interconnectorCapMW * pactMult - provA.exportedMw);
+    if (maxExportCap <= 0) continue;
+
+    const neighborIsos = getNeighborProvIsos(provA, provA.ownerIso3);
+    for (const peerIso of neighborIsos) {
+      const remSurplus = provA.localGeneratedMw - provA.exportedMw - provA.demandMw;
+      if (remSurplus <= 10 || provA.exportedMw >= provA.interconnectorCapMW * pactMult) break;
+
+      const provB = simState.provinces[peerIso];
+      if (!provB || provB.ownerIso3 === provA.ownerIso3) continue;
+      if (isAtWar(simState, provA.ownerIso3, provB.ownerIso3)) continue;
+
+      const buyerDeficit = provB.demandMw - (provB.localGeneratedMw + provB.transferredMw);
+      if (buyerDeficit <= 10) continue;
+
+      const rel = simState.diplomacy?.[provA.ownerIso3]?.[provB.ownerIso3];
+      const pactAllows = rel && ["trade", "alliance", "confederation"].includes(rel.pact);
+      const gridBuilt = (provA._interconnectorCount ?? 0) > 0 || (provB._interconnectorCount ?? 0) > 0 || hasUnlock(exporterNat, "interconnector_pact");
+      if (!gridBuilt && !pactAllows) continue;
+
+      const buyerCapRemaining = Math.max(0, provB.interconnectorCapMW - provB.transferredMw);
+      const capBound = Math.min(provA.interconnectorCapMW * pactMult - provA.exportedMw, buyerCapRemaining);
+      const saleMw = round1(Math.min(remSurplus * 0.8, buyerDeficit, capBound));
+      if (saleMw > 0) {
+        provA.exportedMw = round1(provA.exportedMw + saleMw);
+        provA.soldForeignMw = round1((provA.soldForeignMw ?? 0) + saleMw);
+        provB.transferredMw = round1(provB.transferredMw + saleMw);
+      }
+    }
+  }
+
+  // Step 3: Finalize powerMw, brownout flags, and export earnings
   for (const prov of provList) {
+    const soldMw = prov.soldForeignMw ?? 0;
+    const docMult = simState.nations[prov.ownerIso3]?.doctrineId === "gulf_energy" ? 1.25 : 1.0;
+    prov.powerExportRevB = round3((soldMw / 1000) * 0.24 * docMult);
     prov.powerMw = round1(Math.max(0, prov.localGeneratedMw + prov.transferredMw - prov.exportedMw));
     prov.brownout = prov.powerMw + 1e-4 < prov.demandMw;
     prov._lastPowerMw = prov.powerMw;
@@ -963,37 +1125,68 @@ function updateProvincesAndEconomy(simState, worldState) {
   const hexes = worldState?.hexes ?? [];
   const countries = worldState?.countries ?? {};
   const nationWeeklyIncome = new Map();
+  const nationWeeklyPowerExports = new Map();
   const nationWeeklyScience = new Map();
+  const nationPortCount = new Map();
+  const nationInflRelief = new Map();
 
   for (const prov of Object.values(simState.provinces)) {
     const ownerNat = simState.nations[prov.ownerIso3];
     const isAnnexed = prov.ownerIso3 !== prov.iso3;
 
-    // Count provincial infrastructure & water/science bonuses
-    let structTreasury = 0;
+    // Count provincial infrastructure, industrial output, agriculture & water/science bonuses
+    let structBaseTreasury = 0;
+    let structIndustrialTreasury = 0;
     let structScience = 0;
+    let structGrowthBonus = 0;
+    let structInflRelief = 0;
     let desalCount = 0;
+    let farmCount = 0;
+    let portCount = 0;
     let riverSum = 0;
     for (const idx of prov.hexIndices) {
-      riverSum += hexes[idx]?.river_rank ?? 0;
+      const hx = hexes[idx];
+      riverSum += hx?.river_rank ?? 0;
       for (const kind of simState.builtByHex[idx] ?? []) {
         const spec = STRUCTURE_CATALOG[kind];
         if (!spec) continue;
-        structTreasury += spec.treasuryDelta;
+        let tDelta = spec.treasuryDelta;
+        if (kind === "irrigated_farm") {
+          const agriScale = clamp(((hx?.agri_score ?? 45) / 55) + ((hx?.river_rank ?? 0) > 0 ? 0.25 : 0), 0.75, 1.6);
+          tDelta *= agriScale;
+          farmCount++;
+        }
+        if (
+          kind === "factory_zone" ||
+          kind === "commercial_port" ||
+          kind === "transport_hub" ||
+          kind === "urban_district"
+        ) {
+          structIndustrialTreasury += tDelta;
+        } else {
+          structBaseTreasury += tDelta;
+        }
         structScience += spec.scienceDelta;
+        structGrowthBonus += spec.gdpGrowthBonus ?? 0;
+        structInflRelief += spec.inflationRelief ?? 0;
         if (kind === "desalination") desalCount++;
+        if (kind === "commercial_port") portCount++;
       }
     }
 
     // Water score evolution
     const liveW = simState.weatherByIso3?.[prov.iso3];
     const droughtStress = liveW && liveW.temp_c >= 38 && (liveW.precip_mm ?? 0) < 0.2 ? -0.35 : 0;
-    const waterDrift = desalCount * 0.9 + (riverSum > 0 ? 0.15 : 0) + droughtStress - (prov.brownout ? 0.4 : 0);
+    const waterDrift = desalCount * 0.9 + farmCount * 0.45 + (riverSum > 0 ? 0.15 : 0) + droughtStress - (prov.brownout ? 0.4 : 0);
     prov.waterScore = round1(clamp(prov.waterScore + waterDrift * 0.5, 5, 100));
 
-    // Base weekly flows
+    // Base weekly flows (industrial/commercial structures throttle to 35% during brownouts; power exports add real cash)
+    const effectiveStructTreasury = prov.brownout
+      ? structBaseTreasury + structIndustrialTreasury * 0.35
+      : structBaseTreasury + structIndustrialTreasury;
+    const powerRev = prov.powerExportRevB ?? 0;
     const tradeFactor = clamp(1 - (ownerNat?.tradePenaltyPct ?? 0) / 140, 0.4, 1.0);
-    let gdpFlow = ((prov.gdp / 1e9) / 52) * tradeFactor + structTreasury;
+    let gdpFlow = ((prov.gdp / 1e9) / 52) * tradeFactor + effectiveStructTreasury + powerRev * 1.25;
     let scienceFlow = (1.0 + prov.baseHdi * 2.0 + structScience) * (prov.waterScore >= 40 ? 1.0 : 0.85);
 
     // Localized brownout halves THIS province's GDP & Science yield and degrades Legitimacy
@@ -1023,9 +1216,11 @@ function updateProvincesAndEconomy(simState, worldState) {
       prov.legitimacy = round1(clamp(prov.legitimacy + 2.0, 0, 100));
     }
 
-    // Gentle peaceful GDP growth when powered & stable
-    if (!prov.brownout && prov.stability >= 55 && (!ownerNat || ownerNat.atWarWith.length === 0)) {
-      const growthRate = 0.0005 + structScience * 0.0002;
+    // Compounding real GDP growth when powered & stable (accelerated by factories, ports, rail, universities & power exports)
+    if (!prov.brownout && prov.stability >= 50) {
+      const peaceScale = !ownerNat || ownerNat.atWarWith.length === 0 ? 1.0 : 0.25;
+      const exportBonus = Math.min(0.0008, powerRev * 0.002);
+      const growthRate = (0.0005 + structScience * 0.00018 + structGrowthBonus + exportBonus) * peaceScale;
       prov.gdp = Math.round(prov.gdp * (1 + growthRate));
     }
 
@@ -1040,7 +1235,10 @@ function updateProvincesAndEconomy(simState, worldState) {
 
     if (prov.ownerIso3 && simState.nations[prov.ownerIso3]) {
       nationWeeklyIncome.set(prov.ownerIso3, (nationWeeklyIncome.get(prov.ownerIso3) ?? 0) + gdpFlow * 0.14);
+      nationWeeklyPowerExports.set(prov.ownerIso3, (nationWeeklyPowerExports.get(prov.ownerIso3) ?? 0) + powerRev);
       nationWeeklyScience.set(prov.ownerIso3, (nationWeeklyScience.get(prov.ownerIso3) ?? 0) + scienceFlow);
+      nationPortCount.set(prov.ownerIso3, (nationPortCount.get(prov.ownerIso3) ?? 0) + portCount);
+      nationInflRelief.set(prov.ownerIso3, (nationInflRelief.get(prov.ownerIso3) ?? 0) + structInflRelief);
     }
 
     // Secession check: neglected/destabilized annexed province reinstates original_iso3 sovereignty
@@ -1055,22 +1253,34 @@ function updateProvincesAndEconomy(simState, worldState) {
     unitCounts.set(u.ownerIso3, (unitCounts.get(u.ownerIso3) ?? 0) + (UNIT_CATALOG[u.type]?.supplyConsumption ?? 1));
   }
 
+  const nationNetDeltas = new Map();
   for (const [iso, nat] of Object.entries(simState.nations)) {
-    const rev = nationWeeklyIncome.get(iso) ?? 0.08;
+    const baseRev = nationWeeklyIncome.get(iso) ?? 0.08;
+    const powerExpRev = nationWeeklyPowerExports.get(iso) ?? 0;
+    const rev = baseRev + powerExpRev;
     const sci = nationWeeklyScience.get(iso) ?? 1.5;
+    const ports = nationPortCount.get(iso) ?? 0;
+    const farmInflRelief = nationInflRelief.get(iso) ?? 0;
     const upkeep = (unitCounts.get(iso) ?? 0) * 0.06;
     const warBurn = nat.atWarWith.length * 0.35;
     const netDelta = round2(Math.max(-0.5, rev - upkeep - warBurn));
+    nationNetDeltas.set(iso, netDelta);
     nat.treasuryB = round2(Math.max(0, nat.treasuryB + netDelta));
 
+    if (ports > 0) {
+      nat.tradePenaltyPct = round1(Math.max(0, (nat.tradePenaltyPct ?? 0) - ports * 5));
+    }
+
     const fxShieldMult = hasUnlock(nat, "fx_shield") ? 0.5 : 1.0;
+    const exportFxRelief = Math.min(1.5, powerExpRev * 2.2) + Math.min(1.2, ports * 0.35);
     if (nat.atWarWith.length > 0) {
-      nat.fxStress = round1(clamp(nat.fxStress + 1.4 * fxShieldMult, 0, 100));
-      nat.inflationPct = round2(clamp(nat.inflationPct + 0.35 * fxShieldMult, 0.5, 120));
+      nat.fxStress = round1(clamp(nat.fxStress + 1.4 * fxShieldMult - exportFxRelief * 0.4, 0, 100));
+      nat.inflationPct = round2(clamp(nat.inflationPct + Math.max(0.05, 0.35 * fxShieldMult - farmInflRelief * 0.5), 0.5, 120));
     } else {
-      nat.fxStress = round1(clamp(nat.fxStress - 0.65, 0, 100));
-      if (nat.inflationPct > nat.initialInflationPct) {
-        nat.inflationPct = round2(Math.max(nat.initialInflationPct, nat.inflationPct - 0.18));
+      nat.fxStress = round1(clamp(nat.fxStress - 0.65 - exportFxRelief, 0, 100));
+      const inflFloor = Math.max(0.5, nat.initialInflationPct - Math.min(4.0, farmInflRelief * 6));
+      if (nat.inflationPct > inflFloor) {
+        nat.inflationPct = round2(Math.max(inflFloor, nat.inflationPct - 0.18 - farmInflRelief * 0.5));
       }
     }
 
@@ -1083,19 +1293,102 @@ function updateProvincesAndEconomy(simState, worldState) {
     if (iso === simState.playerIso3) {
       simState.lastBudget = {
         revenueB: round2(rev),
+        powerExportB: round2(powerExpRev),
         upkeepB: round2(upkeep),
         warBurnB: round2(warBurn),
         netB: round2(rev - upkeep - warBurn),
-        gdpFlowWk: round2((nationWeeklyIncome.get(iso) ?? 0) / 0.14),
+        gdpFlowWk: round2(baseRev / 0.14),
         scienceWk: round2(sci),
       };
     }
 
-    // Keep countries cache reference harmlessly synced if needed
     void countries;
   }
 
+  updateDynamicFxRates(simState, worldState, nationWeeklyPowerExports, nationNetDeltas);
   recordPlayerEconomySnapshot(simState, worldState, true);
+}
+
+function updateDynamicFxRates(simState, worldState, nationWeeklyPowerExports = null, nationNetDeltas = null) {
+  const countries = worldState?.countries ?? {};
+  const rates = simState.fxRates?.rates;
+  if (!rates || typeof rates !== "object") return;
+  if (!simState.initialFxRates) simState.initialFxRates = {};
+
+  const ownedGdpBByOwner = new Map();
+  const powerRevByOwner = new Map();
+  for (const p of Object.values(simState.provinces)) {
+    const ow = p.ownerIso3;
+    if (!ow) continue;
+    ownedGdpBByOwner.set(ow, (ownedGdpBByOwner.get(ow) ?? 0) + (p.gdp ?? 0) / 1e9);
+    if (!nationWeeklyPowerExports) {
+      powerRevByOwner.set(ow, (powerRevByOwner.get(ow) ?? 0) + (p.powerExportRevB ?? 0));
+    }
+  }
+
+  const currencyGroups = new Map();
+  for (const [iso, nat] of Object.entries(simState.nations)) {
+    const prov = simState.provinces[iso];
+    if (!prov || prov.ownerIso3 !== iso) continue;
+    const currency = countries[iso]?.currency ?? "USD";
+    if (!currencyGroups.has(currency)) currencyGroups.set(currency, []);
+    currencyGroups.get(currency).push({ iso, nat, prov });
+  }
+
+  for (const [currency, entries] of currencyGroups.entries()) {
+    const curRate = Number(rates[currency]);
+    if (!Number.isFinite(curRate) || curRate <= 0) continue;
+    if (!simState.initialFxRates[currency]) {
+      simState.initialFxRates[currency] = curRate;
+    }
+    const baseRate = simState.initialFxRates[currency];
+
+    if (currency === "USD" || PEGGED_CURRENCIES.has(currency)) {
+      for (const { nat } of entries) nat.fxRateDeltaPct = 0;
+      continue;
+    }
+
+    let totalWeight = 0;
+    let stressSum = 0;
+    let inflDeltaSum = 0;
+    let warSum = 0;
+    let surplusPullSum = 0;
+
+    for (const { iso, nat, prov } of entries) {
+      const w = Math.max(1, ownedGdpBByOwner.get(iso) ?? (prov.gdp ?? 1e9) / 1e9);
+      totalWeight += w;
+      stressSum += (nat.fxStress ?? 0) * w;
+      inflDeltaSum += ((nat.inflationPct ?? 4) - (nat.initialInflationPct ?? 4)) * w;
+      warSum += (nat.atWarWith?.length ?? 0) * w;
+
+      const powerRev = nationWeeklyPowerExports?.get(iso) ?? powerRevByOwner.get(iso) ?? 0;
+      const netDelta = nationNetDeltas?.get(iso) ?? (iso === simState.playerIso3 ? (simState.lastBudget?.netB ?? 0) : 0.15);
+      const pull = clamp((netDelta + powerRev * 3.5) / Math.max(2, w * 0.015), -0.4, 2.5);
+      surplusPullSum += pull * w;
+    }
+
+    const avgStress = stressSum / Math.max(1, totalWeight);
+    const avgInflDelta = inflDeltaSum / Math.max(1, totalWeight);
+    const avgWars = warSum / Math.max(1, totalWeight);
+    const avgPull = surplusPullSum / Math.max(1, totalWeight);
+
+    const inflPush = clamp(avgInflDelta * 0.0007, -0.004, 0.014);
+    const stressPush = (avgStress / 100) * 0.0028 + avgWars * 0.003;
+    const exportAppreciation = avgPull * 0.0018;
+    const weeklyFrac = clamp(inflPush + stressPush - exportAppreciation, -0.012, 0.025);
+
+    const nextRate = clamp(
+      Number((curRate * (1 + weeklyFrac)).toFixed(4)),
+      baseRate * 0.45,
+      baseRate * 4.5
+    );
+    rates[currency] = nextRate;
+
+    const pctFromBase = round2(((nextRate - baseRate) / baseRate) * 100);
+    for (const { nat } of entries) {
+      nat.fxRateDeltaPct = pctFromBase;
+    }
+  }
 }
 
 function recordPlayerEconomySnapshot(simState, worldState, appendPoint = true) {
@@ -1106,12 +1399,14 @@ function recordPlayerEconomySnapshot(simState, worldState, appendPoint = true) {
   let totalGdp = 0;
   let totalGdpFlow = 0;
   let totalSciFlow = 0;
+  let totalPowerExportB = 0;
   let surplusMw = 0;
   let legitSum = 0;
   for (const p of ownedProvs) {
     totalGdp += p.gdp ?? 0;
     totalGdpFlow += p.gdpFlow ?? 0;
     totalSciFlow += p.scienceFlow ?? 0;
+    totalPowerExportB += p.powerExportRevB ?? 0;
     surplusMw += (p.powerMw ?? 0) - (p.demandMw ?? 0);
     legitSum += p.legitimacy ?? 0;
   }
@@ -1122,11 +1417,12 @@ function recordPlayerEconomySnapshot(simState, worldState, appendPoint = true) {
     for (const u of simState.units ?? []) {
       if (u.ownerIso3 === playerIso) unitSupplyCount += UNIT_CATALOG[u.type]?.supplyConsumption ?? 1;
     }
-    const rev = round2(totalGdpFlow * 0.14);
+    const rev = round2(totalGdpFlow * 0.14 + totalPowerExportB);
     const upkeep = round2(unitSupplyCount * 0.06);
     const warBurn = round2(nat.atWarWith.length * 0.35);
     simState.lastBudget = {
       revenueB: rev,
+      powerExportB: round2(totalPowerExportB),
       upkeepB: upkeep,
       warBurnB: warBurn,
       netB: round2(rev - upkeep - warBurn),
@@ -1136,8 +1432,21 @@ function recordPlayerEconomySnapshot(simState, worldState, appendPoint = true) {
   }
 
   if (!Array.isArray(simState.historySeries)) simState.historySeries = [];
-  const prevTick = simState.historySeries[simState.historySeries.length - 1]?.tickWeek;
-  if (prevTick === simState.tickWeek && simState.historySeries.length > 0) return;
+  const lastIdx = simState.historySeries.length - 1;
+  if (lastIdx >= 0 && simState.historySeries[lastIdx]?.tickWeek === simState.tickWeek) {
+    if (!appendPoint) {
+      simState.historySeries[lastIdx] = {
+        ...simState.historySeries[lastIdx],
+        treasuryB: nat.treasuryB,
+        netB: simState.lastBudget?.netB ?? 0,
+        gdpB: round2(totalGdp / 1e9),
+        powerSurplusMw: round1(surplusMw),
+        avgLegit: round1(avgLegit),
+        fxStress: nat.fxStress,
+      };
+    }
+    return;
+  }
 
   simState.historySeries.push({
     tickWeek: simState.tickWeek,
@@ -1729,7 +2038,18 @@ function updateUnitsAndCombat(simState, worldState) {
       }
       const elevMult = (nh.elev_m ?? 0) >= 1600 ? 0.68 : (nh.elev_m ?? 0) >= 900 ? 0.84 : 1.0;
       const riverMult = (nh.river_rank ?? 0) > 0 && !hexes[u.hexIdx]?.water ? 0.82 : 1.0;
-      speed *= biomeMult * elevMult * riverMult;
+      const destOrigIso = nh.original_iso3 ?? nextOwner;
+      const destProv = destOrigIso ? simState.provinces?.[destOrigIso] : null;
+      let transportHubs = 0;
+      if (destProv && (!nextOwner || nextOwner === u.ownerIso3 || isFriendlyPact(simState, u.ownerIso3, nextOwner))) {
+        for (const hi of destProv.hexIndices ?? []) {
+          for (const k of simState.builtByHex[hi] ?? []) {
+            if (k === "transport_hub") transportHubs += 1;
+          }
+        }
+      }
+      const corridorMult = 1 + Math.min(0.54, transportHubs * 0.18);
+      speed *= biomeMult * elevMult * riverMult * corridorMult;
     }
 
     // Live Open-Meteo weather speed & attrition modifier
@@ -1988,6 +2308,15 @@ function buildStructureInternal(simState, worldState, actorIso, hexIdx, kind) {
   const prov = simState.provinces[origIso];
   if (prov) {
     prov.buildings[hexIdx] = simState.builtByHex[hexIdx];
+    if (spec.capitalBoostB) {
+      prov.gdp = Math.round((prov.gdp ?? 0) + spec.capitalBoostB * 1e9);
+    }
+    if (spec.popBoost) {
+      prov.pop = Math.round((prov.pop ?? 0) + spec.popBoost);
+    }
+    if (spec.legitimacyBoost) {
+      prov.legitimacy = round1(clamp(prov.legitimacy + spec.legitimacyBoost, 0, 100));
+    }
     if (spec.interconnectorMw > 0) {
       prov.interconnectorCapMW = round1(prov.interconnectorCapMW + spec.interconnectorMw);
       // Boost affinity symmetrically with adjacent/sea-linked neighbors when building cross-border grid ties
@@ -2004,15 +2333,43 @@ function buildStructureInternal(simState, worldState, actorIso, hexIdx, kind) {
     }
   }
 
+  if (spec.fxRelief) {
+    nation.fxStress = round1(clamp(nation.fxStress - spec.fxRelief, 0, 100));
+  }
   if (spec.forceCapDelta > 0) {
     nation.forceCap += spec.forceCapDelta;
   }
   if (typeof hex.infra_score === "number") {
     hex.infra_score = round1(clamp(hex.infra_score + spec.infraBoost, 0, 100));
   }
+
+  // Recompute grid transfers, power exports, and weekly provincial cashflow immediately on build
+  updatePowerGrids(simState, worldState, false);
+  if (prov) {
+    const tradeFactor = clamp(1 - (nation.tradePenaltyPct ?? 0) / 140, 0.4, 1.0);
+    const industrialMult = prov.brownout && ["factory_zone", "commercial_port", "transport_hub", "urban_district"].includes(kind) ? 0.35 : 1.0;
+    const bonusFlow = (spec.treasuryDelta ?? 0) * industrialMult;
+    const baseGdpWk = ((prov.gdp / 1e9) / 52) * tradeFactor;
+    prov.gdpFlow = round3(Math.max(prov.gdpFlow ?? 0, baseGdpWk) + bonusFlow + (prov.powerExportRevB ?? 0) * 0.4);
+  }
+  if (actorIso === simState.playerIso3) {
+    recordPlayerEconomySnapshot(simState, worldState, false);
+  }
   simState.bordersDirty = true;
 
-  return { ok: true, kind, hexIdx };
+  return {
+    ok: true,
+    kind,
+    name: spec.name,
+    hexIdx,
+    capitalBoostB: spec.capitalBoostB ?? 0,
+    powerMw: prov?.powerMw ?? 0,
+    demandMw: prov?.demandMw ?? 0,
+    brownout: Boolean(prov?.brownout),
+    soldForeignMw: prov?.soldForeignMw ?? 0,
+    powerExportRevB: prov?.powerExportRevB ?? 0,
+    gdpB: round2((prov?.gdp ?? 0) / 1e9),
+  };
 }
 
 /**
@@ -2094,15 +2451,27 @@ export function orderMoveUnit(simState, worldState, unitId, targetHexIdx) {
 
 function transferProvincePeacefully(simState, worldState, targetIso, buyerIso, stage) {
   const prov = simState.provinces[targetIso];
-  if (!prov) return;
+  if (!prov) return null;
 
   const buyerNat = simState.nations[buyerIso];
   const targetNat = simState.nations[targetIso];
+  const targetMw = round1(prov.localGeneratedMw ?? prov.powerMw ?? 0);
+  const treasuryGainB = buyerNat && targetNat ? round2(targetNat.treasuryB * 0.6) : 0;
+  const fxRelief = buyerNat && targetNat ? 6 : 0;
+
   if (buyerNat && targetNat) {
-    buyerNat.treasuryB = round2(buyerNat.treasuryB + targetNat.treasuryB * 0.5);
-    buyerNat.forceCap += Math.max(1, Math.floor(targetNat.forceCap * 0.4));
+    buyerNat.treasuryB = round2(buyerNat.treasuryB + treasuryGainB);
+    buyerNat.forceCap += Math.max(1, Math.floor(targetNat.forceCap * 0.5));
     buyerNat.commandPoints += 1;
+    buyerNat.fxStress = round1(clamp(buyerNat.fxStress - fxRelief, 0, 100));
+    buyerNat.inflationPct = round2(clamp(buyerNat.inflationPct - 0.6, 0.5, 120));
   }
+
+  // Single-market GDP integration bonus (+6% on joined province) and pooled high-capacity grid corridor
+  const baseGdp = prov.gdp ?? 0;
+  const synergyGdp = Math.round(baseGdp * 0.06);
+  prov.gdp = baseGdp + synergyGdp;
+  prov.interconnectorCapMW = round1(Math.max(prov.interconnectorCapMW ?? 0, 600));
 
   absorbSovereignState(simState, worldState, targetIso, buyerIso, { stage, peaceMode: true });
   simState.peacefulUnions += 1;
@@ -2111,13 +2480,30 @@ function transferProvincePeacefully(simState, worldState, targetIso, buyerIso, s
     simState.provinces[buyerIso].legitimacy = round1(clamp(simState.provinces[buyerIso].legitimacy + 6, 0, 100));
   }
 
+  updatePowerGrids(simState, worldState, false);
+  updateDynamicFxRates(simState, worldState);
+  if (buyerIso === simState.playerIso3) {
+    recordPlayerEconomySnapshot(simState, worldState, false);
+  }
+
+  const unionGains = {
+    treasuryGainB,
+    addedGdpB: round2((prov.gdp ?? 0) / 1e9),
+    synergyGdpB: round2(synergyGdp / 1e9),
+    addedPopM: round2((prov.pop ?? 0) / 1e6),
+    addedMw: Math.round(targetMw),
+    fxRelief,
+  };
+
   simState.history.push({
     tickWeek: simState.tickWeek,
     type: stage,
     iso3: targetIso,
     byIso3: buyerIso,
-    summary: `${targetIso} joined ${buyerIso} via ${stage} (0% infrastructure damage).`,
+    summary: `${targetIso} joined ${buyerIso} via ${stage} (+$${unionGains.addedGdpB}B GDP, +$${treasuryGainB}B Treasury, +${unionGains.addedMw} MW pooled, 0% damage).`,
   });
+
+  return unionGains;
 }
 
 /**
@@ -2160,8 +2546,8 @@ export function attemptUnification(simState, worldState, targetIso3, path) {
     }
     rel.pact = "alliance";
     revRel.pact = "alliance";
-    transferProvincePeacefully(simState, worldState, targetIso3, playerIso, "full_union");
-    return { ok: true, stage: "full_union", damagePct: 0 };
+    const unionGains = transferProvincePeacefully(simState, worldState, targetIso3, playerIso, "full_union");
+    return { ok: true, stage: "full_union", damagePct: 0, unionGains };
   }
 
   if (path === "confederation") {
@@ -2186,6 +2572,7 @@ export function attemptUnification(simState, worldState, targetIso3, path) {
       revRel.ceasefireWeeks = 0;
       rel.affinity = round1(clamp(rel.affinity + 10, 0, 100));
       revRel.affinity = rel.affinity;
+      updatePowerGrids(simState, worldState, false);
       return { ok: true, stage: "trade" };
     }
 
@@ -2199,6 +2586,7 @@ export function attemptUnification(simState, worldState, targetIso3, path) {
       targetProv.integrationStage = "confederation";
       rel.affinity = round1(clamp(rel.affinity + 12, 0, 100));
       revRel.affinity = rel.affinity;
+      updatePowerGrids(simState, worldState, false);
       return { ok: true, stage: "confederation" };
     }
 
@@ -2207,8 +2595,8 @@ export function attemptUnification(simState, worldState, targetIso3, path) {
       if (rel.affinity < req) {
         return { ok: false, reason: `Requires Affinity >= ${req}% to finalize Full Union` };
       }
-      transferProvincePeacefully(simState, worldState, targetIso3, playerIso, "full_union");
-      return { ok: true, stage: "full_union", damagePct: 0 };
+      const unionGains = transferProvincePeacefully(simState, worldState, targetIso3, playerIso, "full_union");
+      return { ok: true, stage: "full_union", damagePct: 0, unionGains };
     }
   }
 
@@ -2240,8 +2628,8 @@ export function attemptUnification(simState, worldState, targetIso3, path) {
     if (rel.affinity >= 62 || targetProv.stability - 22 < 38) {
       rel.pact = "confederation";
       revRel.pact = "confederation";
-      transferProvincePeacefully(simState, worldState, targetIso3, playerIso, "stabilization");
-      return { ok: true, stage: "stabilization", damagePct: 0 };
+      const unionGains = transferProvincePeacefully(simState, worldState, targetIso3, playerIso, "stabilization");
+      return { ok: true, stage: "stabilization", damagePct: 0, unionGains };
     }
     rel.pact = "alliance";
     revRel.pact = "alliance";
@@ -2525,11 +2913,32 @@ export function ingestLiveOverlay(simState, worldState, overlay, opts = {}) {
     simState.weatherByIso3 = { ...overlay.weather_by_iso3 };
   }
   if (overlay.fx_rates) {
-    simState.fxRates = {
-      base: overlay.fx_rates.base ?? "USD",
-      updated_at: overlay.fx_rates.updated_at ?? overlay.synced_at ?? null,
-      rates: { ...(overlay.fx_rates.rates ?? {}) },
-    };
+    const incomingRates = overlay.fx_rates.rates ?? {};
+    const hadRates = simState.fxRates?.rates && Object.keys(simState.fxRates.rates).length > 0;
+    if (!simState.initialFxRates) simState.initialFxRates = {};
+    if (!hadRates) {
+      simState.fxRates = {
+        base: overlay.fx_rates.base ?? "USD",
+        updated_at: overlay.fx_rates.updated_at ?? overlay.synced_at ?? null,
+        rates: { ...incomingRates },
+      };
+      for (const [cur, val] of Object.entries(incomingRates)) {
+        if (Number.isFinite(Number(val)) && Number(val) > 0) {
+          simState.initialFxRates[cur] = Number(val);
+        }
+      }
+    } else {
+      simState.fxRates.updated_at = overlay.fx_rates.updated_at ?? overlay.synced_at ?? simState.fxRates.updated_at;
+      for (const [cur, val] of Object.entries(incomingRates)) {
+        const numVal = Number(val);
+        if (!Number.isFinite(numVal) || numVal <= 0) continue;
+        const oldInit = simState.initialFxRates[cur];
+        const oldCur = simState.fxRates.rates[cur];
+        const driftRatio = oldInit && oldCur ? oldCur / oldInit : 1.0;
+        simState.initialFxRates[cur] = numVal;
+        simState.fxRates.rates[cur] = Number((numVal * driftRatio).toFixed(4));
+      }
+    }
   }
 
   // Replace current visual hazards snapshot cleanly (never duplicates on re-sync)
@@ -2742,6 +3151,7 @@ export function exportSaveState(simState, worldState = null) {
     sandboxMode: simState.sandboxMode,
     weatherByIso3: structuredClone(simState.weatherByIso3),
     fxRates: structuredClone(simState.fxRates),
+    initialFxRates: structuredClone(simState.initialFxRates ?? {}),
     historySeries: structuredClone(simState.historySeries ?? []),
     lastBudget: structuredClone(simState.lastBudget ?? {}),
     warStats: structuredClone(simState.warStats ?? {}),
@@ -2820,8 +3230,9 @@ export function hydrateSaveState(raw, worldState) {
     liveOverlay: worldState?.liveOverlay ?? null,
     weatherByIso3: structuredClone(data.weatherByIso3 ?? {}),
     fxRates: structuredClone(data.fxRates ?? { base: "USD", rates: {} }),
+    initialFxRates: structuredClone(data.initialFxRates ?? {}),
     historySeries: structuredClone(data.historySeries ?? []),
-    lastBudget: structuredClone(data.lastBudget ?? { revenueB: 0, upkeepB: 0, warBurnB: 0, netB: 0, gdpFlowWk: 0, scienceWk: 0 }),
+    lastBudget: structuredClone(data.lastBudget ?? { revenueB: 0, powerExportB: 0, upkeepB: 0, warBurnB: 0, netB: 0, gdpFlowWk: 0, scienceWk: 0 }),
     warStats: structuredClone(data.warStats ?? {}),
     metrics: structuredClone(data.metrics ?? {
       playerInitialGdpB: 20,

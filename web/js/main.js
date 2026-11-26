@@ -369,7 +369,11 @@ async function bootstrap() {
       app.markStaticDirty();
       app.saveAutosave();
       app.panels?.renderAll();
-      app.panels?.showToast(`Constructed ${kind} on Hex #${app.uiState.selectedHexIdx}`, "ok");
+      const parts = [res.name || kind];
+      if (res.capitalBoostB > 0) parts.push(`+$${res.capitalBoostB.toFixed(1)}B GDP`);
+      if (res.soldForeignMw > 0) parts.push(`Exports ${Math.round(res.soldForeignMw)} MW (+$${(res.powerExportRevB ?? 0).toFixed(2)}B/wk)`);
+      else if (res.brownout) parts.push("Grid BROWNOUT");
+      app.panels?.showToast(`Built ${parts.join(" · ")}`, "ok");
     },
 
     handleDeployTaskForce(unitType) {
@@ -400,7 +404,11 @@ async function bootstrap() {
         app.panels?.showToast(`Military campaign declared against ${targetIso3}!`, "danger");
       } else if (res.stage === "full_union" || res.stage === "stabilization") {
         audio.playTriumph();
-        app.panels?.showToast(`${targetIso3} unified peacefully (${res.stage}, 0% damage)!`, "ok");
+        const g = res.unionGains;
+        const summary = g
+          ? `${targetIso3} joined union! +$${g.treasuryGainB.toFixed(1)}B Treasury · +$${g.addedGdpB.toFixed(1)}B GDP · +${g.addedMw} MW pooled · -${g.fxRelief}% FX stress`
+          : `${targetIso3} unified peacefully (${res.stage}, 0% damage)!`;
+        app.panels?.showToast(summary, "ok", 5600);
       } else {
         audio.playBuild();
         app.panels?.showToast(`Statecraft executed with ${targetIso3}: ${res.stage}`, "ok");

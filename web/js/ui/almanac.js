@@ -74,9 +74,9 @@ export function initAlmanac(dataStore, app) {
     return `
       <div class="kv-grid" style="margin-bottom:12px;">
         <div class="kv-box"><span class="kv-label">Cartographic Projection</span><span class="kv-val">${esc(meth.projection ?? "Equal Earth")} (lon0=${esc(meth.central_meridian_lon0 ?? 52.0)}°)</span></div>
-        <div class="kv-box"><span class="kv-label">Pointy-Top Axial Hex Grid</span><span class="kv-val mono">R = ${esc(meth.hex_radius_km ?? 55)} km · ${summary.hex_count ?? "--"} hexes (${summary.land_hex_count ?? "--"} land / ${summary.water_hex_count ?? "--"} water)</span></div>
-        <div class="kv-box"><span class="kv-label">Canonical Sovereign Roster</span><span class="kv-val mono">${esc(meth.country_count ?? 90)} Nations · ${summary.city_count ?? "--"} Cities · ${summary.chokepoint_count ?? 8} Chokepoints</span></div>
-        <div class="kv-box"><span class="kv-label">Missing Data Policy</span><span class="kv-val">${esc(meth.imputation_policy ?? "World Bank mrv=5 -> doctrine median -> 90-nation median")}</span></div>
+        <div class="kv-box"><span class="kv-label">Pointy-Top Axial Hex Grid</span><span class="kv-val mono">R = ${esc(meth.hex_radius_km ?? 72)} km · ${summary.hex_count ?? "--"} hexes (${summary.land_hex_count ?? "--"} land / ${summary.water_hex_count ?? "--"} water)</span></div>
+        <div class="kv-box"><span class="kv-label">Canonical Sovereign Roster</span><span class="kv-val mono">${esc(meth.country_count ?? 197)} Nations · ${summary.city_count ?? "--"} Cities · ${summary.chokepoint_count ?? 12} Chokepoints</span></div>
+        <div class="kv-box"><span class="kv-label">Missing Data Policy</span><span class="kv-val">${esc(meth.imputation_policy ?? "World Bank mrv=5 -> doctrine median -> global median")}</span></div>
       </div>
 
       <div class="panel-card" style="margin-bottom:12px;">
@@ -301,7 +301,7 @@ export function initAlmanac(dataStore, app) {
 
     return `
       <div class="launcher-toolbar" style="padding:0 0 10px;border-bottom:none;">
-        <input id="almanac-country-search" type="search" class="input-search" value="${esc(countryQuery)}" placeholder="Filter 90 countries by name, ISO3, Arabic name, or doctrine..." />
+        <input id="almanac-country-search" type="search" class="input-search" value="${esc(countryQuery)}" placeholder="Filter ${countries.length} countries by name, ISO3, Arabic name, or doctrine..." />
         <span class="muted mono">${rows.length} / ${countries.length} countries (click row for all 15 indicators)</span>
       </div>
       ${detailHtml}

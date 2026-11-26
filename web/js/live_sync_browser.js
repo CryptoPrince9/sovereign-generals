@@ -12,7 +12,7 @@ export const BROWSER_ENDPOINTS = Object.freeze({
   USGS_QUAKES: "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson",
 });
 
-const THEATRE_BOUNDS = Object.freeze({ latMin: -36, latMax: 56, lonMin: -26, lonMax: 142 });
+const THEATRE_BOUNDS = Object.freeze({ latMin: -60, latMax: 75, lonMin: -180, lonMax: 180 });
 const MAX_HAZARD_DISTANCE_KM = 450;
 
 function inTheatre(lat, lon) {

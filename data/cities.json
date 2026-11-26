@@ -8,7 +8,7 @@
       "lon": 31.2357,
       "pop": 11893000.0,
       "is_capital": true,
-      "hex_id": 6886,
+      "hex_id": 9123,
       "source_tag": "CACHED"
     },
     {
@@ -19,7 +19,7 @@
       "lon": 29.9187,
       "pop": 4165000.0,
       "is_capital": false,
-      "hex_id": 6980,
+      "hex_id": 9258,
       "source_tag": "CACHED"
     },
     {
@@ -30,7 +30,7 @@
       "lon": 32.8998,
       "pop": 313442.0,
       "is_capital": false,
-      "hex_id": 5906,
+      "hex_id": 8224,
       "source_tag": "CACHED"
     },
     {
@@ -41,7 +41,7 @@
       "lon": 13.1913,
       "pop": 2189000.0,
       "is_capital": true,
-      "hex_id": 7140,
+      "hex_id": 9521,
       "source_tag": "CACHED"
     },
     {
@@ -52,7 +52,7 @@
       "lon": 20.0868,
       "pop": 1180000.0,
       "is_capital": false,
-      "hex_id": 7147,
+      "hex_id": 9387,
       "source_tag": "CACHED"
     },
     {
@@ -63,7 +63,7 @@
       "lon": 10.1815,
       "pop": 2412500.0,
       "is_capital": true,
-      "hex_id": 7689,
+      "hex_id": 10086,
       "source_tag": "CACHED"
     },
     {
@@ -74,7 +74,7 @@
       "lon": 10.7603,
       "pop": 617429.0,
       "is_capital": false,
-      "hex_id": 7462,
+      "hex_id": 9802,
       "source_tag": "CURATED"
     },
     {
@@ -85,7 +85,7 @@
       "lon": 3.0588,
       "pop": 3354000.0,
       "is_capital": true,
-      "hex_id": 7608,
+      "hex_id": 10081,
       "source_tag": "CACHED"
     },
     {
@@ -96,7 +96,7 @@
       "lon": -0.6308,
       "pop": 798000.0,
       "is_capital": false,
-      "hex_id": 7528,
+      "hex_id": 9936,
       "source_tag": "CACHED"
     },
     {
@@ -107,7 +107,7 @@
       "lon": 5.5228,
       "pop": 76000.0,
       "is_capital": false,
-      "hex_id": 5651,
+      "hex_id": 8077,
       "source_tag": "CACHED"
     },
     {
@@ -118,7 +118,7 @@
       "lon": -6.8416,
       "pop": 1705000.0,
       "is_capital": true,
-      "hex_id": 7290,
+      "hex_id": 9650,
       "source_tag": "CACHED"
     },
     {
@@ -129,7 +129,7 @@
       "lon": -7.5898,
       "pop": 3181000.0,
       "is_capital": false,
-      "hex_id": 7290,
+      "hex_id": 9507,
       "source_tag": "CACHED"
     },
     {
@@ -140,7 +140,7 @@
       "lon": -13.2033,
       "pop": 188084.0,
       "is_capital": false,
-      "hex_id": 6423,
+      "hex_id": 8698,
       "source_tag": "CACHED"
     },
     {
@@ -151,7 +151,7 @@
       "lon": -15.9582,
       "pop": 1921538.0,
       "is_capital": false,
-      "hex_id": 5747,
+      "hex_id": 8189,
       "source_tag": "CURATED"
     },
     {
@@ -162,7 +162,7 @@
       "lon": 32.5599,
       "pop": 4754000.0,
       "is_capital": true,
-      "hex_id": 4507,
+      "hex_id": 7104,
       "source_tag": "CACHED"
     },
     {
@@ -173,7 +173,7 @@
       "lon": 37.2164,
       "pop": 489725.0,
       "is_capital": false,
-      "hex_id": 5231,
+      "hex_id": 7592,
       "source_tag": "CACHED"
     },
     {
@@ -184,7 +184,7 @@
       "lon": -17.4677,
       "pop": 2604000.0,
       "is_capital": true,
-      "hex_id": 4357,
+      "hex_id": 6842,
       "source_tag": "CACHED"
     },
     {
@@ -195,7 +195,7 @@
       "lon": -15.9582,
       "pop": 742144.0,
       "is_capital": true,
-      "hex_id": 4866,
+      "hex_id": 7431,
       "source_tag": "CACHED"
     },
     {
@@ -206,7 +206,7 @@
       "lon": -17.0333,
       "pop": 86738.0,
       "is_capital": false,
-      "hex_id": 5290,
+      "hex_id": 7802,
       "source_tag": "CACHED"
     },
     {
@@ -217,7 +217,7 @@
       "lon": -16.579,
       "pop": 43094.0,
       "is_capital": true,
-      "hex_id": 4158,
+      "hex_id": 6734,
       "source_tag": "CACHED"
     },
     {
@@ -228,7 +228,7 @@
       "lon": -13.5784,
       "pop": 1494000.0,
       "is_capital": true,
-      "hex_id": 3577,
+      "hex_id": 6299,
       "source_tag": "CACHED"
     },
     {
@@ -239,7 +239,7 @@
       "lon": -15.5977,
       "pop": 403339.0,
       "is_capital": true,
-      "hex_id": 3957,
+      "hex_id": 6624,
       "source_tag": "CACHED"
     },
     {
@@ -250,7 +250,7 @@
       "lon": 2.1254,
       "pop": 915000.0,
       "is_capital": true,
-      "hex_id": 4176,
+      "hex_id": 6747,
       "source_tag": "CACHED"
     },
     {
@@ -261,7 +261,7 @@
       "lon": 7.9911,
       "pop": 117770.0,
       "is_capital": false,
-      "hex_id": 4685,
+      "hex_id": 7209,
       "source_tag": "CACHED"
     },
     {
@@ -272,7 +272,7 @@
       "lon": -8.0029,
       "pop": 1494000.0,
       "is_capital": true,
-      "hex_id": 4065,
+      "hex_id": 6629,
       "source_tag": "CACHED"
     },
     {
@@ -283,7 +283,7 @@
       "lon": -3.0026,
       "pop": 68872.0,
       "is_capital": false,
-      "hex_id": 4674,
+      "hex_id": 7201,
       "source_tag": "CACHED"
     },
     {
@@ -294,7 +294,7 @@
       "lon": -13.2317,
       "pop": 827000.0,
       "is_capital": true,
-      "hex_id": 3482,
+      "hex_id": 6065,
       "source_tag": "CACHED"
     },
     {
@@ -305,7 +305,7 @@
       "lon": -10.8074,
       "pop": 1041000.0,
       "is_capital": true,
-      "hex_id": 3089,
+      "hex_id": 5773,
       "source_tag": "CACHED"
     },
     {
@@ -316,7 +316,7 @@
       "lon": 7.3986,
       "pop": 1576000.0,
       "is_capital": true,
-      "hex_id": 3502,
+      "hex_id": 6203,
       "source_tag": "CACHED"
     },
     {
@@ -327,7 +327,7 @@
       "lon": 3.3792,
       "pop": 9466000.0,
       "is_capital": false,
-      "hex_id": 3102,
+      "hex_id": 5784,
       "source_tag": "CACHED"
     },
     {
@@ -338,7 +338,7 @@
       "lon": 8.592,
       "pop": 3140000.0,
       "is_capital": false,
-      "hex_id": 3981,
+      "hex_id": 6533,
       "source_tag": "CACHED"
     },
     {
@@ -349,7 +349,7 @@
       "lon": 2.6289,
       "pop": 300000.0,
       "is_capital": true,
-      "hex_id": 3101,
+      "hex_id": 5783,
       "source_tag": "CACHED"
     },
     {
@@ -360,7 +360,7 @@
       "lon": 2.3912,
       "pop": 762000.0,
       "is_capital": false,
-      "hex_id": 3101,
+      "hex_id": 5783,
       "source_tag": "CACHED"
     },
     {
@@ -371,7 +371,7 @@
       "lon": 1.2228,
       "pop": 1452000.0,
       "is_capital": true,
-      "hex_id": 3100,
+      "hex_id": 5782,
       "source_tag": "CACHED"
     },
     {
@@ -382,7 +382,7 @@
       "lon": -1.5197,
       "pop": 1149000.0,
       "is_capital": true,
-      "hex_id": 3971,
+      "hex_id": 6634,
       "source_tag": "CACHED"
     },
     {
@@ -393,7 +393,7 @@
       "lon": -5.2893,
       "pop": 206499.0,
       "is_capital": true,
-      "hex_id": 3198,
+      "hex_id": 5777,
       "source_tag": "CACHED"
     },
     {
@@ -404,7 +404,7 @@
       "lon": -4.0083,
       "pop": 3802000.0,
       "is_capital": false,
-      "hex_id": 2988,
+      "hex_id": 5645,
       "source_tag": "CACHED"
     },
     {
@@ -415,7 +415,7 @@
       "lon": -0.187,
       "pop": 2121000.0,
       "is_capital": true,
-      "hex_id": 2992,
+      "hex_id": 5648,
       "source_tag": "CACHED"
     },
     {
@@ -426,7 +426,7 @@
       "lon": -1.6163,
       "pop": 1753214.0,
       "is_capital": false,
-      "hex_id": 3097,
+      "hex_id": 5780,
       "source_tag": "CURATED"
     },
     {
@@ -437,7 +437,7 @@
       "lon": -23.5133,
       "pop": 113364.0,
       "is_capital": true,
-      "hex_id": 4351,
+      "hex_id": 6948,
       "source_tag": "CACHED"
     },
     {
@@ -448,7 +448,7 @@
       "lon": 11.5021,
       "pop": 1611000.0,
       "is_capital": true,
-      "hex_id": 2720,
+      "hex_id": 5436,
       "source_tag": "CACHED"
     },
     {
@@ -459,7 +459,7 @@
       "lon": 9.7679,
       "pop": 1906000.0,
       "is_capital": false,
-      "hex_id": 2719,
+      "hex_id": 5435,
       "source_tag": "CACHED"
     },
     {
@@ -470,7 +470,7 @@
       "lon": 15.2663,
       "pop": 7843000.0,
       "is_capital": true,
-      "hex_id": 1649,
+      "hex_id": 4217,
       "source_tag": "CACHED"
     },
     {
@@ -481,7 +481,7 @@
       "lon": 27.5026,
       "pop": 1352000.0,
       "is_capital": false,
-      "hex_id": 1071,
+      "hex_id": 3381,
       "source_tag": "CACHED"
     },
     {
@@ -492,7 +492,7 @@
       "lon": 25.191,
       "pop": 578470.0,
       "is_capital": false,
-      "hex_id": 2334,
+      "hex_id": 5040,
       "source_tag": "CACHED"
     },
     {
@@ -503,7 +503,7 @@
       "lon": 15.2429,
       "pop": 1355000.0,
       "is_capital": true,
-      "hex_id": 1724,
+      "hex_id": 4332,
       "source_tag": "CACHED"
     },
     {
@@ -514,7 +514,7 @@
       "lon": 11.8635,
       "pop": 659084.0,
       "is_capital": false,
-      "hex_id": 1646,
+      "hex_id": 4330,
       "source_tag": "CACHED"
     },
     {
@@ -525,7 +525,7 @@
       "lon": 9.4673,
       "pop": 578156.0,
       "is_capital": true,
-      "hex_id": 2318,
+      "hex_id": 5028,
       "source_tag": "CACHED"
     },
     {
@@ -536,7 +536,7 @@
       "lon": 8.7371,
       "pop": 155963.0,
       "is_capital": true,
-      "hex_id": 2479,
+      "hex_id": 5130,
       "source_tag": "CACHED"
     },
     {
@@ -547,7 +547,7 @@
       "lon": 18.5582,
       "pop": 831925.0,
       "is_capital": true,
-      "hex_id": 2816,
+      "hex_id": 5543,
       "source_tag": "CACHED"
     },
     {
@@ -558,7 +558,7 @@
       "lon": 15.0557,
       "pop": 989000.0,
       "is_capital": true,
-      "hex_id": 3988,
+      "hex_id": 6647,
       "source_tag": "CACHED"
     },
     {
@@ -569,7 +569,7 @@
       "lon": 6.7273,
       "pop": 88219.0,
       "is_capital": true,
-      "hex_id": 2315,
+      "hex_id": 4918,
       "source_tag": "CACHED"
     },
     {
@@ -580,7 +580,7 @@
       "lon": 13.2894,
       "pop": 5172900.0,
       "is_capital": true,
-      "hex_id": 1290,
+      "hex_id": 3666,
       "source_tag": "CACHED"
     },
     {
@@ -591,7 +591,7 @@
       "lon": 13.536,
       "pop": 151226.0,
       "is_capital": false,
-      "hex_id": 975,
+      "hex_id": 3277,
       "source_tag": "CACHED"
     },
     {
@@ -602,7 +602,7 @@
       "lon": 38.9251,
       "pop": 620802.0,
       "is_capital": true,
-      "hex_id": 4513,
+      "hex_id": 6995,
       "source_tag": "CACHED"
     },
     {
@@ -613,7 +613,7 @@
       "lon": 39.4746,
       "pop": 180350.0,
       "is_capital": false,
-      "hex_id": 4514,
+      "hex_id": 7109,
       "source_tag": "CURATED"
     },
     {
@@ -624,7 +624,7 @@
       "lon": 45.3182,
       "pop": 1100000.0,
       "is_capital": true,
-      "hex_id": 2589,
+      "hex_id": 5251,
       "source_tag": "CACHED"
     },
     {
@@ -635,7 +635,7 @@
       "lon": 44.065,
       "pop": 477876.0,
       "is_capital": false,
-      "hex_id": 3635,
+      "hex_id": 6231,
       "source_tag": "CACHED"
     },
     {
@@ -646,7 +646,7 @@
       "lon": 48.4845,
       "pop": 982737.0,
       "is_capital": false,
-      "hex_id": 3448,
+      "hex_id": 6112,
       "source_tag": "CURATED"
     },
     {
@@ -657,7 +657,7 @@
       "lon": 45.0143,
       "pop": 242344.0,
       "is_capital": false,
-      "hex_id": 3729,
+      "hex_id": 6343,
       "source_tag": "CACHED"
     },
     {
@@ -668,7 +668,7 @@
       "lon": 43.1456,
       "pop": 923000.0,
       "is_capital": true,
-      "hex_id": 3916,
+      "hex_id": 6558,
       "source_tag": "CACHED"
     },
     {
@@ -679,7 +679,7 @@
       "lon": 38.7469,
       "pop": 3100000.0,
       "is_capital": true,
-      "hex_id": 3534,
+      "hex_id": 6227,
       "source_tag": "CACHED"
     },
     {
@@ -690,7 +690,7 @@
       "lon": 41.8501,
       "pop": 252279.0,
       "is_capital": false,
-      "hex_id": 3632,
+      "hex_id": 6341,
       "source_tag": "CACHED"
     },
     {
@@ -701,7 +701,7 @@
       "lon": 31.5713,
       "pop": 111975.0,
       "is_capital": true,
-      "hex_id": 2829,
+      "hex_id": 5553,
       "source_tag": "CACHED"
     },
     {
@@ -712,7 +712,7 @@
       "lon": 36.8219,
       "pop": 3010000.0,
       "is_capital": true,
-      "hex_id": 2094,
+      "hex_id": 4712,
       "source_tag": "CACHED"
     },
     {
@@ -723,7 +723,7 @@
       "lon": 39.6682,
       "pop": 882000.0,
       "is_capital": false,
-      "hex_id": 1748,
+      "hex_id": 4465,
       "source_tag": "CACHED"
     },
     {
@@ -734,7 +734,7 @@
       "lon": 32.5825,
       "pop": 1420000.0,
       "is_capital": true,
-      "hex_id": 2341,
+      "hex_id": 4938,
       "source_tag": "CACHED"
     },
     {
@@ -745,7 +745,7 @@
       "lon": 35.7516,
       "pop": 218269.0,
       "is_capital": true,
-      "hex_id": 1491,
+      "hex_id": 4121,
       "source_tag": "CACHED"
     },
     {
@@ -756,7 +756,7 @@
       "lon": 39.2083,
       "pop": 2930000.0,
       "is_capital": false,
-      "hex_id": 1435,
+      "hex_id": 4011,
       "source_tag": "CACHED"
     },
     {
@@ -767,7 +767,7 @@
       "lon": 30.0619,
       "pop": 860000.0,
       "is_capital": true,
-      "hex_id": 1999,
+      "hex_id": 4707,
       "source_tag": "CACHED"
     },
     {
@@ -778,7 +778,7 @@
       "lon": 29.9306,
       "pop": 2014600.0,
       "is_capital": true,
-      "hex_id": 1821,
+      "hex_id": 4458,
       "source_tag": "CURATED"
     },
     {
@@ -789,7 +789,7 @@
       "lon": 29.3599,
       "pop": 331700.0,
       "is_capital": false,
-      "hex_id": 1821,
+      "hex_id": 4458,
       "source_tag": "CACHED"
     },
     {
@@ -800,7 +800,7 @@
       "lon": 43.2473,
       "pop": 128698.0,
       "is_capital": true,
-      "hex_id": 1047,
+      "hex_id": 3393,
       "source_tag": "CACHED"
     },
     {
@@ -811,7 +811,7 @@
       "lon": 47.5079,
       "pop": 1697000.0,
       "is_capital": true,
-      "hex_id": 625,
+      "hex_id": 2184,
       "source_tag": "CACHED"
     },
     {
@@ -822,7 +822,7 @@
       "lon": 49.4023,
       "pop": 1637034.0,
       "is_capital": false,
-      "hex_id": 668,
+      "hex_id": 2342,
       "source_tag": "CURATED"
     },
     {
@@ -833,7 +833,7 @@
       "lon": 57.5012,
       "pop": 595491.0,
       "is_capital": true,
-      "hex_id": 545,
+      "hex_id": 1894,
       "source_tag": "CACHED"
     },
     {
@@ -844,7 +844,7 @@
       "lon": 55.4513,
       "pop": 33576.0,
       "is_capital": true,
-      "hex_id": 1678,
+      "hex_id": 4357,
       "source_tag": "CACHED"
     },
     {
@@ -855,7 +855,7 @@
       "lon": 28.2293,
       "pop": 1338000.0,
       "is_capital": true,
-      "hex_id": 230,
+      "hex_id": 1144,
       "source_tag": "CACHED"
     },
     {
@@ -866,7 +866,7 @@
       "lon": 28.0473,
       "pop": 3435000.0,
       "is_capital": false,
-      "hex_id": 230,
+      "hex_id": 1063,
       "source_tag": "CACHED"
     },
     {
@@ -877,7 +877,7 @@
       "lon": 18.4241,
       "pop": 3215000.0,
       "is_capital": false,
-      "hex_id": 28,
+      "hex_id": 518,
       "source_tag": "CACHED"
     },
     {
@@ -888,7 +888,7 @@
       "lon": 31.0218,
       "pop": 2729000.0,
       "is_capital": false,
-      "hex_id": 112,
+      "hex_id": 850,
       "source_tag": "CACHED"
     },
     {
@@ -899,7 +899,7 @@
       "lon": 17.0658,
       "pop": 268132.0,
       "is_capital": true,
-      "hex_id": 371,
+      "hex_id": 1394,
       "source_tag": "CACHED"
     },
     {
@@ -910,7 +910,7 @@
       "lon": 14.5053,
       "pop": 52058.0,
       "is_capital": false,
-      "hex_id": 336,
+      "hex_id": 1393,
       "source_tag": "CACHED"
     },
     {
@@ -921,7 +921,7 @@
       "lon": 25.9231,
       "pop": 208411.0,
       "is_capital": true,
-      "hex_id": 284,
+      "hex_id": 1226,
       "source_tag": "CACHED"
     },
     {
@@ -932,7 +932,7 @@
       "lon": 31.0335,
       "pop": 1572000.0,
       "is_capital": true,
-      "hex_id": 652,
+      "hex_id": 2329,
       "source_tag": "CACHED"
     },
     {
@@ -943,7 +943,7 @@
       "lon": 28.6265,
       "pop": 699385.0,
       "is_capital": false,
-      "hex_id": 522,
+      "hex_id": 1874,
       "source_tag": "CACHED"
     },
     {
@@ -954,7 +954,7 @@
       "lon": 28.3228,
       "pop": 1328000.0,
       "is_capital": true,
-      "hex_id": 822,
+      "hex_id": 2860,
       "source_tag": "CACHED"
     },
     {
@@ -965,7 +965,7 @@
       "lon": 28.6366,
       "pop": 1095694.0,
       "is_capital": false,
-      "hex_id": 947,
+      "hex_id": 3288,
       "source_tag": "CURATED"
     },
     {
@@ -976,7 +976,7 @@
       "lon": 33.7741,
       "pop": 646750.0,
       "is_capital": true,
-      "hex_id": 912,
+      "hex_id": 3040,
       "source_tag": "CACHED"
     },
     {
@@ -987,7 +987,7 @@
       "lon": 35.0058,
       "pop": 584877.0,
       "is_capital": false,
-      "hex_id": 785,
+      "hex_id": 2665,
       "source_tag": "CACHED"
     },
     {
@@ -998,7 +998,7 @@
       "lon": 32.5732,
       "pop": 1446000.0,
       "is_capital": true,
-      "hex_id": 234,
+      "hex_id": 1147,
       "source_tag": "CACHED"
     },
     {
@@ -1009,7 +1009,7 @@
       "lon": 34.8389,
       "pop": 530604.0,
       "is_capital": false,
-      "hex_id": 571,
+      "hex_id": 2031,
       "source_tag": "CACHED"
     },
     {
@@ -1020,7 +1020,7 @@
       "lon": 31.1367,
       "pop": 90138.0,
       "is_capital": true,
-      "hex_id": 233,
+      "hex_id": 1065,
       "source_tag": "CACHED"
     },
     {
@@ -1031,7 +1031,7 @@
       "lon": 27.4833,
       "pop": 361324.0,
       "is_capital": true,
-      "hex_id": 127,
+      "hex_id": 848,
       "source_tag": "CACHED"
     },
     {
@@ -1042,7 +1042,7 @@
       "lon": 46.6753,
       "pop": 4465000.0,
       "is_capital": true,
-      "hex_id": 6033,
+      "hex_id": 8362,
       "source_tag": "CACHED"
     },
     {
@@ -1053,7 +1053,7 @@
       "lon": 39.1925,
       "pop": 3012000.0,
       "is_capital": false,
-      "hex_id": 5456,
+      "hex_id": 7844,
       "source_tag": "CACHED"
     },
     {
@@ -1064,7 +1064,7 @@
       "lon": 50.0888,
       "pop": 1848678.0,
       "is_capital": false,
-      "hex_id": 6260,
+      "hex_id": 8616,
       "source_tag": "CURATED"
     },
     {
@@ -1075,7 +1075,7 @@
       "lon": 44.191,
       "pop": 2008000.0,
       "is_capital": true,
-      "hex_id": 4518,
+      "hex_id": 6999,
       "source_tag": "CACHED"
     },
     {
@@ -1086,7 +1086,7 @@
       "lon": 45.0187,
       "pop": 1000000.0,
       "is_capital": false,
-      "hex_id": 4118,
+      "hex_id": 6779,
       "source_tag": "CACHED"
     },
     {
@@ -1097,7 +1097,7 @@
       "lon": 35.9284,
       "pop": 1060000.0,
       "is_capital": true,
-      "hex_id": 7074,
+      "hex_id": 9398,
       "source_tag": "CACHED"
     },
     {
@@ -1108,7 +1108,7 @@
       "lon": 35.0063,
       "pop": 576034.0,
       "is_capital": false,
-      "hex_id": 6794,
+      "hex_id": 9126,
       "source_tag": "CURATED"
     },
     {
@@ -1119,7 +1119,7 @@
       "lon": 54.3773,
       "pop": 603492.0,
       "is_capital": true,
-      "hex_id": 5927,
+      "hex_id": 8368,
       "source_tag": "CACHED"
     },
     {
@@ -1130,7 +1130,7 @@
       "lon": 55.2708,
       "pop": 1379000.0,
       "is_capital": false,
-      "hex_id": 6154,
+      "hex_id": 8368,
       "source_tag": "CACHED"
     },
     {
@@ -1141,7 +1141,7 @@
       "lon": 58.3829,
       "pop": 734697.0,
       "is_capital": true,
-      "hex_id": 5818,
+      "hex_id": 8116,
       "source_tag": "CACHED"
     },
     {
@@ -1152,7 +1152,7 @@
       "lon": 54.0924,
       "pop": 274735.0,
       "is_capital": false,
-      "hex_id": 4833,
+      "hex_id": 7243,
       "source_tag": "CURATED"
     },
     {
@@ -1163,7 +1163,7 @@
       "lon": 50.586,
       "pop": 563920.0,
       "is_capital": true,
-      "hex_id": 6261,
+      "hex_id": 8617,
       "source_tag": "CACHED"
     },
     {
@@ -1174,7 +1174,7 @@
       "lon": 51.531,
       "pop": 1450000.0,
       "is_capital": true,
-      "hex_id": 6150,
+      "hex_id": 8365,
       "source_tag": "CACHED"
     },
     {
@@ -1185,7 +1185,7 @@
       "lon": 47.9774,
       "pop": 2063000.0,
       "is_capital": true,
-      "hex_id": 6805,
+      "hex_id": 9003,
       "source_tag": "CACHED"
     },
     {
@@ -1196,7 +1196,7 @@
       "lon": 44.3661,
       "pop": 5054000.0,
       "is_capital": true,
-      "hex_id": 7252,
+      "hex_id": 9682,
       "source_tag": "CACHED"
     },
     {
@@ -1207,7 +1207,7 @@
       "lon": 47.7804,
       "pop": 870000.0,
       "is_capital": false,
-      "hex_id": 6902,
+      "hex_id": 9270,
       "source_tag": "CACHED"
     },
     {
@@ -1218,7 +1218,7 @@
       "lon": 44.0091,
       "pop": 2351039.0,
       "is_capital": false,
-      "hex_id": 7645,
+      "hex_id": 10110,
       "source_tag": "CURATED"
     },
     {
@@ -1229,7 +1229,7 @@
       "lon": 36.2765,
       "pop": 2466000.0,
       "is_capital": true,
-      "hex_id": 7325,
+      "hex_id": 9676,
       "source_tag": "CACHED"
     },
     {
@@ -1240,7 +1240,7 @@
       "lon": 37.1343,
       "pop": 2738000.0,
       "is_capital": false,
-      "hex_id": 7639,
+      "hex_id": 10105,
       "source_tag": "CACHED"
     },
     {
@@ -1251,7 +1251,7 @@
       "lon": 35.5018,
       "pop": 1846000.0,
       "is_capital": true,
-      "hex_id": 7324,
+      "hex_id": 9675,
       "source_tag": "CACHED"
     },
     {
@@ -1262,7 +1262,7 @@
       "lon": 35.2034,
       "pop": 24599.0,
       "is_capital": true,
-      "hex_id": 7161,
+      "hex_id": 9397,
       "source_tag": "CACHED"
     },
     {
@@ -1273,7 +1273,7 @@
       "lon": 34.4668,
       "pop": 505700.0,
       "is_capital": false,
-      "hex_id": 7161,
+      "hex_id": 9397,
       "source_tag": "CACHED"
     },
     {
@@ -1284,7 +1284,7 @@
       "lon": 35.2339,
       "pop": 270680.0,
       "is_capital": false,
-      "hex_id": 7161,
+      "hex_id": 9397,
       "source_tag": "CURATED"
     },
     {
@@ -1295,7 +1295,7 @@
       "lon": 35.2137,
       "pop": 1029300.0,
       "is_capital": true,
-      "hex_id": 7073,
+      "hex_id": 9261,
       "source_tag": "CACHED"
     },
     {
@@ -1306,7 +1306,7 @@
       "lon": 34.7818,
       "pop": 3112000.0,
       "is_capital": false,
-      "hex_id": 7073,
+      "hex_id": 9537,
       "source_tag": "CACHED"
     },
     {
@@ -1317,7 +1317,7 @@
       "lon": 34.9896,
       "pop": 506140.0,
       "is_capital": false,
-      "hex_id": 7244,
+      "hex_id": 9537,
       "source_tag": "CURATED"
     },
     {
@@ -1328,7 +1328,7 @@
       "lon": 32.8597,
       "pop": 3716000.0,
       "is_capital": true,
-      "hex_id": 7936,
+      "hex_id": 10676,
       "source_tag": "CACHED"
     },
     {
@@ -1339,7 +1339,7 @@
       "lon": 28.9784,
       "pop": 10061000.0,
       "is_capital": false,
-      "hex_id": 7989,
+      "hex_id": 10817,
       "source_tag": "CACHED"
     },
     {
@@ -1350,7 +1350,7 @@
       "lon": 27.1428,
       "pop": 2587000.0,
       "is_capital": false,
-      "hex_id": 7825,
+      "hex_id": 10387,
       "source_tag": "CACHED"
     },
     {
@@ -1361,7 +1361,7 @@
       "lon": 23.7275,
       "pop": 3242000.0,
       "is_capital": true,
-      "hex_id": 7766,
+      "hex_id": 10384,
       "source_tag": "CACHED"
     },
     {
@@ -1372,7 +1372,7 @@
       "lon": 22.9444,
       "pop": 828000.0,
       "is_capital": false,
-      "hex_id": 7983,
+      "hex_id": 10670,
       "source_tag": "CACHED"
     },
     {
@@ -1383,7 +1383,7 @@
       "lon": 33.3823,
       "pop": 224300.0,
       "is_capital": true,
-      "hex_id": 7478,
+      "hex_id": 9959,
       "source_tag": "CACHED"
     },
     {
@@ -1394,7 +1394,7 @@
       "lon": 33.0226,
       "pop": 68538.0,
       "is_capital": false,
-      "hex_id": 7478,
+      "hex_id": 9959,
       "source_tag": "CURATED"
     },
     {
@@ -1405,7 +1405,7 @@
       "lon": 19.8187,
       "pop": 895350.0,
       "is_capital": true,
-      "hex_id": 7980,
+      "hex_id": 10811,
       "source_tag": "CACHED"
     },
     {
@@ -1416,7 +1416,7 @@
       "lon": 18.4131,
       "pop": 696731.0,
       "is_capital": true,
-      "hex_id": 8190,
+      "hex_id": 11263,
       "source_tag": "CACHED"
     },
     {
@@ -1427,7 +1427,7 @@
       "lon": 14.5146,
       "pop": 368250.0,
       "is_capital": true,
-      "hex_id": 7542,
+      "hex_id": 9947,
       "source_tag": "CACHED"
     },
     {
@@ -1438,7 +1438,7 @@
       "lon": 51.389,
       "pop": 7873000.0,
       "is_capital": true,
-      "hex_id": 7572,
+      "hex_id": 9971,
       "source_tag": "CACHED"
     },
     {
@@ -1449,7 +1449,7 @@
       "lon": 56.2808,
       "pop": 461499.0,
       "is_capital": false,
-      "hex_id": 6489,
+      "hex_id": 8748,
       "source_tag": "CACHED"
     },
     {
@@ -1460,7 +1460,7 @@
       "lon": 59.6168,
       "pop": 2469000.0,
       "is_capital": false,
-      "hex_id": 7659,
+      "hex_id": 10121,
       "source_tag": "CACHED"
     },
     {
@@ -1471,7 +1471,7 @@
       "lon": 69.2075,
       "pop": 3277000.0,
       "is_capital": true,
-      "hex_id": 7434,
+      "hex_id": 9843,
       "source_tag": "CACHED"
     },
     {
@@ -1482,7 +1482,7 @@
       "lon": 62.204,
       "pop": 481009.0,
       "is_capital": false,
-      "hex_id": 7427,
+      "hex_id": 9838,
       "source_tag": "CACHED"
     },
     {
@@ -1493,7 +1493,7 @@
       "lon": 73.0479,
       "pop": 780000.0,
       "is_capital": true,
-      "hex_id": 7359,
+      "hex_id": 9702,
       "source_tag": "CACHED"
     },
     {
@@ -1504,7 +1504,7 @@
       "lon": 67.0011,
       "pop": 12130000.0,
       "is_capital": false,
-      "hex_id": 6053,
+      "hex_id": 8377,
       "source_tag": "CACHED"
     },
     {
@@ -1515,7 +1515,7 @@
       "lon": 74.3587,
       "pop": 6577000.0,
       "is_capital": false,
-      "hex_id": 7110,
+      "hex_id": 9289,
       "source_tag": "CACHED"
     },
     {
@@ -1526,7 +1526,7 @@
       "lon": 71.4704,
       "pop": 345604.0,
       "is_capital": true,
-      "hex_id": 8547,
+      "hex_id": 12423,
       "source_tag": "CACHED"
     },
     {
@@ -1537,7 +1537,7 @@
       "lon": 76.8512,
       "pop": 1209000.0,
       "is_capital": false,
-      "hex_id": 8181,
+      "hex_id": 11150,
       "source_tag": "CACHED"
     },
     {
@@ -1548,7 +1548,7 @@
       "lon": 69.2401,
       "pop": 2184000.0,
       "is_capital": true,
-      "hex_id": 8023,
+      "hex_id": 10845,
       "source_tag": "CACHED"
     },
     {
@@ -1559,7 +1559,7 @@
       "lon": 66.9597,
       "pop": 708000.0,
       "is_capital": false,
-      "hex_id": 7913,
+      "hex_id": 10556,
       "source_tag": "CACHED"
     },
     {
@@ -1570,7 +1570,7 @@
       "lon": 58.3261,
       "pop": 727700.0,
       "is_capital": true,
-      "hex_id": 7797,
+      "hex_id": 10408,
       "source_tag": "CACHED"
     },
     {
@@ -1581,7 +1581,7 @@
       "lon": 74.5698,
       "pop": 837000.0,
       "is_capital": true,
-      "hex_id": 8135,
+      "hex_id": 10996,
       "source_tag": "CACHED"
     },
     {
@@ -1592,7 +1592,7 @@
       "lon": 68.787,
       "pop": 1086244.0,
       "is_capital": true,
-      "hex_id": 7862,
+      "hex_id": 10415,
       "source_tag": "CACHED"
     },
     {
@@ -1603,7 +1603,7 @@
       "lon": 77.209,
       "pop": 317797.0,
       "is_capital": true,
-      "hex_id": 6729,
+      "hex_id": 8893,
       "source_tag": "CACHED"
     },
     {
@@ -1614,7 +1614,7 @@
       "lon": 72.8777,
       "pop": 18978000.0,
       "is_capital": false,
-      "hex_id": 5044,
+      "hex_id": 7613,
       "source_tag": "CACHED"
     },
     {
@@ -1625,7 +1625,7 @@
       "lon": 80.2707,
       "pop": 7163000.0,
       "is_capital": false,
-      "hex_id": 4133,
+      "hex_id": 6681,
       "source_tag": "CACHED"
     },
     {
@@ -1636,1173 +1636,3846 @@
       "lon": 88.3639,
       "pop": 14787000.0,
       "is_capital": false,
-      "hex_id": 5731,
+      "hex_id": 8138,
       "source_tag": "CACHED"
     },
     {
-      "id": "LKA_150",
+      "id": "BGD_150",
+      "name": "Dhaka",
+      "country_iso3": "BGD",
+      "lat": 23.8103,
+      "lon": 90.4125,
+      "pop": 12797394.0,
+      "is_capital": true,
+      "hex_id": 8267,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BGD_151",
+      "name": "Chittagong",
+      "country_iso3": "BGD",
+      "lat": 22.3569,
+      "lon": 91.7832,
+      "pop": 4529000.0,
+      "is_capital": false,
+      "hex_id": 8140,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NPL_152",
+      "name": "Kathmandu",
+      "country_iso3": "NPL",
+      "lat": 27.7172,
+      "lon": 85.324,
+      "pop": 895000.0,
+      "is_capital": true,
+      "hex_id": 8769,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BTN_153",
+      "name": "Thimphu",
+      "country_iso3": "BTN",
+      "lat": 27.4728,
+      "lon": 89.6393,
+      "pop": 98676.0,
+      "is_capital": true,
+      "hex_id": 8772,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "LKA_154",
       "name": "Sri Jayawardenepura Kotte",
       "country_iso3": "LKA",
       "lat": 6.8941,
       "lon": 79.9025,
       "pop": 115826.0,
       "is_capital": true,
-      "hex_id": 3266,
+      "hex_id": 5980,
       "source_tag": "CACHED"
     },
     {
-      "id": "LKA_151",
+      "id": "LKA_155",
       "name": "Colombo",
       "country_iso3": "LKA",
       "lat": 6.9271,
       "lon": 79.8612,
       "pop": 217000.0,
       "is_capital": false,
-      "hex_id": 3266,
+      "hex_id": 5980,
       "source_tag": "CACHED"
     },
     {
-      "id": "MDV_152",
+      "id": "MDV_156",
       "name": "Male",
       "country_iso3": "MDV",
       "lat": 4.1755,
       "lon": 73.5093,
       "pop": 112927.0,
       "is_capital": true,
-      "hex_id": 2851,
+      "hex_id": 5470,
       "source_tag": "CACHED"
     },
     {
-      "id": "MMR_153",
+      "id": "MMR_157",
       "name": "Naypyidaw",
       "country_iso3": "MMR",
       "lat": 19.7633,
       "lon": 96.0785,
       "pop": 930000.0,
       "is_capital": true,
-      "hex_id": 5168,
+      "hex_id": 7629,
       "source_tag": "CACHED"
     },
     {
-      "id": "MMR_154",
+      "id": "MMR_158",
       "name": "Yangon",
       "country_iso3": "MMR",
       "lat": 16.8409,
       "lon": 96.1735,
       "pop": 4088000.0,
       "is_capital": false,
-      "hex_id": 4752,
+      "hex_id": 7260,
       "source_tag": "CACHED"
     },
     {
-      "id": "MYS_155",
+      "id": "MYS_159",
       "name": "Kuala Lumpur",
       "country_iso3": "MYS",
       "lat": 3.139,
       "lon": 101.6869,
       "pop": 1448000.0,
       "is_capital": true,
-      "hex_id": 2683,
+      "hex_id": 5369,
       "source_tag": "CACHED"
     },
     {
-      "id": "MYS_156",
+      "id": "MYS_160",
       "name": "Penang",
       "country_iso3": "MYS",
       "lat": 5.4141,
       "lon": 100.3288,
       "pop": 2500000.0,
       "is_capital": false,
-      "hex_id": 2962,
+      "hex_id": 5587,
       "source_tag": "CACHED"
     },
     {
-      "id": "MYS_157",
+      "id": "MYS_161",
       "name": "Kuching",
       "country_iso3": "MYS",
       "lat": 1.5533,
       "lon": 110.3592,
       "pop": 570407.0,
       "is_capital": false,
-      "hex_id": 2453,
+      "hex_id": 5270,
       "source_tag": "CACHED"
     },
     {
-      "id": "SGP_158",
+      "id": "SGP_162",
       "name": "Singapore",
       "country_iso3": "SGP",
       "lat": 1.3521,
       "lon": 103.8198,
       "pop": 5183700.0,
       "is_capital": true,
-      "hex_id": 2447,
+      "hex_id": 5064,
       "source_tag": "CACHED"
     },
     {
-      "id": "IDN_159",
+      "id": "IDN_163",
       "name": "Jakarta",
       "country_iso3": "IDN",
       "lat": -6.2088,
       "lon": 106.8456,
       "pop": 9125000.0,
       "is_capital": true,
-      "hex_id": 1502,
+      "hex_id": 4019,
       "source_tag": "CACHED"
     },
     {
-      "id": "IDN_160",
+      "id": "IDN_164",
       "name": "Surabaya",
       "country_iso3": "IDN",
       "lat": -7.2575,
       "lon": 112.7521,
       "pop": 2845000.0,
       "is_capital": false,
-      "hex_id": 1448,
+      "hex_id": 3910,
       "source_tag": "CACHED"
     },
     {
-      "id": "IDN_161",
+      "id": "IDN_165",
       "name": "Makassar",
       "country_iso3": "IDN",
       "lat": -5.1477,
       "lon": 119.4327,
       "pop": 1262000.0,
       "is_capital": false,
-      "hex_id": 1629,
+      "hex_id": 4255,
       "source_tag": "CACHED"
     },
     {
-      "id": "BRN_162",
+      "id": "BRN_166",
       "name": "Bandar Seri Begawan",
       "country_iso3": "BRN",
       "lat": 4.9031,
       "lon": 114.9398,
       "pop": 296500.0,
       "is_capital": true,
-      "hex_id": 2871,
+      "hex_id": 5593,
       "source_tag": "CACHED"
     },
     {
-      "id": "PHL_163",
+      "id": "PHL_167",
       "name": "Manila",
       "country_iso3": "PHL",
       "lat": 14.5995,
       "lon": 120.9842,
       "pop": 11100000.0,
       "is_capital": true,
-      "hex_id": 4446,
+      "hex_id": 6922,
       "source_tag": "CACHED"
     },
     {
-      "id": "PHL_164",
+      "id": "PHL_168",
       "name": "Cebu",
       "country_iso3": "PHL",
       "lat": 10.3157,
       "lon": 123.8854,
       "pop": 815000.0,
       "is_capital": false,
-      "hex_id": 3754,
+      "hex_id": 6485,
       "source_tag": "CACHED"
     },
     {
-      "id": "IND_165",
+      "id": "GBR_169",
+      "name": "London",
+      "country_iso3": "GBR",
+      "lat": 51.5074,
+      "lon": -0.1278,
+      "pop": 8567000.0,
+      "is_capital": true,
+      "hex_id": 12378,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "GBR_170",
+      "name": "Manchester",
+      "country_iso3": "GBR",
+      "lat": 53.4808,
+      "lon": -2.2426,
+      "pop": 2230000.0,
+      "is_capital": false,
+      "hex_id": 12723,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "GBR_171",
+      "name": "Edinburgh",
+      "country_iso3": "GBR",
+      "lat": 55.9533,
+      "lon": -3.1883,
+      "pop": 504966.0,
+      "is_capital": false,
+      "hex_id": 13067,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "FRA_172",
+      "name": "Paris",
+      "country_iso3": "FRA",
+      "lat": 48.8566,
+      "lon": 2.3522,
+      "pop": 9904000.0,
+      "is_capital": true,
+      "hex_id": 12044,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "FRA_173",
+      "name": "Marseille",
+      "country_iso3": "FRA",
+      "lat": 43.2965,
+      "lon": 5.3698,
+      "pop": 1400000.0,
+      "is_capital": false,
+      "hex_id": 11255,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "FRA_174",
+      "name": "Lyon",
+      "country_iso3": "FRA",
+      "lat": 45.764,
+      "lon": 4.8357,
+      "pop": 1423000.0,
+      "is_capital": false,
+      "hex_id": 11565,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "DEU_175",
+      "name": "Berlin",
+      "country_iso3": "DEU",
+      "lat": 52.52,
+      "lon": 13.405,
+      "pop": 3406000.0,
+      "is_capital": true,
+      "hex_id": 12559,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "DEU_176",
+      "name": "Frankfurt",
+      "country_iso3": "DEU",
+      "lat": 50.1109,
+      "lon": 8.6821,
+      "pop": 2895000.0,
+      "is_capital": false,
+      "hex_id": 12048,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "DEU_177",
+      "name": "Hamburg",
+      "country_iso3": "DEU",
+      "lat": 53.5511,
+      "lon": 9.9937,
+      "pop": 1757000.0,
+      "is_capital": false,
+      "hex_id": 12731,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "DEU_178",
+      "name": "Munich",
+      "country_iso3": "DEU",
+      "lat": 48.1351,
+      "lon": 11.582,
+      "pop": 1275000.0,
+      "is_capital": false,
+      "hex_id": 11885,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ITA_179",
+      "name": "Rome",
+      "country_iso3": "ITA",
+      "lat": 41.9028,
+      "lon": 12.4964,
+      "pop": 3339000.0,
+      "is_capital": true,
+      "hex_id": 10954,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ITA_180",
+      "name": "Milan",
+      "country_iso3": "ITA",
+      "lat": 45.4642,
+      "lon": 9.19,
+      "pop": 2945000.0,
+      "is_capital": false,
+      "hex_id": 11413,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ITA_181",
+      "name": "Naples",
+      "country_iso3": "ITA",
+      "lat": 40.8518,
+      "lon": 14.2681,
+      "pop": 2250000.0,
+      "is_capital": false,
+      "hex_id": 10807,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ESP_182",
+      "name": "Madrid",
+      "country_iso3": "ESP",
+      "lat": 40.4168,
+      "lon": -3.7038,
+      "pop": 5567000.0,
+      "is_capital": true,
+      "hex_id": 10651,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ESP_183",
+      "name": "Barcelona",
+      "country_iso3": "ESP",
+      "lat": 41.3874,
+      "lon": 2.1686,
+      "pop": 4920000.0,
+      "is_capital": false,
+      "hex_id": 10948,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PRT_184",
+      "name": "Lisbon",
+      "country_iso3": "PRT",
+      "lat": 38.7223,
+      "lon": -9.1393,
+      "pop": 2812000.0,
+      "is_capital": true,
+      "hex_id": 10362,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PRT_185",
+      "name": "Porto",
+      "country_iso3": "PRT",
+      "lat": 41.1579,
+      "lon": -8.6291,
+      "pop": 540244.0,
+      "is_capital": false,
+      "hex_id": 10792,
+      "source_tag": "CURATED"
+    },
+    {
+      "id": "NLD_186",
+      "name": "Amsterdam",
+      "country_iso3": "NLD",
+      "lat": 52.3676,
+      "lon": 4.9041,
+      "pop": 1031000.0,
+      "is_capital": true,
+      "hex_id": 12554,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NLD_187",
+      "name": "Rotterdam",
+      "country_iso3": "NLD",
+      "lat": 51.9244,
+      "lon": 4.4777,
+      "pop": 1406000.0,
+      "is_capital": false,
+      "hex_id": 12554,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BEL_188",
+      "name": "Brussels",
+      "country_iso3": "BEL",
+      "lat": 50.8503,
+      "lon": 4.3517,
+      "pop": 1743000.0,
+      "is_capital": true,
+      "hex_id": 12212,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BEL_189",
+      "name": "Antwerp",
+      "country_iso3": "BEL",
+      "lat": 51.2194,
+      "lon": 4.4025,
+      "pop": 597089.0,
+      "is_capital": false,
+      "hex_id": 12212,
+      "source_tag": "CURATED"
+    },
+    {
+      "id": "LUX_190",
+      "name": "Luxembourg",
+      "country_iso3": "LUX",
+      "lat": 49.6116,
+      "lon": 6.1319,
+      "pop": 107260.0,
+      "is_capital": true,
+      "hex_id": 12046,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHE_191",
+      "name": "Bern",
+      "country_iso3": "CHE",
+      "lat": 46.948,
+      "lon": 7.4474,
+      "pop": 275329.0,
+      "is_capital": true,
+      "hex_id": 11567,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHE_192",
+      "name": "Zurich",
+      "country_iso3": "CHE",
+      "lat": 47.3769,
+      "lon": 8.5417,
+      "pop": 1108000.0,
+      "is_capital": false,
+      "hex_id": 11723,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "AUT_193",
+      "name": "Vienna",
+      "country_iso3": "AUT",
+      "lat": 48.2082,
+      "lon": 16.3738,
+      "pop": 2400000.0,
+      "is_capital": true,
+      "hex_id": 11888,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "IRL_194",
+      "name": "Dublin",
+      "country_iso3": "IRL",
+      "lat": 53.3498,
+      "lon": -6.2603,
+      "pop": 1059000.0,
+      "is_capital": true,
+      "hex_id": 12547,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "DNK_195",
+      "name": "Copenhagen",
+      "country_iso3": "DNK",
+      "lat": 55.6761,
+      "lon": 12.5683,
+      "pop": 1085000.0,
+      "is_capital": true,
+      "hex_id": 12903,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NOR_196",
+      "name": "Oslo",
+      "country_iso3": "NOR",
+      "lat": 59.9139,
+      "lon": 10.7522,
+      "pop": 835000.0,
+      "is_capital": true,
+      "hex_id": 13605,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NOR_197",
+      "name": "Bergen",
+      "country_iso3": "NOR",
+      "lat": 60.3913,
+      "lon": 5.3221,
+      "pop": 213585.0,
+      "is_capital": false,
+      "hex_id": 13602,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SWE_198",
+      "name": "Stockholm",
+      "country_iso3": "SWE",
+      "lat": 59.3293,
+      "lon": 18.0686,
+      "pop": 1264000.0,
+      "is_capital": true,
+      "hex_id": 13609,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SWE_199",
+      "name": "Gothenburg",
+      "country_iso3": "SWE",
+      "lat": 57.7089,
+      "lon": 11.9746,
+      "pop": 529831.0,
+      "is_capital": false,
+      "hex_id": 13427,
+      "source_tag": "CURATED"
+    },
+    {
+      "id": "FIN_200",
+      "name": "Helsinki",
+      "country_iso3": "FIN",
+      "lat": 60.1699,
+      "lon": 24.9384,
+      "pop": 1115000.0,
+      "is_capital": true,
+      "hex_id": 13801,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ISL_201",
+      "name": "Reykjavik",
+      "country_iso3": "ISL",
+      "lat": 64.1466,
+      "lon": -21.9426,
+      "pop": 166212.0,
+      "is_capital": true,
+      "hex_id": 14174,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "AND_202",
+      "name": "Andorra la Vella",
+      "country_iso3": "AND",
+      "lat": 42.5063,
+      "lon": 1.5218,
+      "pop": 53998.0,
+      "is_capital": true,
+      "hex_id": 10947,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MCO_203",
+      "name": "Monaco",
+      "country_iso3": "MCO",
+      "lat": 43.7384,
+      "lon": 7.4246,
+      "pop": 36371.0,
+      "is_capital": true,
+      "hex_id": 11103,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SMR_204",
+      "name": "San Marino",
+      "country_iso3": "SMR",
+      "lat": 43.9424,
+      "lon": 12.4578,
+      "pop": 29579.0,
+      "is_capital": true,
+      "hex_id": 11260,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "VAT_205",
+      "name": "Vatican City",
+      "country_iso3": "VAT",
+      "lat": 41.9029,
+      "lon": 12.4534,
+      "pop": 10000.0,
+      "is_capital": true,
+      "hex_id": 10806,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "LIE_206",
+      "name": "Vaduz",
+      "country_iso3": "LIE",
+      "lat": 47.141,
+      "lon": 9.5209,
+      "pop": 36281.0,
+      "is_capital": true,
+      "hex_id": 11724,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "POL_207",
+      "name": "Warsaw",
+      "country_iso3": "POL",
+      "lat": 52.2297,
+      "lon": 21.0122,
+      "pop": 1707000.0,
+      "is_capital": true,
+      "hex_id": 12564,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "POL_208",
+      "name": "Gdansk",
+      "country_iso3": "POL",
+      "lat": 54.352,
+      "lon": 18.6466,
+      "pop": 740000.0,
+      "is_capital": false,
+      "hex_id": 12736,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "POL_209",
+      "name": "Krakow",
+      "country_iso3": "POL",
+      "lat": 50.0647,
+      "lon": 19.945,
+      "pop": 756000.0,
+      "is_capital": false,
+      "hex_id": 12222,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "UKR_210",
+      "name": "Kyiv",
+      "country_iso3": "UKR",
+      "lat": 50.4501,
+      "lon": 30.5234,
+      "pop": 2709000.0,
+      "is_capital": true,
+      "hex_id": 12228,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "UKR_211",
+      "name": "Odesa",
+      "country_iso3": "UKR",
+      "lat": 46.4825,
+      "lon": 30.7233,
+      "pop": 991000.0,
+      "is_capital": false,
+      "hex_id": 11738,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "UKR_212",
+      "name": "Lviv",
+      "country_iso3": "UKR",
+      "lat": 49.8397,
+      "lon": 24.0297,
+      "pop": 803880.0,
+      "is_capital": false,
+      "hex_id": 12058,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "RUS_213",
+      "name": "Moscow",
+      "country_iso3": "RUS",
+      "lat": 55.7558,
+      "lon": 37.6173,
+      "pop": 10452000.0,
+      "is_capital": true,
+      "hex_id": 13092,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "RUS_214",
+      "name": "Saint Petersburg",
+      "country_iso3": "RUS",
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "pop": 4553000.0,
+      "is_capital": false,
+      "hex_id": 13617,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "RUS_215",
+      "name": "Novosibirsk",
+      "country_iso3": "RUS",
+      "lat": 55.0084,
+      "lon": 82.9357,
+      "pop": 1389000.0,
+      "is_capital": false,
+      "hex_id": 12947,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "RUS_216",
+      "name": "Vladivostok",
+      "country_iso3": "RUS",
+      "lat": 43.1155,
+      "lon": 131.8855,
+      "pop": 587022.0,
+      "is_capital": false,
+      "hex_id": 11186,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BLR_217",
+      "name": "Minsk",
+      "country_iso3": "BLR",
+      "lat": 53.9006,
+      "lon": 27.559,
+      "pop": 1805000.0,
+      "is_capital": true,
+      "hex_id": 12741,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ROU_218",
+      "name": "Bucharest",
+      "country_iso3": "ROU",
+      "lat": 44.4268,
+      "lon": 26.1025,
+      "pop": 1942000.0,
+      "is_capital": true,
+      "hex_id": 11268,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ROU_219",
+      "name": "Constanta",
+      "country_iso3": "ROU",
+      "lat": 44.1598,
+      "lon": 28.6348,
+      "pop": 303399.0,
+      "is_capital": false,
+      "hex_id": 11269,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CZE_220",
+      "name": "Prague",
+      "country_iso3": "CZE",
+      "lat": 50.0755,
+      "lon": 14.4378,
+      "pop": 1162000.0,
+      "is_capital": true,
+      "hex_id": 12218,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "HUN_221",
+      "name": "Budapest",
+      "country_iso3": "HUN",
+      "lat": 47.4979,
+      "lon": 19.0402,
+      "pop": 1679000.0,
+      "is_capital": true,
+      "hex_id": 11730,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BGR_222",
+      "name": "Sofia",
+      "country_iso3": "BGR",
+      "lat": 42.6977,
+      "lon": 23.3219,
+      "pop": 1185000.0,
+      "is_capital": true,
+      "hex_id": 11114,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BGR_223",
+      "name": "Varna",
+      "country_iso3": "BGR",
+      "lat": 43.2141,
+      "lon": 27.9147,
+      "pop": 321665.0,
+      "is_capital": false,
+      "hex_id": 11117,
+      "source_tag": "CURATED"
+    },
+    {
+      "id": "SRB_224",
+      "name": "Belgrade",
+      "country_iso3": "SRB",
+      "lat": 44.7866,
+      "lon": 20.4489,
+      "pop": 1099000.0,
+      "is_capital": true,
+      "hex_id": 11420,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "HRV_225",
+      "name": "Zagreb",
+      "country_iso3": "HRV",
+      "lat": 45.815,
+      "lon": 15.9819,
+      "pop": 722526.0,
+      "is_capital": true,
+      "hex_id": 11417,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "HRV_226",
+      "name": "Split",
+      "country_iso3": "HRV",
+      "lat": 43.5081,
+      "lon": 16.4402,
+      "pop": 193810.0,
+      "is_capital": false,
+      "hex_id": 11110,
+      "source_tag": "CURATED"
+    },
+    {
+      "id": "SVK_227",
+      "name": "Bratislava",
+      "country_iso3": "SVK",
+      "lat": 48.1486,
+      "lon": 17.1077,
+      "pop": 423737.0,
+      "is_capital": true,
+      "hex_id": 11889,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SVN_228",
+      "name": "Ljubljana",
+      "country_iso3": "SVN",
+      "lat": 46.0569,
+      "lon": 14.5058,
+      "pop": 314807.0,
+      "is_capital": true,
+      "hex_id": 11571,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "LTU_229",
+      "name": "Vilnius",
+      "country_iso3": "LTU",
+      "lat": 54.6872,
+      "lon": 25.2797,
+      "pop": 542366.0,
+      "is_capital": true,
+      "hex_id": 12912,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "LVA_230",
+      "name": "Riga",
+      "country_iso3": "LVA",
+      "lat": 56.9496,
+      "lon": 24.1052,
+      "pop": 742572.0,
+      "is_capital": true,
+      "hex_id": 13255,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "EST_231",
+      "name": "Tallinn",
+      "country_iso3": "EST",
+      "lat": 59.437,
+      "lon": 24.7536,
+      "pop": 394024.0,
+      "is_capital": true,
+      "hex_id": 13434,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MDA_232",
+      "name": "Chisinau",
+      "country_iso3": "MDA",
+      "lat": 47.0105,
+      "lon": 28.8638,
+      "pop": 688134.0,
+      "is_capital": true,
+      "hex_id": 11736,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "GEO_233",
+      "name": "Tbilisi",
+      "country_iso3": "GEO",
+      "lat": 41.7151,
+      "lon": 44.8271,
+      "pop": 1100000.0,
+      "is_capital": true,
+      "hex_id": 10976,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "GEO_234",
+      "name": "Batumi",
+      "country_iso3": "GEO",
+      "lat": 41.6168,
+      "lon": 41.6367,
+      "pop": 155542.0,
+      "is_capital": false,
+      "hex_id": 10974,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ARM_235",
+      "name": "Yerevan",
+      "country_iso3": "ARM",
+      "lat": 40.1792,
+      "lon": 44.4991,
+      "pop": 1102000.0,
+      "is_capital": true,
+      "hex_id": 10684,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "AZE_236",
+      "name": "Baku",
+      "country_iso3": "AZE",
+      "lat": 40.4093,
+      "lon": 49.8671,
+      "pop": 2122300.0,
+      "is_capital": true,
+      "hex_id": 10687,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MKD_237",
+      "name": "Skopje",
+      "country_iso3": "MKD",
+      "lat": 41.9981,
+      "lon": 21.4254,
+      "pop": 494087.0,
+      "is_capital": true,
+      "hex_id": 10961,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MNE_238",
+      "name": "Podgorica",
+      "country_iso3": "MNE",
+      "lat": 42.4304,
+      "lon": 19.2594,
+      "pop": 145850.0,
+      "is_capital": true,
+      "hex_id": 11111,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "XKX_239",
+      "name": "Pristina",
+      "country_iso3": "XKX",
+      "lat": 42.6629,
+      "lon": 21.1655,
+      "pop": 465186.0,
+      "is_capital": true,
+      "hex_id": 10960,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHN_240",
+      "name": "Beijing",
+      "country_iso3": "CHN",
+      "lat": 39.9042,
+      "lon": 116.4074,
+      "pop": 11106000.0,
+      "is_capital": true,
+      "hex_id": 10733,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHN_241",
+      "name": "Shanghai",
+      "country_iso3": "CHN",
+      "lat": 31.2304,
+      "lon": 121.4737,
+      "pop": 14987000.0,
+      "is_capital": false,
+      "hex_id": 9323,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHN_242",
+      "name": "Shenzhen",
+      "country_iso3": "CHN",
+      "lat": 22.5431,
+      "lon": 114.0579,
+      "pop": 7581000.0,
+      "is_capital": false,
+      "hex_id": 8157,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHN_243",
+      "name": "Chengdu",
+      "country_iso3": "CHN",
+      "lat": 30.5728,
+      "lon": 104.0668,
+      "pop": 4123000.0,
+      "is_capital": false,
+      "hex_id": 9175,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "JPN_244",
+      "name": "Tokyo",
+      "country_iso3": "JPN",
+      "lat": 35.6762,
+      "lon": 139.6503,
+      "pop": 35676000.0,
+      "is_capital": true,
+      "hex_id": 10033,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "JPN_245",
+      "name": "Osaka",
+      "country_iso3": "JPN",
+      "lat": 34.6937,
+      "lon": 135.5023,
+      "pop": 11294000.0,
+      "is_capital": false,
+      "hex_id": 10031,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "KOR_246",
+      "name": "Seoul",
+      "country_iso3": "KOR",
+      "lat": 37.5665,
+      "lon": 126.978,
+      "pop": 9796000.0,
+      "is_capital": true,
+      "hex_id": 10312,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "KOR_247",
+      "name": "Busan",
+      "country_iso3": "KOR",
+      "lat": 35.1796,
+      "lon": 129.0756,
+      "pop": 3480000.0,
+      "is_capital": false,
+      "hex_id": 10025,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PRK_248",
+      "name": "Pyongyang",
+      "country_iso3": "PRK",
+      "lat": 39.0392,
+      "lon": 125.7625,
+      "pop": 3300000.0,
+      "is_capital": true,
+      "hex_id": 10597,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "TWN_249",
+      "name": "Taipei",
+      "country_iso3": "TWN",
+      "lat": 25.033,
+      "lon": 121.5654,
+      "pop": 6900273.0,
+      "is_capital": true,
+      "hex_id": 8289,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "TWN_250",
+      "name": "Kaohsiung",
+      "country_iso3": "TWN",
+      "lat": 22.6273,
+      "lon": 120.3014,
+      "pop": 2769072.0,
+      "is_capital": false,
+      "hex_id": 8162,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MNG_251",
+      "name": "Ulaanbaatar",
+      "country_iso3": "MNG",
+      "lat": 47.8864,
+      "lon": 106.9057,
+      "pop": 885000.0,
+      "is_capital": true,
+      "hex_id": 11947,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "VNM_252",
+      "name": "Hanoi",
+      "country_iso3": "VNM",
+      "lat": 21.0285,
+      "lon": 105.8542,
+      "pop": 4378000.0,
+      "is_capital": true,
+      "hex_id": 7889,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "VNM_253",
+      "name": "Ho Chi Minh City",
+      "country_iso3": "VNM",
+      "lat": 10.8231,
+      "lon": 106.6297,
+      "pop": 5314000.0,
+      "is_capital": false,
+      "hex_id": 6476,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "THA_254",
+      "name": "Bangkok",
+      "country_iso3": "THA",
+      "lat": 13.7563,
+      "lon": 100.5018,
+      "pop": 6704000.0,
+      "is_capital": true,
+      "hex_id": 6911,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "KHM_255",
+      "name": "Phnom Penh",
+      "country_iso3": "KHM",
+      "lat": 11.5564,
+      "lon": 104.9282,
+      "pop": 1466000.0,
+      "is_capital": true,
+      "hex_id": 6584,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "LAO_256",
+      "name": "Vientiane",
+      "country_iso3": "LAO",
+      "lat": 17.9757,
+      "lon": 102.6331,
+      "pop": 754000.0,
+      "is_capital": true,
+      "hex_id": 7509,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "TLS_257",
+      "name": "Dili",
+      "country_iso3": "TLS",
+      "lat": -8.5569,
+      "lon": 125.5603,
+      "pop": 234331.0,
+      "is_capital": true,
+      "hex_id": 3704,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "AUS_258",
+      "name": "Canberra",
+      "country_iso3": "AUS",
+      "lat": -35.2809,
+      "lon": 149.13,
+      "pop": 327700.0,
+      "is_capital": true,
+      "hex_id": 430,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "AUS_259",
+      "name": "Sydney",
+      "country_iso3": "AUS",
+      "lat": -33.8688,
+      "lon": 151.2093,
+      "pop": 4630000.0,
+      "is_capital": false,
+      "hex_id": 554,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "AUS_260",
+      "name": "Perth",
+      "country_iso3": "AUS",
+      "lat": -31.9505,
+      "lon": 115.8605,
+      "pop": 1532000.0,
+      "is_capital": false,
+      "hex_id": 656,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NZL_261",
+      "name": "Wellington",
+      "country_iso3": "NZL",
+      "lat": -41.2865,
+      "lon": 174.7762,
+      "pop": 393400.0,
+      "is_capital": true,
+      "hex_id": 213,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NZL_262",
+      "name": "Auckland",
+      "country_iso3": "NZL",
+      "lat": -36.8485,
+      "lon": 174.7633,
+      "pop": 1377200.0,
+      "is_capital": false,
+      "hex_id": 344,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PNG_263",
+      "name": "Port Moresby",
+      "country_iso3": "PNG",
+      "lat": -9.4438,
+      "lon": 147.1803,
+      "pop": 283733.0,
+      "is_capital": true,
+      "hex_id": 3719,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "FJI_264",
+      "name": "Suva",
+      "country_iso3": "FJI",
+      "lat": -18.1416,
+      "lon": 178.4419,
+      "pop": 175399.0,
+      "is_capital": true,
+      "hex_id": 2419,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SLB_265",
+      "name": "Honiara",
+      "country_iso3": "SLB",
+      "lat": -9.4456,
+      "lon": 159.9729,
+      "pop": 76328.0,
+      "is_capital": true,
+      "hex_id": 3425,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "VUT_266",
+      "name": "Port Vila",
+      "country_iso3": "VUT",
+      "lat": -17.7333,
+      "lon": 168.3273,
+      "pop": 44040.0,
+      "is_capital": true,
+      "hex_id": 2412,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "WSM_267",
+      "name": "Apia",
+      "country_iso3": "WSM",
+      "lat": -13.8507,
+      "lon": -171.7514,
+      "pop": 61916.0,
+      "is_capital": true,
+      "hex_id": 3084,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "TON_268",
+      "name": "Nuku'alofa",
+      "country_iso3": "TON",
+      "lat": -21.1394,
+      "lon": -175.2049,
+      "pop": 42620.0,
+      "is_capital": true,
+      "hex_id": 1554,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "KIR_269",
+      "name": "Tarawa",
+      "country_iso3": "KIR",
+      "lat": 1.3291,
+      "lon": 172.979,
+      "pop": 28802.0,
+      "is_capital": true,
+      "hex_id": 5192,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "FSM_270",
+      "name": "Palikir",
+      "country_iso3": "FSM",
+      "lat": 6.9248,
+      "lon": 158.161,
+      "pop": 10000.0,
+      "is_capital": true,
+      "hex_id": 5877,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MHL_271",
+      "name": "Majuro",
+      "country_iso3": "MHL",
+      "lat": 7.1164,
+      "lon": 171.1858,
+      "pop": 25400.0,
+      "is_capital": true,
+      "hex_id": 5887,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PLW_272",
+      "name": "Ngerulmud",
+      "country_iso3": "PLW",
+      "lat": 7.5004,
+      "lon": 134.6243,
+      "pop": 10000.0,
+      "is_capital": true,
+      "hex_id": 6006,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NRU_273",
+      "name": "Yaren",
+      "country_iso3": "NRU",
+      "lat": -0.5477,
+      "lon": 166.9209,
+      "pop": 25000.0,
+      "is_capital": true,
+      "hex_id": 4878,
+      "source_tag": "CURATED"
+    },
+    {
+      "id": "TUV_274",
+      "name": "Funafuti",
+      "country_iso3": "TUV",
+      "lat": -8.5211,
+      "lon": 179.1962,
+      "pop": 10000.0,
+      "is_capital": true,
+      "hex_id": 3839,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "USA_275",
+      "name": "Washington, D.C.",
+      "country_iso3": "USA",
+      "lat": 38.9072,
+      "lon": -77.0369,
+      "pop": 4338000.0,
+      "is_capital": true,
+      "hex_id": 10500,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "USA_276",
+      "name": "New York",
+      "country_iso3": "USA",
+      "lat": 40.7128,
+      "lon": -74.006,
+      "pop": 19040000.0,
+      "is_capital": false,
+      "hex_id": 10785,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "USA_277",
+      "name": "Los Angeles",
+      "country_iso3": "USA",
+      "lat": 34.0522,
+      "lon": -118.2437,
+      "pop": 12500000.0,
+      "is_capital": false,
+      "hex_id": 9753,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "USA_278",
+      "name": "Houston",
+      "country_iso3": "USA",
+      "lat": 29.7604,
+      "lon": -95.3698,
+      "pop": 4459000.0,
+      "is_capital": false,
+      "hex_id": 9078,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CAN_279",
+      "name": "Ottawa",
+      "country_iso3": "CAN",
+      "lat": 45.4215,
+      "lon": -75.6972,
+      "pop": 1145000.0,
+      "is_capital": true,
+      "hex_id": 11385,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CAN_280",
+      "name": "Toronto",
+      "country_iso3": "CAN",
+      "lat": 43.6532,
+      "lon": -79.3832,
+      "pop": 5213000.0,
+      "is_capital": false,
+      "hex_id": 11229,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CAN_281",
+      "name": "Vancouver",
+      "country_iso3": "CAN",
+      "lat": 49.2827,
+      "lon": -123.1207,
+      "pop": 2313328.0,
+      "is_capital": false,
+      "hex_id": 11981,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MEX_282",
+      "name": "Mexico City",
+      "country_iso3": "MEX",
+      "lat": 19.4326,
+      "lon": -99.1332,
+      "pop": 19028000.0,
+      "is_capital": true,
+      "hex_id": 7527,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MEX_283",
+      "name": "Monterrey",
+      "country_iso3": "MEX",
+      "lat": 25.6866,
+      "lon": -100.3161,
+      "pop": 3712000.0,
+      "is_capital": false,
+      "hex_id": 8430,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MEX_284",
+      "name": "Guadalajara",
+      "country_iso3": "MEX",
+      "lat": 20.6597,
+      "lon": -103.3496,
+      "pop": 4198000.0,
+      "is_capital": false,
+      "hex_id": 7650,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CUB_285",
+      "name": "Havana",
+      "country_iso3": "CUB",
+      "lat": 23.1136,
+      "lon": -82.3666,
+      "pop": 2174000.0,
+      "is_capital": true,
+      "hex_id": 8053,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "DOM_286",
+      "name": "Santo Domingo",
+      "country_iso3": "DOM",
+      "lat": 18.4861,
+      "lon": -69.9312,
+      "pop": 2154000.0,
+      "is_capital": true,
+      "hex_id": 7422,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "HTI_287",
+      "name": "Port-au-Prince",
+      "country_iso3": "HTI",
+      "lat": 18.5944,
+      "lon": -72.3074,
+      "pop": 1998000.0,
+      "is_capital": true,
+      "hex_id": 7420,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "JAM_288",
+      "name": "Kingston",
+      "country_iso3": "JAM",
+      "lat": 17.9712,
+      "lon": -76.7936,
+      "pop": 937700.0,
+      "is_capital": true,
+      "hex_id": 7295,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BHS_289",
+      "name": "Nassau",
+      "country_iso3": "BHS",
+      "lat": 25.0443,
+      "lon": -77.3504,
+      "pop": 227940.0,
+      "is_capital": true,
+      "hex_id": 8312,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "GTM_290",
+      "name": "Guatemala City",
+      "country_iso3": "GTM",
+      "lat": 14.6349,
+      "lon": -90.5069,
+      "pop": 1024000.0,
+      "is_capital": true,
+      "hex_id": 6821,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "HND_291",
+      "name": "Tegucigalpa",
+      "country_iso3": "HND",
+      "lat": 14.0723,
+      "lon": -87.1921,
+      "pop": 946000.0,
+      "is_capital": true,
+      "hex_id": 6823,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SLV_292",
+      "name": "San Salvador",
+      "country_iso3": "SLV",
+      "lat": 13.6929,
+      "lon": -89.2182,
+      "pop": 1433000.0,
+      "is_capital": true,
+      "hex_id": 6822,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NIC_293",
+      "name": "Managua",
+      "country_iso3": "NIC",
+      "lat": 12.115,
+      "lon": -86.2362,
+      "pop": 920000.0,
+      "is_capital": true,
+      "hex_id": 6602,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CRI_294",
+      "name": "San Jose",
+      "country_iso3": "CRI",
+      "lat": 9.9281,
+      "lon": -84.0907,
+      "pop": 1284000.0,
+      "is_capital": true,
+      "hex_id": 6274,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PAN_295",
+      "name": "Panama City",
+      "country_iso3": "PAN",
+      "lat": 8.9824,
+      "lon": -79.5199,
+      "pop": 1281000.0,
+      "is_capital": true,
+      "hex_id": 6166,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BLZ_296",
+      "name": "Belmopan",
+      "country_iso3": "BLZ",
+      "lat": 17.251,
+      "lon": -88.759,
+      "pop": 15220.0,
+      "is_capital": true,
+      "hex_id": 7165,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BRB_297",
+      "name": "Bridgetown",
+      "country_iso3": "BRB",
+      "lat": 13.1132,
+      "lon": -59.5988,
+      "pop": 191152.0,
+      "is_capital": true,
+      "hex_id": 6724,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "TTO_298",
+      "name": "Port of Spain",
+      "country_iso3": "TTO",
+      "lat": 10.6596,
+      "lon": -61.5086,
+      "pop": 294934.0,
+      "is_capital": true,
+      "hex_id": 6398,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ATG_299",
+      "name": "Saint John's",
+      "country_iso3": "ATG",
+      "lat": 17.1274,
+      "lon": -61.8468,
+      "pop": 35499.0,
+      "is_capital": true,
+      "hex_id": 7182,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "DMA_300",
+      "name": "Roseau",
+      "country_iso3": "DMA",
+      "lat": 15.3017,
+      "lon": -61.3881,
+      "pop": 23336.0,
+      "is_capital": true,
+      "hex_id": 6943,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "GRD_301",
+      "name": "Saint George's",
+      "country_iso3": "GRD",
+      "lat": 12.0561,
+      "lon": -61.7486,
+      "pop": 33734.0,
+      "is_capital": true,
+      "hex_id": 6506,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "LCA_302",
+      "name": "Castries",
+      "country_iso3": "LCA",
+      "lat": 14.0101,
+      "lon": -60.9875,
+      "pop": 37963.0,
+      "is_capital": true,
+      "hex_id": 6831,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "KNA_303",
+      "name": "Basseterre",
+      "country_iso3": "KNA",
+      "lat": 17.3026,
+      "lon": -62.7177,
+      "pop": 21887.0,
+      "is_capital": true,
+      "hex_id": 7305,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "VCT_304",
+      "name": "Kingstown",
+      "country_iso3": "VCT",
+      "lat": 13.1579,
+      "lon": -61.2248,
+      "pop": 49485.0,
+      "is_capital": true,
+      "hex_id": 6723,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BRA_305",
+      "name": "Brasilia",
+      "country_iso3": "BRA",
+      "lat": -15.7975,
+      "lon": -47.8919,
+      "pop": 3716996.0,
+      "is_capital": true,
+      "hex_id": 2602,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BRA_306",
+      "name": "Sao Paulo",
+      "country_iso3": "BRA",
+      "lat": -23.5505,
+      "lon": -46.6333,
+      "pop": 18845000.0,
+      "is_capital": false,
+      "hex_id": 1297,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BRA_307",
+      "name": "Rio de Janeiro",
+      "country_iso3": "BRA",
+      "lat": -22.9068,
+      "lon": -43.1729,
+      "pop": 11748000.0,
+      "is_capital": false,
+      "hex_id": 1388,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ARG_308",
+      "name": "Buenos Aires",
+      "country_iso3": "ARG",
+      "lat": -34.6037,
+      "lon": -58.3816,
+      "pop": 12795000.0,
+      "is_capital": true,
+      "hex_id": 452,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ARG_309",
+      "name": "Cordoba",
+      "country_iso3": "ARG",
+      "lat": -31.4201,
+      "lon": -64.1888,
+      "pop": 1452000.0,
+      "is_capital": false,
+      "hex_id": 694,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "COL_310",
+      "name": "Bogota",
+      "country_iso3": "COL",
+      "lat": 4.711,
+      "lon": -74.0721,
+      "pop": 7772000.0,
+      "is_capital": true,
+      "hex_id": 5497,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "COL_311",
+      "name": "Medellin",
+      "country_iso3": "COL",
+      "lat": 6.2476,
+      "lon": -75.5658,
+      "pop": 3297000.0,
+      "is_capital": false,
+      "hex_id": 5748,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHL_312",
+      "name": "Santiago",
+      "country_iso3": "CHL",
+      "lat": -33.4489,
+      "lon": -70.6693,
+      "pop": 5720000.0,
+      "is_capital": true,
+      "hex_id": 502,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHL_313",
+      "name": "Valparaiso",
+      "country_iso3": "CHL",
+      "lat": -33.0472,
+      "lon": -71.6127,
+      "pop": 854000.0,
+      "is_capital": false,
+      "hex_id": 501,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PER_314",
+      "name": "Lima",
+      "country_iso3": "PER",
+      "lat": -12.0464,
+      "lon": -77.0428,
+      "pop": 8012000.0,
+      "is_capital": true,
+      "hex_id": 3337,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "VEN_315",
+      "name": "Caracas",
+      "country_iso3": "VEN",
+      "lat": 10.4806,
+      "lon": -66.9036,
+      "pop": 2985000.0,
+      "is_capital": true,
+      "hex_id": 6287,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "VEN_316",
+      "name": "Maracaibo",
+      "country_iso3": "VEN",
+      "lat": 10.6545,
+      "lon": -71.6406,
+      "pop": 2072000.0,
+      "is_capital": false,
+      "hex_id": 6283,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ECU_317",
+      "name": "Quito",
+      "country_iso3": "ECU",
+      "lat": -0.1807,
+      "lon": -78.4678,
+      "pop": 1701000.0,
+      "is_capital": true,
+      "hex_id": 4886,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ECU_318",
+      "name": "Guayaquil",
+      "country_iso3": "ECU",
+      "lat": -2.171,
+      "lon": -79.9224,
+      "pop": 2514000.0,
+      "is_capital": false,
+      "hex_id": 4653,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BOL_319",
+      "name": "Sucre",
+      "country_iso3": "BOL",
+      "lat": -19.0196,
+      "lon": -65.2619,
+      "pop": 224838.0,
+      "is_capital": true,
+      "hex_id": 2121,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BOL_320",
+      "name": "La Paz",
+      "country_iso3": "BOL",
+      "lat": -16.4897,
+      "lon": -68.1193,
+      "pop": 1590000.0,
+      "is_capital": false,
+      "hex_id": 2427,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PRY_321",
+      "name": "Asuncion",
+      "country_iso3": "PRY",
+      "lat": -25.2637,
+      "lon": -57.5759,
+      "pop": 1870000.0,
+      "is_capital": true,
+      "hex_id": 1122,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "URY_322",
+      "name": "Montevideo",
+      "country_iso3": "URY",
+      "lat": -34.9011,
+      "lon": -56.1645,
+      "pop": 1513000.0,
+      "is_capital": true,
+      "hex_id": 454,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "GUY_323",
+      "name": "Georgetown",
+      "country_iso3": "GUY",
+      "lat": 6.8013,
+      "lon": -58.1551,
+      "pop": 264350.0,
+      "is_capital": true,
+      "hex_id": 5761,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SUR_324",
+      "name": "Paramaribo",
+      "country_iso3": "SUR",
+      "lat": 5.852,
+      "lon": -55.2038,
+      "pop": 254169.0,
+      "is_capital": true,
+      "hex_id": 5630,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "USA_325",
+      "name": "Chicago",
+      "country_iso3": "USA",
+      "lat": 41.848,
+      "lon": -87.6352,
+      "pop": 8990000.0,
+      "is_capital": false,
+      "hex_id": 10921,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHN_326",
+      "name": "Guangzhou",
+      "country_iso3": "CHN",
+      "lat": 23.1247,
+      "lon": 113.2618,
+      "pop": 8829000.0,
+      "is_capital": false,
+      "hex_id": 8156,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHN_327",
+      "name": "Wuhan",
+      "country_iso3": "CHN",
+      "lat": 30.582,
+      "lon": 114.2681,
+      "pop": 7243000.0,
+      "is_capital": false,
+      "hex_id": 9318,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "IND_328",
       "name": "Bengaluru",
       "country_iso3": "IND",
       "lat": 12.9719,
       "lon": 77.5581,
       "pop": 6787000.0,
       "is_capital": false,
-      "hex_id": 4130,
+      "hex_id": 6789,
       "source_tag": "CACHED"
     },
     {
-      "id": "IND_166",
+      "id": "IND_329",
       "name": "Hyderabad",
       "country_iso3": "IND",
       "lat": 17.4019,
       "lon": 78.478,
       "pop": 6376000.0,
       "is_capital": false,
-      "hex_id": 4844,
+      "hex_id": 7252,
       "source_tag": "CACHED"
     },
     {
-      "id": "NGA_167",
+      "id": "USA_330",
+      "name": "Miami",
+      "country_iso3": "USA",
+      "lat": 25.7896,
+      "lon": -80.2261,
+      "pop": 5585000.0,
+      "is_capital": false,
+      "hex_id": 8436,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BRA_331",
+      "name": "Belo Horizonte",
+      "country_iso3": "BRA",
+      "lat": -19.9131,
+      "lon": -43.9169,
+      "pop": 5575000.0,
+      "is_capital": false,
+      "hex_id": 1820,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "AUS_332",
+      "name": "Melbourne",
+      "country_iso3": "AUS",
+      "lat": -37.8181,
+      "lon": 144.9731,
+      "pop": 4170000.0,
+      "is_capital": false,
+      "hex_id": 298,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BRA_333",
+      "name": "Porto Alegre",
+      "country_iso3": "BRA",
+      "lat": -30.0481,
+      "lon": -51.202,
+      "pop": 3917000.0,
+      "is_capital": false,
+      "hex_id": 768,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CAN_334",
+      "name": "Montréal",
+      "country_iso3": "CAN",
+      "lat": 45.5019,
+      "lon": -73.5852,
+      "pop": 3678000.0,
+      "is_capital": false,
+      "hex_id": 11386,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "JPN_335",
+      "name": "Nagoya",
+      "country_iso3": "JPN",
+      "lat": 35.1569,
+      "lon": 136.913,
+      "pop": 3230000.0,
+      "is_capital": false,
+      "hex_id": 10031,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "JPN_336",
+      "name": "Fukuoka",
+      "country_iso3": "JPN",
+      "lat": 33.597,
+      "lon": 130.4081,
+      "pop": 2792000.0,
+      "is_capital": false,
+      "hex_id": 9743,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "TWN_337",
+      "name": "Taichung",
+      "country_iso3": "TWN",
+      "lat": 24.1521,
+      "lon": 120.6817,
+      "pop": 2629323.0,
+      "is_capital": false,
+      "hex_id": 8289,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NGA_338",
       "name": "Ibadan",
       "country_iso3": "NGA",
       "lat": 7.382,
       "lon": 3.928,
       "pop": 2628000.0,
       "is_capital": false,
-      "hex_id": 3307,
+      "hex_id": 5932,
       "source_tag": "CACHED"
     },
     {
-      "id": "IDN_168",
+      "id": "IDN_339",
       "name": "Bandung",
       "country_iso3": "IDN",
       "lat": -6.9481,
       "lon": 107.5681,
       "pop": 2394000.0,
       "is_capital": false,
-      "hex_id": 1443,
+      "hex_id": 4019,
       "source_tag": "CACHED"
     },
     {
-      "id": "IDN_169",
+      "id": "GBR_340",
+      "name": "Birmingham",
+      "country_iso3": "GBR",
+      "lat": 52.4769,
+      "lon": -1.9219,
+      "pop": 2285000.0,
+      "is_capital": false,
+      "hex_id": 12550,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "COL_341",
+      "name": "Cali",
+      "country_iso3": "COL",
+      "lat": 3.4019,
+      "lon": -76.5019,
+      "pop": 2254000.0,
+      "is_capital": false,
+      "hex_id": 5293,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MEX_342",
+      "name": "Puebla",
+      "country_iso3": "MEX",
+      "lat": 19.0326,
+      "lon": -98.2037,
+      "pop": 2195000.0,
+      "is_capital": false,
+      "hex_id": 7528,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "IDN_343",
       "name": "Medan",
       "country_iso3": "IDN",
       "lat": 3.5819,
       "lon": 98.6481,
       "pop": 2115000.0,
       "is_capital": false,
-      "hex_id": 2679,
+      "hex_id": 5367,
       "source_tag": "CACHED"
     },
     {
-      "id": "IRN_170",
+      "id": "BOL_344",
+      "name": "Santa Cruz",
+      "country_iso3": "BOL",
+      "lat": -17.752,
+      "lon": -63.2279,
+      "pop": 2102998.0,
+      "is_capital": false,
+      "hex_id": 2292,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "VNM_345",
+      "name": "Haiphong",
+      "country_iso3": "VNM",
+      "lat": 20.832,
+      "lon": 106.6781,
+      "pop": 1969000.0,
+      "is_capital": false,
+      "hex_id": 7890,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "AUS_346",
+      "name": "Brisbane",
+      "country_iso3": "AUS",
+      "lat": -27.4531,
+      "lon": 153.0331,
+      "pop": 1860000.0,
+      "is_capital": false,
+      "hex_id": 1025,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "COL_347",
+      "name": "Barranquilla",
+      "country_iso3": "COL",
+      "lat": 10.9619,
+      "lon": -74.8019,
+      "pop": 1798000.0,
+      "is_capital": false,
+      "hex_id": 6388,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "VEN_348",
+      "name": "Valencia",
+      "country_iso3": "VEN",
+      "lat": 10.2319,
+      "lon": -67.982,
+      "pop": 1770000.0,
+      "is_capital": false,
+      "hex_id": 6286,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ITA_349",
+      "name": "Turin",
+      "country_iso3": "ITA",
+      "lat": 45.0723,
+      "lon": 7.668,
+      "pop": 1652000.0,
+      "is_capital": false,
+      "hex_id": 11412,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "IRN_350",
       "name": "Isfahan",
       "country_iso3": "IRN",
       "lat": 32.702,
       "lon": 51.6981,
       "pop": 1628000.0,
       "is_capital": false,
-      "hex_id": 7259,
+      "hex_id": 9549,
       "source_tag": "CACHED"
     },
     {
-      "id": "PAK_171",
+      "id": "BGD_351",
+      "name": "Khulna",
+      "country_iso3": "BGD",
+      "lat": 22.8419,
+      "lon": 89.5581,
+      "pop": 1553000.0,
+      "is_capital": false,
+      "hex_id": 8139,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "DOM_352",
+      "name": "Santiago",
+      "country_iso3": "DOM",
+      "lat": 19.5,
+      "lon": -70.67,
+      "pop": 1550753.0,
+      "is_capital": false,
+      "hex_id": 7545,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PAK_353",
       "name": "Multan",
       "country_iso3": "PAK",
       "lat": 30.2019,
       "lon": 71.4531,
       "pop": 1522000.0,
       "is_capital": false,
-      "hex_id": 6924,
+      "hex_id": 9152,
       "source_tag": "CACHED"
     },
     {
-      "id": "PAK_172",
+      "id": "PAK_354",
       "name": "Gujranwala",
       "country_iso3": "PAK",
       "lat": 32.1624,
       "lon": 74.1831,
       "pop": 1513000.0,
       "is_capital": false,
-      "hex_id": 7197,
+      "hex_id": 9425,
       "source_tag": "CACHED"
     },
     {
-      "id": "TUR_173",
+      "id": "ITA_355",
+      "name": "Florence",
+      "country_iso3": "ITA",
+      "lat": 43.78,
+      "lon": 11.25,
+      "pop": 1500000.0,
+      "is_capital": false,
+      "hex_id": 11106,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "TUR_356",
       "name": "Bursa",
       "country_iso3": "TUR",
       "lat": 40.2019,
       "lon": 29.0681,
       "pop": 1492000.0,
       "is_capital": false,
-      "hex_id": 7933,
+      "hex_id": 10674,
       "source_tag": "CACHED"
     },
     {
-      "id": "NGA_174",
+      "id": "MEX_357",
+      "name": "León",
+      "country_iso3": "MEX",
+      "lat": 21.1519,
+      "lon": -101.702,
+      "pop": 1488000.0,
+      "is_capital": false,
+      "hex_id": 7776,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "KOR_358",
+      "name": "Daejeon",
+      "country_iso3": "KOR",
+      "lat": 36.3375,
+      "lon": 127.4231,
+      "pop": 1468000.0,
+      "is_capital": false,
+      "hex_id": 10168,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "UKR_359",
+      "name": "Kharkiv",
+      "country_iso3": "UKR",
+      "lat": 50.0019,
+      "lon": 36.2481,
+      "pop": 1461000.0,
+      "is_capital": false,
+      "hex_id": 12065,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NGA_360",
       "name": "Kaduna",
       "country_iso3": "NGA",
       "lat": 10.522,
       "lon": 7.4381,
       "pop": 1442000.0,
       "is_capital": false,
-      "hex_id": 3783,
+      "hex_id": 6422,
       "source_tag": "CACHED"
     },
     {
-      "id": "IRN_175",
+      "id": "KOR_361",
+      "name": "Gwangju",
+      "country_iso3": "KOR",
+      "lat": 35.1729,
+      "lon": 126.9085,
+      "pop": 1440000.0,
+      "is_capital": false,
+      "hex_id": 10024,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "IRN_362",
       "name": "Tabriz",
       "country_iso3": "IRN",
       "lat": 38.0882,
       "lon": 46.2993,
       "pop": 1413000.0,
       "is_capital": false,
-      "hex_id": 7786,
+      "hex_id": 10400,
       "source_tag": "CACHED"
     },
     {
-      "id": "PHL_176",
+      "id": "PHL_363",
       "name": "Davao",
       "country_iso3": "PHL",
       "lat": 7.112,
       "lon": 125.6281,
       "pop": 1402000.0,
       "is_capital": false,
-      "hex_id": 3285,
+      "hex_id": 5852,
       "source_tag": "CACHED"
     },
     {
-      "id": "SAU_177",
+      "id": "SAU_364",
       "name": "Makkah",
       "country_iso3": "SAU",
       "lat": 21.432,
       "lon": 39.8181,
       "pop": 1385000.0,
       "is_capital": false,
-      "hex_id": 5457,
+      "hex_id": 7844,
       "source_tag": "CACHED"
     },
     {
-      "id": "IRQ_178",
+      "id": "IRQ_365",
       "name": "Mosul",
       "country_iso3": "IRQ",
       "lat": 36.3469,
       "lon": 43.1431,
       "pop": 1316000.0,
       "is_capital": false,
-      "hex_id": 7644,
+      "hex_id": 10109,
       "source_tag": "CACHED"
     },
     {
-      "id": "MMR_179",
+      "id": "RUS_366",
+      "name": "Yekaterinburg",
+      "country_iso3": "RUS",
+      "lat": 56.852,
+      "lon": 60.598,
+      "pop": 1313000.0,
+      "is_capital": false,
+      "hex_id": 13276,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MMR_367",
       "name": "Mandalay",
       "country_iso3": "MMR",
       "lat": 21.9719,
       "lon": 96.0831,
       "pop": 1300000.0,
       "is_capital": false,
-      "hex_id": 5621,
+      "hex_id": 8012,
       "source_tag": "CACHED"
     },
     {
-      "id": "COD_180",
+      "id": "COD_368",
       "name": "Mbuji-Mayi",
       "country_iso3": "COD",
       "lat": -6.1481,
       "lon": 23.5981,
       "pop": 1295000.0,
       "is_capital": false,
-      "hex_id": 1533,
+      "hex_id": 4112,
       "source_tag": "CACHED"
     },
     {
-      "id": "TUR_181",
+      "id": "TUR_369",
       "name": "Adana",
       "country_iso3": "TUR",
       "lat": 36.9969,
       "lon": 35.3181,
       "pop": 1293000.0,
       "is_capital": false,
-      "hex_id": 7712,
+      "hex_id": 10248,
       "source_tag": "CACHED"
     },
     {
-      "id": "AGO_182",
+      "id": "RUS_370",
+      "name": "Nizhny Novgorod",
+      "country_iso3": "RUS",
+      "lat": 56.335,
+      "lon": 43.9981,
+      "pop": 1278000.0,
+      "is_capital": false,
+      "hex_id": 13096,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHE_371",
+      "name": "Geneva",
+      "country_iso3": "CHE",
+      "lat": 46.21,
+      "lon": 6.14,
+      "pop": 1240000.0,
+      "is_capital": false,
+      "hex_id": 11566,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ESP_372",
+      "name": "Seville",
+      "country_iso3": "ESP",
+      "lat": 37.405,
+      "lon": -5.98,
+      "pop": 1212045.0,
+      "is_capital": false,
+      "hex_id": 10219,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ARG_373",
+      "name": "Rosario",
+      "country_iso3": "ARG",
+      "lat": -32.9492,
+      "lon": -60.6683,
+      "pop": 1203000.0,
+      "is_capital": false,
+      "hex_id": 571,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "GBR_374",
+      "name": "Glasgow",
+      "country_iso3": "GBR",
+      "lat": 55.8623,
+      "lon": -4.2391,
+      "pop": 1160000.0,
+      "is_capital": false,
+      "hex_id": 13067,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CAN_375",
+      "name": "Calgary",
+      "country_iso3": "CAN",
+      "lat": 51.0849,
+      "lon": -114.0819,
+      "pop": 1110000.0,
+      "is_capital": false,
+      "hex_id": 12322,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "AGO_376",
       "name": "Huambo",
       "country_iso3": "AGO",
       "lat": -12.748,
       "lon": 15.7581,
       "pop": 1100000.0,
       "is_capital": false,
-      "hex_id": 977,
+      "hex_id": 3278,
       "source_tag": "CACHED"
     },
     {
-      "id": "ZAF_183",
+      "id": "UKR_377",
+      "name": "Dnipro",
+      "country_iso3": "UKR",
+      "lat": 48.4819,
+      "lon": 34.9981,
+      "pop": 1050000.0,
+      "is_capital": false,
+      "hex_id": 11900,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "FRA_378",
+      "name": "Lille",
+      "country_iso3": "FRA",
+      "lat": 50.6519,
+      "lon": 3.0781,
+      "pop": 1044000.0,
+      "is_capital": false,
+      "hex_id": 12211,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ZAF_379",
       "name": "Port Elizabeth",
       "country_iso3": "ZAF",
       "lat": -33.9681,
       "lon": 25.5981,
       "pop": 1021000.0,
       "is_capital": false,
-      "hex_id": 34,
+      "hex_id": 523,
       "source_tag": "CACHED"
     },
     {
-      "id": "SAU_184",
+      "id": "SAU_380",
       "name": "Medina",
       "country_iso3": "SAU",
       "lat": 24.5019,
       "lon": 39.5781,
       "pop": 1010000.0,
       "is_capital": false,
-      "hex_id": 6026,
+      "hex_id": 8357,
       "source_tag": "CACHED"
     },
     {
-      "id": "MAR_185",
+      "id": "MAR_381",
       "name": "Fez",
       "country_iso3": "MAR",
       "lat": 34.0565,
       "lon": -5.0023,
       "pop": 1002000.0,
       "is_capital": false,
-      "hex_id": 7292,
+      "hex_id": 9651,
       "source_tag": "CACHED"
     },
     {
-      "id": "PHL_186",
+      "id": "VNM_382",
+      "name": "Da Nang",
+      "country_iso3": "VNM",
+      "lat": 16.06,
+      "lon": 108.25,
+      "pop": 1000000.0,
+      "is_capital": false,
+      "hex_id": 7145,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PHL_383",
       "name": "General Santos",
       "country_iso3": "PHL",
       "lat": 6.1108,
       "lon": 125.1747,
       "pop": 950530.0,
       "is_capital": false,
-      "hex_id": 3083,
+      "hex_id": 5852,
       "source_tag": "CACHED"
     },
     {
-      "id": "MAR_187",
+      "id": "ARG_384",
+      "name": "Mendoza",
+      "country_iso3": "ARG",
+      "lat": -32.8814,
+      "lon": -68.8186,
+      "pop": 893000.0,
+      "is_capital": false,
+      "hex_id": 565,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CHL_385",
+      "name": "Concepción",
+      "country_iso3": "CHL",
+      "lat": -36.83,
+      "lon": -73.05,
+      "pop": 889725.0,
+      "is_capital": false,
+      "hex_id": 314,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ESP_386",
+      "name": "Bilbao",
+      "country_iso3": "ESP",
+      "lat": 43.25,
+      "lon": -2.93,
+      "pop": 875552.0,
+      "is_capital": false,
+      "hex_id": 11097,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MAR_387",
       "name": "Marrakesh",
       "country_iso3": "MAR",
       "lat": 31.6319,
       "lon": -8.0019,
       "pop": 872000.0,
       "is_capital": false,
-      "hex_id": 7033,
+      "hex_id": 9367,
       "source_tag": "CACHED"
     },
     {
-      "id": "COD_188",
+      "id": "FRA_388",
+      "name": "Toulouse",
+      "country_iso3": "FRA",
+      "lat": 43.6219,
+      "lon": 1.448,
+      "pop": 847000.0,
+      "is_capital": false,
+      "hex_id": 11252,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PER_389",
+      "name": "Arequipa",
+      "country_iso3": "PER",
+      "lat": -16.418,
+      "lon": -71.532,
+      "pop": 815000.0,
+      "is_capital": false,
+      "hex_id": 2424,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BGD_390",
+      "name": "Rajshahi",
+      "country_iso3": "BGD",
+      "lat": 24.3769,
+      "lon": 88.6031,
+      "pop": 810000.0,
+      "is_capital": false,
+      "hex_id": 8393,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PER_391",
+      "name": "Trujillo",
+      "country_iso3": "PER",
+      "lat": -8.12,
+      "lon": -79.02,
+      "pop": 765171.0,
+      "is_capital": false,
+      "hex_id": 3733,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "COD_392",
       "name": "Kananga",
       "country_iso3": "COD",
       "lat": -5.8881,
       "lon": 22.3981,
       "pop": 765000.0,
       "is_capital": false,
-      "hex_id": 1532,
+      "hex_id": 4111,
       "source_tag": "CACHED"
     },
     {
-      "id": "YEM_189",
+      "id": "YEM_393",
       "name": "Taizz",
       "country_iso3": "YEM",
       "lat": 13.6064,
       "lon": 44.0375,
       "pop": 751000.0,
       "is_capital": false,
-      "hex_id": 4218,
+      "hex_id": 6778,
       "source_tag": "CACHED"
     },
     {
-      "id": "AFG_190",
+      "id": "VEN_394",
+      "name": "Ciudad Guayana",
+      "country_iso3": "VEN",
+      "lat": 8.37,
+      "lon": -62.62,
+      "pop": 746535.0,
+      "is_capital": false,
+      "hex_id": 6055,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "AFG_395",
       "name": "Kandahar",
       "country_iso3": "AFG",
       "lat": 31.61,
       "lon": 65.6949,
       "pop": 715542.0,
       "is_capital": false,
-      "hex_id": 7102,
+      "hex_id": 9419,
       "source_tag": "CACHED"
     },
     {
-      "id": "IRQ_191",
+      "id": "IRQ_396",
       "name": "Najaf",
       "country_iso3": "IRQ",
       "lat": 32.0003,
       "lon": 44.3354,
       "pop": 665552.0,
       "is_capital": false,
-      "hex_id": 7169,
+      "hex_id": 9404,
       "source_tag": "CACHED"
     },
     {
-      "id": "UZB_192",
+      "id": "UZB_397",
       "name": "Andijan",
       "country_iso3": "UZB",
       "lat": 40.79,
       "lon": 72.34,
       "pop": 650000.0,
       "is_capital": false,
-      "hex_id": 8025,
+      "hex_id": 10846,
       "source_tag": "CACHED"
     },
     {
-      "id": "EGY_193",
+      "id": "EGY_398",
       "name": "Bur Said",
       "country_iso3": "EGY",
       "lat": 31.26,
       "lon": 32.29,
       "pop": 623864.0,
       "is_capital": false,
-      "hex_id": 6982,
+      "hex_id": 9259,
       "source_tag": "CACHED"
     },
     {
-      "id": "EGY_194",
+      "id": "DEU_399",
+      "name": "Dresden",
+      "country_iso3": "DEU",
+      "lat": 51.05,
+      "lon": 13.75,
+      "pop": 617515.0,
+      "is_capital": false,
+      "hex_id": 12387,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "EGY_400",
       "name": "Luxor",
       "country_iso3": "EGY",
       "lat": 25.7,
       "lon": 32.65,
       "pop": 609248.0,
       "is_capital": false,
-      "hex_id": 6132,
+      "hex_id": 8477,
       "source_tag": "CACHED"
     },
     {
-      "id": "DZA_195",
+      "id": "DZA_401",
       "name": "Constantine",
       "country_iso3": "DZA",
       "lat": 36.36,
       "lon": 6.5999,
       "pop": 605179.0,
       "is_capital": false,
-      "hex_id": 7611,
+      "hex_id": 10084,
       "source_tag": "CACHED"
     },
     {
-      "id": "CIV_196",
+      "id": "GTM_402",
+      "name": "Quetzaltenango",
+      "country_iso3": "GTM",
+      "lat": 14.83,
+      "lon": -91.52,
+      "pop": 575263.0,
+      "is_capital": false,
+      "hex_id": 6932,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CIV_403",
       "name": "Bouaké",
       "country_iso3": "CIV",
       "lat": 7.69,
       "lon": -5.03,
       "pop": 567481.0,
       "is_capital": false,
-      "hex_id": 3298,
+      "hex_id": 5925,
       "source_tag": "CACHED"
     },
     {
-      "id": "DZA_197",
+      "id": "CUB_404",
+      "name": "Santiago de Cuba",
+      "country_iso3": "CUB",
+      "lat": 20.025,
+      "lon": -75.8213,
+      "pop": 555865.0,
+      "is_capital": false,
+      "hex_id": 7667,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "DZA_405",
       "name": "Annaba",
       "country_iso3": "DZA",
       "lat": 36.92,
       "lon": 7.76,
       "pop": 503524.0,
       "is_capital": false,
-      "hex_id": 7612,
+      "hex_id": 10084,
       "source_tag": "CACHED"
     },
     {
-      "id": "TZA_198",
+      "id": "TZA_406",
       "name": "Mwanza",
       "country_iso3": "TZA",
       "lat": -2.52,
       "lon": 32.93,
       "pop": 493944.0,
       "is_capital": false,
-      "hex_id": 1912,
+      "hex_id": 4583,
       "source_tag": "CACHED"
     },
     {
-      "id": "KAZ_199",
+      "id": "KAZ_407",
       "name": "Shymkent",
       "country_iso3": "KAZ",
       "lat": 42.32,
       "lon": 69.595,
       "pop": 465392.0,
       "is_capital": false,
-      "hex_id": 8131,
+      "hex_id": 10993,
       "source_tag": "CACHED"
     },
     {
-      "id": "ZAF_200",
+      "id": "ZAF_408",
       "name": "Bloemfontein",
       "country_iso3": "ZAF",
       "lat": -29.12,
       "lon": 26.2299,
       "pop": 463064.0,
       "is_capital": false,
-      "hex_id": 125,
+      "hex_id": 847,
       "source_tag": "CACHED"
     },
     {
-      "id": "AFG_201",
+      "id": "AFG_409",
       "name": "Mazar-i-Sharif",
       "country_iso3": "AFG",
       "lat": 36.7,
       "lon": 67.1,
       "pop": 458151.0,
       "is_capital": false,
-      "hex_id": 7666,
+      "hex_id": 10126,
       "source_tag": "CACHED"
     },
     {
-      "id": "KAZ_202",
+      "id": "KAZ_410",
       "name": "Qaraghandy",
       "country_iso3": "KAZ",
       "lat": 49.885,
       "lon": 73.115,
       "pop": 451800.0,
       "is_capital": false,
-      "hex_id": 8512,
+      "hex_id": 12089,
       "source_tag": "CACHED"
     },
     {
-      "id": "CMR_203",
+      "id": "CMR_411",
       "name": "Bamenda",
       "country_iso3": "CMR",
       "lat": 5.96,
       "lon": 10.15,
       "pop": 445299.0,
       "is_capital": false,
-      "hex_id": 3003,
+      "hex_id": 5656,
       "source_tag": "CACHED"
     },
     {
-      "id": "CMR_204",
+      "id": "CMR_412",
       "name": "Garoua",
       "country_iso3": "CMR",
       "lat": 9.3,
       "lon": 13.39,
       "pop": 436899.0,
       "is_capital": false,
-      "hex_id": 3604,
+      "hex_id": 6208,
       "source_tag": "CACHED"
     },
     {
-      "id": "ZMB_205",
+      "id": "ZMB_413",
       "name": "Kitwe",
       "country_iso3": "ZMB",
       "lat": -12.81,
       "lon": 28.22,
       "pop": 404901.0,
       "is_capital": false,
-      "hex_id": 989,
+      "hex_id": 3288,
       "source_tag": "CACHED"
     },
     {
-      "id": "UGA_206",
+      "id": "TZA_414",
+      "name": "Zanzibar",
+      "country_iso3": "TZA",
+      "lat": -6.16,
+      "lon": 39.2,
+      "pop": 403658.0,
+      "is_capital": false,
+      "hex_id": 4011,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "UGA_415",
       "name": "Mbale",
       "country_iso3": "UGA",
       "lat": 1.0904,
       "lon": 34.17,
       "pop": 402368.0,
       "is_capital": false,
-      "hex_id": 2424,
+      "hex_id": 5148,
       "source_tag": "CACHED"
     },
     {
-      "id": "SDN_207",
+      "id": "SDN_416",
       "name": "Kassala",
       "country_iso3": "SDN",
       "lat": 15.46,
       "lon": 36.39,
       "pop": 401477.0,
       "is_capital": false,
-      "hex_id": 4510,
+      "hex_id": 7107,
       "source_tag": "CACHED"
     },
     {
-      "id": "SDN_208",
+      "id": "THA_417",
+      "name": "Chiang Mai",
+      "country_iso3": "THA",
+      "lat": 18.8,
+      "lon": 98.98,
+      "pop": 397211.0,
+      "is_capital": false,
+      "hex_id": 7506,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SDN_418",
       "name": "Al-Ubayyid",
       "country_iso3": "SDN",
       "lat": 13.1833,
       "lon": 30.2167,
       "pop": 393311.0,
       "is_capital": false,
-      "hex_id": 4204,
+      "hex_id": 6768,
       "source_tag": "CACHED"
     },
     {
-      "id": "MOZ_209",
+      "id": "MOZ_419",
       "name": "Nampula",
       "country_iso3": "MOZ",
       "lat": -15.136,
       "lon": 39.293,
       "pop": 388526.0,
       "is_capital": false,
-      "hex_id": 875,
+      "hex_id": 2869,
       "source_tag": "CACHED"
     },
     {
-      "id": "LBY_210",
+      "id": "LBY_420",
       "name": "Misrata",
       "country_iso3": "LBY",
       "lat": 32.38,
       "lon": 15.1,
       "pop": 386120.0,
       "is_capital": false,
-      "hex_id": 7142,
+      "hex_id": 9383,
       "source_tag": "CACHED"
     },
     {
-      "id": "BFA_211",
+      "id": "NZL_421",
+      "name": "Christchurch",
+      "country_iso3": "NZL",
+      "lat": -43.535,
+      "lon": 172.63,
+      "pop": 363200.0,
+      "is_capital": false,
+      "hex_id": 157,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BFA_422",
       "name": "Bobo Dioulasso",
       "country_iso3": "BFA",
       "lat": 11.18,
       "lon": -4.29,
       "pop": 360106.0,
       "is_capital": false,
-      "hex_id": 3869,
+      "hex_id": 6413,
       "source_tag": "CACHED"
     },
     {
-      "id": "KEN_212",
+      "id": "KEN_423",
       "name": "Eldoret",
       "country_iso3": "KEN",
       "lat": 0.52,
       "lon": 35.27,
       "pop": 353381.0,
       "is_capital": false,
-      "hex_id": 2344,
+      "hex_id": 5048,
       "source_tag": "CACHED"
     },
     {
-      "id": "TZA_213",
-      "name": "Arusha",
-      "country_iso3": "TZA",
-      "lat": -3.36,
-      "lon": 36.67,
-      "pop": 341136.0,
+      "id": "THA_424",
+      "name": "Nakhon Ratchasima",
+      "country_iso3": "THA",
+      "lat": 15.0,
+      "lon": 102.1,
+      "pop": 334984.0,
       "is_capital": false,
-      "hex_id": 1828,
+      "hex_id": 7023,
       "source_tag": "CACHED"
     },
     {
-      "id": "TUN_214",
+      "id": "PRK_425",
+      "name": "Wonsan",
+      "country_iso3": "PRK",
+      "lat": 39.1605,
+      "lon": 127.4308,
+      "pop": 329207.0,
+      "is_capital": false,
+      "hex_id": 10597,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "TUN_426",
       "name": "Sousse",
       "country_iso3": "TUN",
       "lat": 35.83,
       "lon": 10.625,
       "pop": 327004.0,
       "is_capital": false,
-      "hex_id": 7538,
+      "hex_id": 9944,
       "source_tag": "CACHED"
     },
     {
-      "id": "UZB_215",
+      "id": "ROU_427",
+      "name": "Iași",
+      "country_iso3": "ROU",
+      "lat": 47.1683,
+      "lon": 27.5749,
+      "pop": 325914.0,
+      "is_capital": false,
+      "hex_id": 11735,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PRY_428",
+      "name": "Ciudad del Este",
+      "country_iso3": "PRY",
+      "lat": -25.5167,
+      "lon": -54.6161,
+      "pop": 320872.0,
+      "is_capital": false,
+      "hex_id": 1124,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "UZB_429",
       "name": "Bukhara",
       "country_iso3": "UZB",
       "lat": 39.78,
       "lon": 64.43,
       "pop": 319476.0,
       "is_capital": false,
-      "hex_id": 7964,
+      "hex_id": 10698,
       "source_tag": "CACHED"
     },
     {
-      "id": "UGA_216",
+      "id": "UGA_430",
       "name": "Jinja",
       "country_iso3": "UGA",
       "lat": 0.4404,
       "lon": 33.1999,
       "pop": 301619.0,
       "is_capital": false,
-      "hex_id": 2342,
+      "hex_id": 5046,
       "source_tag": "CACHED"
     },
     {
-      "id": "SEN_217",
+      "id": "BLR_431",
+      "name": "Brest",
+      "country_iso3": "BLR",
+      "lat": 52.1,
+      "lon": 23.7,
+      "pop": 300715.0,
+      "is_capital": false,
+      "hex_id": 12566,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PRK_432",
+      "name": "Sinuiju",
+      "country_iso3": "PRK",
+      "lat": 40.0859,
+      "lon": 124.4213,
+      "pop": 288112.0,
+      "is_capital": false,
+      "hex_id": 10739,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ECU_433",
+      "name": "Cuenca",
+      "country_iso3": "ECU",
+      "lat": -2.9,
+      "lon": -79.0,
+      "pop": 286878.0,
+      "is_capital": false,
+      "hex_id": 4529,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SEN_434",
       "name": "Kaolack",
       "country_iso3": "SEN",
       "lat": 14.15,
       "lon": -16.1,
       "pop": 277812.0,
       "is_capital": false,
-      "hex_id": 4260,
+      "hex_id": 6842,
       "source_tag": "CACHED"
     },
     {
-      "id": "TKM_218",
-      "name": "Türkmenabat",
-      "country_iso3": "TKM",
-      "lat": 39.11,
-      "lon": 63.58,
-      "pop": 234817.0,
+      "id": "SWE_435",
+      "name": "Malmö",
+      "country_iso3": "SWE",
+      "lat": 55.5994,
+      "lon": 13.0231,
+      "pop": 269349.0,
       "is_capital": false,
-      "hex_id": 7857,
+      "hex_id": 13078,
       "source_tag": "CACHED"
     },
     {
-      "id": "NER_219",
+      "id": "FIN_436",
+      "name": "Tampere",
+      "country_iso3": "FIN",
+      "lat": 61.5,
+      "lon": 23.75,
+      "pop": 259279.0,
+      "is_capital": false,
+      "hex_id": 13800,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NER_437",
       "name": "Zinder",
       "country_iso3": "NER",
       "lat": 13.8,
       "lon": 8.9833,
       "pop": 230358.0,
       "is_capital": false,
-      "hex_id": 4183,
+      "hex_id": 6752,
       "source_tag": "CACHED"
     },
     {
-      "id": "MOZ_220",
+      "id": "CHL_438",
+      "name": "Iquique",
+      "country_iso3": "CHL",
+      "lat": -20.25,
+      "lon": -70.13,
+      "pop": 227499.0,
+      "is_capital": false,
+      "hex_id": 1801,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SRB_439",
+      "name": "Novi Sad",
+      "country_iso3": "SRB",
+      "lat": 45.2504,
+      "lon": 19.8499,
+      "pop": 225457.0,
+      "is_capital": false,
+      "hex_id": 11420,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MOZ_440",
       "name": "Nacala",
       "country_iso3": "MOZ",
       "lat": -14.5186,
       "lon": 40.715,
       "pop": 224795.0,
       "is_capital": false,
-      "hex_id": 876,
+      "hex_id": 3045,
       "source_tag": "CACHED"
     },
     {
-      "id": "BIH_221",
+      "id": "BIH_441",
       "name": "Banja Luka",
       "country_iso3": "BIH",
       "lat": 44.7804,
       "lon": 17.18,
       "pop": 221738.0,
       "is_capital": false,
-      "hex_id": 8227,
+      "hex_id": 11262,
       "source_tag": "CACHED"
     },
     {
-      "id": "ETH_222",
+      "id": "ETH_442",
       "name": "Bahir Dar",
       "country_iso3": "ETH",
       "lat": 11.6001,
       "lon": 37.3833,
       "pop": 206748.0,
       "is_capital": false,
-      "hex_id": 3910,
+      "hex_id": 6554,
       "source_tag": "CACHED"
     },
     {
-      "id": "ZMB_223",
+      "id": "PRT_443",
+      "name": "Funchal",
+      "country_iso3": "PRT",
+      "lat": 32.65,
+      "lon": -16.88,
+      "pop": 204767.0,
+      "is_capital": false,
+      "hex_id": 9501,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ZMB_444",
       "name": "Kabwe",
       "country_iso3": "ZMB",
       "lat": -14.44,
       "lon": 28.45,
       "pop": 188979.0,
       "is_capital": false,
-      "hex_id": 864,
+      "hex_id": 3036,
       "source_tag": "CACHED"
     },
     {
-      "id": "BEN_224",
+      "id": "BEN_445",
       "name": "Parakou",
       "country_iso3": "BEN",
       "lat": 9.34,
       "lon": 2.62,
       "pop": 188853.0,
       "is_capital": false,
-      "hex_id": 3593,
+      "hex_id": 6199,
       "source_tag": "CACHED"
     },
     {
-      "id": "MDG_225",
+      "id": "MDG_446",
       "name": "Fianarantsoa",
       "country_iso3": "MDG",
       "lat": -21.4333,
       "lon": 47.0833,
       "pop": 184184.0,
       "is_capital": false,
-      "hex_id": 462,
+      "hex_id": 1676,
       "source_tag": "CACHED"
     },
     {
-      "id": "LBY_226",
+      "id": "LBY_447",
       "name": "Zuwara",
       "country_iso3": "LBY",
       "lat": 32.9344,
       "lon": 12.0791,
       "pop": 180310.0,
       "is_capital": false,
-      "hex_id": 7225,
+      "hex_id": 9521,
       "source_tag": "CACHED"
     },
     {
-      "id": "MMR_227",
+      "id": "MMR_448",
       "name": "Sittwe",
       "country_iso3": "MMR",
       "lat": 20.14,
       "lon": 92.88,
       "pop": 179032.0,
       "is_capital": false,
-      "hex_id": 5276,
+      "hex_id": 7753,
       "source_tag": "CACHED"
     },
     {
-      "id": "TKM_228",
+      "id": "TKM_449",
       "name": "Mary",
       "country_iso3": "TKM",
       "lat": 37.6,
       "lon": 61.8333,
       "pop": 178708.0,
       "is_capital": false,
-      "hex_id": 7736,
+      "hex_id": 10266,
       "source_tag": "CACHED"
     },
     {
-      "id": "GIN_229",
+      "id": "GIN_450",
       "name": "Nzérékoré",
       "country_iso3": "GIN",
       "lat": 7.76,
       "lon": -8.83,
       "pop": 168121.0,
       "is_capital": false,
-      "hex_id": 3294,
+      "hex_id": 6068,
       "source_tag": "CACHED"
     },
     {
-      "id": "SSD_230",
+      "id": "SSD_451",
       "name": "Malakal",
       "country_iso3": "SSD",
       "lat": 9.5369,
       "lon": 31.656,
       "pop": 160765.0,
       "is_capital": false,
-      "hex_id": 3622,
+      "hex_id": 6222,
       "source_tag": "CACHED"
     },
     {
-      "id": "TCD_231",
+      "id": "BOL_452",
+      "name": "Tarija",
+      "country_iso3": "BOL",
+      "lat": -21.5167,
+      "lon": -64.75,
+      "pop": 159269.0,
+      "is_capital": false,
+      "hex_id": 1468,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "TCD_453",
       "name": "Abéché",
       "country_iso3": "TCD",
       "lat": 13.84,
       "lon": 20.83,
       "pop": 158317.0,
       "is_capital": false,
-      "hex_id": 4296,
+      "hex_id": 6761,
       "source_tag": "CACHED"
     },
     {
-      "id": "TCD_232",
+      "id": "TCD_454",
       "name": "Moundou",
       "country_iso3": "TCD",
       "lat": 8.55,
       "lon": 16.09,
       "pop": 156705.0,
       "is_capital": false,
-      "hex_id": 3416,
+      "hex_id": 6087,
       "source_tag": "CACHED"
     },
     {
-      "id": "ETH_233",
+      "id": "ETH_455",
       "name": "Gondar",
       "country_iso3": "ETH",
       "lat": 12.61,
       "lon": 37.46,
       "pop": 156230.0,
       "is_capital": false,
-      "hex_id": 4111,
+      "hex_id": 6664,
       "source_tag": "CACHED"
     },
     {
-      "id": "MDG_234",
+      "id": "KHM_456",
+      "name": "Battambang",
+      "country_iso3": "KHM",
+      "lat": 13.1,
+      "lon": 103.2,
+      "pop": 154773.0,
+      "is_capital": false,
+      "hex_id": 6802,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MDG_457",
       "name": "Mahajanga",
       "country_iso3": "MDG",
       "lat": -15.67,
       "lon": 46.345,
       "pop": 154657.0,
       "is_capital": false,
-      "hex_id": 796,
+      "hex_id": 2673,
       "source_tag": "CACHED"
     },
     {
-      "id": "AGO_235",
-      "name": "Moçâmedes",
-      "country_iso3": "AGO",
-      "lat": -15.19,
-      "lon": 12.16,
-      "pop": 132900.0,
+      "id": "NZL_458",
+      "name": "Hamilton",
+      "country_iso3": "NZL",
+      "lat": -37.7783,
+      "lon": 175.2896,
+      "pop": 148200.0,
       "is_capital": false,
-      "hex_id": 806,
+      "hex_id": 309,
       "source_tag": "CACHED"
     },
     {
-      "id": "SSD_236",
+      "id": "NOR_459",
+      "name": "Trondheim",
+      "country_iso3": "NOR",
+      "lat": 63.4167,
+      "lon": 10.4167,
+      "pop": 147139.0,
+      "is_capital": false,
+      "hex_id": 14190,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "PNG_460",
+      "name": "Lae",
+      "country_iso3": "PNG",
+      "lat": -6.733,
+      "lon": 146.99,
+      "pop": 131052.0,
+      "is_capital": false,
+      "hex_id": 4048,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SSD_461",
       "name": "Wau",
       "country_iso3": "SSD",
       "lat": 7.7,
       "lon": 27.99,
       "pop": 127384.0,
       "is_capital": false,
-      "hex_id": 3331,
+      "hex_id": 5950,
       "source_tag": "CACHED"
     },
     {
-      "id": "MLI_237",
+      "id": "AGO_462",
+      "name": "Malanje",
+      "country_iso3": "AGO",
+      "lat": -9.54,
+      "lon": 16.34,
+      "pop": 125856.0,
+      "is_capital": false,
+      "hex_id": 3668,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MLI_463",
       "name": "Ségou",
       "country_iso3": "MLI",
       "lat": 13.44,
       "lon": -6.26,
       "pop": 122952.0,
       "is_capital": false,
-      "hex_id": 4168,
+      "hex_id": 6740,
       "source_tag": "CACHED"
     },
     {
-      "id": "MLI_238",
+      "id": "MLI_464",
       "name": "Gao",
       "country_iso3": "MLI",
       "lat": 16.2666,
       "lon": -0.05,
       "pop": 116967.0,
       "is_capital": false,
-      "hex_id": 4577,
+      "hex_id": 7079,
       "source_tag": "CACHED"
     },
     {
-      "id": "GAB_239",
+      "id": "GAB_465",
       "name": "Port-Gentil",
       "country_iso3": "GAB",
       "lat": -0.72,
       "lon": 8.78,
       "pop": 116836.0,
       "is_capital": false,
-      "hex_id": 2153,
+      "hex_id": 4807,
       "source_tag": "CACHED"
     },
     {
-      "id": "NER_240",
+      "id": "NER_466",
       "name": "Tahoua",
       "country_iso3": "NER",
       "lat": 14.9,
       "lon": 5.2599,
       "pop": 115956.0,
       "is_capital": false,
-      "hex_id": 4379,
+      "hex_id": 6970,
       "source_tag": "CACHED"
     },
     {
-      "id": "GIN_241",
+      "id": "GIN_467",
       "name": "Kankan",
       "country_iso3": "GIN",
       "lat": 10.39,
       "lon": -9.31,
       "pop": 114009.0,
       "is_capital": false,
-      "hex_id": 3675,
+      "hex_id": 6302,
       "source_tag": "CACHED"
     },
     {
-      "id": "LKA_242",
+      "id": "LKA_468",
       "name": "Kandy",
       "country_iso3": "LKA",
       "lat": 7.28,
       "lon": 80.67,
       "pop": 111701.0,
       "is_capital": false,
-      "hex_id": 3266,
+      "hex_id": 5980,
       "source_tag": "CACHED"
     },
     {
-      "id": "MWI_243",
+      "id": "MWI_469",
       "name": "Mzuzu",
       "country_iso3": "MWI",
       "lat": -11.46,
       "lon": 34.02,
       "pop": 110201.0,
       "is_capital": false,
-      "hex_id": 1077,
+      "hex_id": 3386,
       "source_tag": "CACHED"
     },
     {
-      "id": "BWA_244",
+      "id": "PAN_470",
+      "name": "David",
+      "country_iso3": "PAN",
+      "lat": 8.4333,
+      "lon": -82.4333,
+      "pop": 110037.0,
+      "is_capital": false,
+      "hex_id": 6040,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "KHM_471",
+      "name": "Siem Reap",
+      "country_iso3": "KHM",
+      "lat": 13.3666,
+      "lon": 103.85,
+      "pop": 109398.0,
+      "is_capital": false,
+      "hex_id": 6803,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ERI_472",
+      "name": "Assab",
+      "country_iso3": "ERI",
+      "lat": 13.01,
+      "lon": 42.73,
+      "pop": 105496.0,
+      "is_capital": false,
+      "hex_id": 6668,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BWA_473",
       "name": "Francistown",
       "country_iso3": "BWA",
       "lat": -21.17,
       "lon": 27.5,
       "pop": 89979.0,
       "is_capital": false,
-      "hex_id": 447,
+      "hex_id": 1665,
       "source_tag": "CACHED"
     },
     {
-      "id": "TGO_245",
+      "id": "CRI_474",
+      "name": "Limón",
+      "country_iso3": "CRI",
+      "lat": 10.0,
+      "lon": -83.0333,
+      "pop": 85001.0,
+      "is_capital": false,
+      "hex_id": 6274,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "GEO_475",
+      "name": "Sukhumi",
+      "country_iso3": "GEO",
+      "lat": 43.02,
+      "lon": 41.02,
+      "pop": 81546.0,
+      "is_capital": false,
+      "hex_id": 11126,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "TGO_476",
       "name": "Atakpamé",
       "country_iso3": "TGO",
       "lat": 7.53,
       "lon": 1.12,
       "pop": 80683.0,
       "is_capital": false,
-      "hex_id": 3304,
+      "hex_id": 5929,
       "source_tag": "CACHED"
     },
     {
-      "id": "COG_246",
+      "id": "MNG_477",
+      "name": "Erdenet",
+      "country_iso3": "MNG",
+      "lat": 49.0533,
+      "lon": 104.1183,
+      "pop": 79647.0,
+      "is_capital": false,
+      "hex_id": 12109,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SWE_478",
+      "name": "Sundsvall",
+      "country_iso3": "SWE",
+      "lat": 62.4001,
+      "lon": 17.3167,
+      "pop": 73389.0,
+      "is_capital": false,
+      "hex_id": 13994,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "TKM_479",
+      "name": "Türkmenbaşy",
+      "country_iso3": "TKM",
+      "lat": 40.023,
+      "lon": 52.9697,
+      "pop": 68292.0,
+      "is_capital": false,
+      "hex_id": 10690,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NOR_480",
+      "name": "Kristiansand",
+      "country_iso3": "NOR",
+      "lat": 58.1456,
+      "lon": 7.975,
+      "pop": 63814.0,
+      "is_capital": false,
+      "hex_id": 13424,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "COG_481",
       "name": "Kayes",
       "country_iso3": "COG",
       "lat": -4.18,
       "lon": 13.28,
       "pop": 62521.0,
       "is_capital": false,
-      "hex_id": 1722,
+      "hex_id": 4331,
       "source_tag": "CACHED"
     },
     {
-      "id": "CAF_247",
+      "id": "CAF_482",
       "name": "Bambari",
       "country_iso3": "CAF",
       "lat": 5.762,
       "lon": 20.6672,
       "pop": 62098.0,
       "is_capital": false,
-      "hex_id": 3013,
+      "hex_id": 5664,
       "source_tag": "CACHED"
     },
     {
-      "id": "BWA_248",
+      "id": "PNG_483",
+      "name": "Mt.  Hagen",
+      "country_iso3": "PNG",
+      "lat": -5.8632,
+      "lon": 144.2168,
+      "pop": 59064.0,
+      "is_capital": false,
+      "hex_id": 4158,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "BWA_484",
       "name": "Mahalapye",
       "country_iso3": "BWA",
       "lat": -23.1,
       "lon": 26.82,
       "pop": 50744.0,
       "is_capital": false,
-      "hex_id": 348,
+      "hex_id": 1401,
       "source_tag": "CACHED"
     },
     {
-      "id": "KEN_249",
+      "id": "KEN_485",
       "name": "Meru",
       "country_iso3": "KEN",
       "lat": 0.06,
       "lon": 37.64,
       "pop": 47226.0,
       "is_capital": false,
-      "hex_id": 2266,
+      "hex_id": 4942,
       "source_tag": "CACHED"
     },
     {
-      "id": "MRT_250",
+      "id": "MRT_486",
       "name": "Atar",
       "country_iso3": "MRT",
       "lat": 20.5166,
       "lon": -13.05,
       "pop": 44265.0,
       "is_capital": false,
-      "hex_id": 5293,
+      "hex_id": 7678,
       "source_tag": "CACHED"
     },
     {
-      "id": "GAB_251",
+      "id": "GAB_487",
       "name": "Franceville",
       "country_iso3": "GAB",
       "lat": -1.6333,
       "lon": 13.5833,
       "pop": 42967.0,
       "is_capital": false,
-      "hex_id": 1983,
+      "hex_id": 4694,
       "source_tag": "CACHED"
     },
     {
-      "id": "NAM_252",
+      "id": "FIN_488",
+      "name": "Rovaniemi",
+      "country_iso3": "FIN",
+      "lat": 66.5,
+      "lon": 25.7159,
+      "pop": 34781.0,
+      "is_capital": false,
+      "hex_id": 14592,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "URY_489",
+      "name": "Durazno",
+      "country_iso3": "URY",
+      "lat": -33.41,
+      "lon": -56.51,
+      "pop": 34037.0,
+      "is_capital": false,
+      "hex_id": 512,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MNG_490",
+      "name": "Choibalsan",
+      "country_iso3": "MNG",
+      "lat": 48.0666,
+      "lon": 114.506,
+      "pop": 33376.0,
+      "is_capital": false,
+      "hex_id": 11952,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "SUR_491",
+      "name": "Cottica",
+      "country_iso3": "SUR",
+      "lat": 3.85,
+      "lon": -54.2333,
+      "pop": 29210.0,
+      "is_capital": false,
+      "hex_id": 5310,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "NAM_492",
       "name": "Otjiwarongo",
       "country_iso3": "NAM",
       "lat": -20.4595,
       "lon": 16.64,
       "pop": 24815.0,
       "is_capital": false,
-      "hex_id": 510,
+      "hex_id": 1865,
       "source_tag": "CACHED"
     },
     {
-      "id": "NAM_253",
+      "id": "NAM_493",
       "name": "Grootfontein",
       "country_iso3": "NAM",
       "lat": -19.5666,
       "lon": 18.1166,
       "pop": 24099.0,
       "is_capital": false,
-      "hex_id": 555,
+      "hex_id": 2019,
       "source_tag": "CACHED"
     },
     {
-      "id": "CAF_254",
+      "id": "SEN_494",
+      "name": "Kaédi",
+      "country_iso3": "SEN",
+      "lat": 16.15,
+      "lon": -13.5,
+      "pop": 21656.0,
+      "is_capital": false,
+      "hex_id": 7069,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "DNK_495",
+      "name": "Nuuk",
+      "country_iso3": "DNK",
+      "lat": 64.1983,
+      "lon": -51.7327,
+      "pop": 14798.0,
+      "is_capital": false,
+      "hex_id": 14156,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CAF_496",
       "name": "Obo",
       "country_iso3": "CAF",
       "lat": 5.4,
       "lon": 26.5,
       "pop": 12887.0,
       "is_capital": false,
-      "hex_id": 3019,
+      "hex_id": 5669,
       "source_tag": "CACHED"
     },
     {
-      "id": "MRT_255",
+      "id": "DNK_497",
+      "name": "Narsarsuaq",
+      "country_iso3": "DNK",
+      "lat": 61.1666,
+      "lon": -45.4166,
+      "pop": 10000.0,
+      "is_capital": false,
+      "hex_id": 13766,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MRT_498",
       "name": "Ayoun el Atrous",
       "country_iso3": "MRT",
       "lat": 16.6666,
       "lon": -9.6167,
       "pop": 10000.0,
       "is_capital": false,
-      "hex_id": 4667,
+      "hex_id": 7196,
       "source_tag": "CACHED"
     }
   ]

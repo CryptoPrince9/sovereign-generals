@@ -101,3 +101,111 @@ test("combat forecast predicts terrain modifiers and War Room tracks Warscore & 
   assert.equal(wars[0].battlesWon, 1);
   assert.equal(wars[0].hexesCaptured, 1);
 });
+
+import { buildStructure, orderMoveUnit } from "../../web/js/sim/engine.js";
+
+test("grid interconnector sells surplus power cross-border for FX cash & cures deficit neighbor", () => {
+  const { rawWorld, countries, cities } = makeMiniWarWorld();
+  // Give EGY a surplus (1900 MW Gen vs 1080 MW Demand) and SDN a severe deficit (450 MW Gen vs 1080 MW Demand)
+  countries.countries.EGY.base_power_mw = 2200;
+  countries.countries.EGY.indicators["EG.ELC.ACCS.ZS"].value = 100;
+  countries.countries.SDN.base_power_mw = 450;
+  countries.countries.SDN.indicators["EG.ELC.ACCS.ZS"].value = 50;
+
+  const world = prepareWorld(structuredClone(rawWorld), countries, cities, null);
+  const sim = createSimulation(world, countries, null, "EGY", { speed: 1 });
+  assert.equal(sim.provinces.SDN.brownout, true, "SDN starts in brownout");
+  assert.equal(sim.provinces.EGY.soldForeignMw, 0, "No cross-border power sale yet before grid interconnector or trade pact");
+
+  const bRes = buildStructure(sim, world, 0, "interconnector");
+  assert.equal(bRes.ok, true);
+  assert.ok(sim.provinces.EGY.soldForeignMw > 0, `Expected EGY to sell surplus MW cross-border, got ${sim.provinces.EGY.soldForeignMw}`);
+  assert.ok(sim.provinces.EGY.powerExportRevB > 0, "Expected positive weekly power export revenue");
+  assert.ok(sim.provinces.SDN.transferredMw > 0, "Expected SDN to import grid power");
+  assert.equal(sim.provinces.SDN.brownout, false, "Cross-border interconnector sale should cure SDN brownout");
+  assert.ok(sim.lastBudget.powerExportB > 0, "Player budget must reflect power export revenue");
+});
+
+test("factory, port, transport, city, and farm buildings boost GDP, unit transit speed, and compound growth", () => {
+  const { rawWorld, countries, cities } = makeMiniWarWorld();
+  countries.countries.EGY.base_power_mw = 8500;
+  countries.countries.EGY.indicators["EG.ELC.ACCS.ZS"].value = 100;
+  const world = prepareWorld(structuredClone(rawWorld), countries, cities, null);
+  const sim = createSimulation(world, countries, null, "EGY", { speed: 1 });
+
+  const initialGdpB = sim.provinces.EGY.gdp / 1e9;
+  const initialPop = sim.provinces.EGY.pop;
+  const initialLegit = sim.provinces.EGY.legitimacy;
+
+  const fac = buildStructure(sim, world, 0, "factory_zone");
+  assert.equal(fac.ok, true);
+  assert.ok(fac.capitalBoostB >= 3.0);
+  assert.ok(sim.provinces.EGY.gdp / 1e9 > initialGdpB + 3.0, "Factory Zone must immediately raise provincial GDP");
+
+  const port = buildStructure(sim, world, 0, "commercial_port");
+  assert.equal(port.ok, true);
+  const city = buildStructure(sim, world, 1, "urban_district");
+  assert.equal(city.ok, true);
+  assert.ok(sim.provinces.EGY.pop > initialPop, "Urban district must expand population");
+  assert.ok(sim.provinces.EGY.legitimacy >= initialLegit, "Urban district must boost legitimacy");
+
+  const farm = buildStructure(sim, world, 1, "irrigated_farm");
+  assert.equal(farm.ok, true);
+
+  // Measure transport hub speedup against baseline movement on flat terrain
+  const hub = buildStructure(sim, world, 1, "transport_hub");
+  assert.equal(hub.ok, true);
+  const dep = deployTaskForce(sim, world, 0, "armor");
+  assert.equal(dep.ok, true);
+  orderMoveUnit(sim, world, dep.unit.id, 1);
+  stepSimulation(sim, world, 1.0);
+  // Armor base speed 0.85 * arid 0.78 * transport 1.18 = 0.782 -> after 2 steps moves into hex 1 (faster than without transport)
+  assert.ok(dep.unit.progress > 0.7 || dep.unit.hexIdx === 1);
+
+  const postBuildGdp = sim.provinces.EGY.gdp;
+  for (let i = 0; i < 4; i++) stepSimulation(sim, world, 1.0);
+  assert.ok(sim.provinces.EGY.gdp > postBuildGdp, "Powered industrial & trade infrastructure must compound GDP weekly");
+});
+
+test("peaceful unification delivers union GDP synergy, grid pooling, and FX relief", () => {
+  const { rawWorld, countries, cities } = makeMiniWarWorld();
+  const world = prepareWorld(structuredClone(rawWorld), countries, cities, null);
+  const sim = createSimulation(world, countries, {
+    fx_rates: { base: "USD", rates: { USD: 1.0, EGP: 48.5, LYD: 4.8 } },
+  }, "EGY", { speed: 1 });
+  sim.nations.EGY.fxStress = 24;
+  sim.diplomacy.EGY.LBY.affinity = 84;
+  sim.diplomacy.LBY.EGY.affinity = 84;
+
+  const treasuryBefore = sim.nations.EGY.treasuryB;
+  const fxStressBefore = sim.nations.EGY.fxStress;
+  const capBefore = sim.nations.EGY.forceCap;
+  const lbyGdpBefore = sim.provinces.LBY.gdp;
+
+  const res = attemptUnification(sim, world, "LBY", "referendum");
+  assert.equal(res.ok, true);
+  assert.ok(res.unionGains, "Unification must return quantified unionGains");
+  assert.ok(res.unionGains.addedGdpB > lbyGdpBefore / 1e9, "Joined province must gain single-market GDP synergy");
+  assert.ok(sim.nations.EGY.treasuryB > treasuryBefore, "Union must pool target treasury");
+  assert.ok(sim.nations.EGY.forceCap > capBefore, "Union must expand force cap");
+  assert.ok(sim.nations.EGY.fxStress < fxStressBefore, "Union must relieve FX stress");
+  assert.ok(sim.provinces.LBY.interconnectorCapMW >= 600, "Union must unlock continental grid capacity");
+});
+
+test("dynamic forex rates move with war/inflation while pegged SAR remains fixed", () => {
+  const { rawWorld, countries, cities } = makeMiniWarWorld();
+  countries.countries.EGY.currency = "EGP";
+  countries.countries.SDN.currency = "SDG";
+  countries.countries.LBY.currency = "SAR"; // test pegged currency invariance
+  const world = prepareWorld(structuredClone(rawWorld), countries, cities, null);
+  const sim = createSimulation(world, countries, {
+    fx_rates: { base: "USD", rates: { USD: 1.0, EGP: 50.0, SDG: 600.0, SAR: 3.75 } },
+  }, "EGY", { speed: 1 });
+
+  attemptUnification(sim, world, "SDN", "war");
+  for (let i = 0; i < 6; i++) stepSimulation(sim, world, 1.0);
+
+  assert.ok(sim.fxRates.rates.EGP > 50.0, `Floating EGP should depreciate under war/inflation shock (got ${sim.fxRates.rates.EGP})`);
+  assert.ok(sim.nations.EGY.fxRateDeltaPct > 0, "Player fxRateDeltaPct should reflect depreciation");
+  assert.equal(sim.fxRates.rates.SAR, 3.75, "Pegged SAR must stay fixed at 3.75");
+});

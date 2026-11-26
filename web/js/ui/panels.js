@@ -411,7 +411,11 @@ export function initPanels(app) {
 
     const currency = c?.currency ?? "USD";
     const fxRate = sim.fxRates?.rates?.[currency];
-    const fxText = fxRate ? `${(nat?.fxStress ?? 0).toFixed(0)}% · ${Number(fxRate).toFixed(2)} ${currency}` : `${(nat?.fxStress ?? 0).toFixed(0)}%`;
+    const fxDeltaPct = Number(nat?.fxRateDeltaPct ?? 0);
+    const fxDeltaStr = fxDeltaPct === 0 ? "" : ` (${fxDeltaPct > 0 ? "+" : ""}${fxDeltaPct.toFixed(1)}%)`;
+    const fxText = fxRate
+      ? `${(nat?.fxStress ?? 0).toFixed(0)}% · ${Number(fxRate).toFixed(2)} ${currency}${fxDeltaStr}`
+      : `${(nat?.fxStress ?? 0).toFixed(0)}%`;
 
     if (el.hudCountryIso) el.hudCountryIso.textContent = playerIso;
     if (el.hudCountryName) el.hudCountryName.textContent = c?.name ?? playerIso;
@@ -627,6 +631,7 @@ export function initPanels(app) {
           <div class="kv-grid">
             <div class="kv-box"><span class="kv-label">Local Power / Demand</span><span class="kv-val mono">${fmtMw(prov.localGeneratedMw)} / ${fmtMw(prov.demandMw)} MW</span></div>
             <div class="kv-box"><span class="kv-label">Interconnector Flow</span><span class="kv-val mono">+${fmtMw(prov.transferredMw)} / -${fmtMw(prov.exportedMw)} (Cap ${fmtMw(prov.interconnectorCapMW)})</span></div>
+            <div class="kv-box"><span class="kv-label">Power Export Sales</span><span class="kv-val mono" style="color:${(prov.powerExportRevB ?? 0) > 0 ? "var(--emerald)" : "var(--text-primary)"};">${fmtMw(prov.soldForeignMw ?? 0)} MW · +${fmtCompactMoneyB(prov.powerExportRevB ?? 0)}/wk</span></div>
             <div class="kv-box"><span class="kv-label">Water / Stability</span><span class="kv-val mono">${prov.waterScore.toFixed(0)}% / ${prov.stability.toFixed(0)}%</span></div>
             <div class="kv-box"><span class="kv-label">Legitimacy / Resist</span><span class="kv-val mono">${prov.legitimacy.toFixed(0)}% / ${prov.resistance.toFixed(0)}% (${secessionRisk})</span></div>
             <div class="kv-box"><span class="kv-label">Weekly GDP Flow</span><span class="kv-val mono">${fmtCompactMoneyB(prov.gdpFlow)}/wk</span></div>
@@ -703,15 +708,16 @@ export function initPanels(app) {
             .map((s) => {
               const afford = (nat?.treasuryB ?? 0) >= s.costB;
               const disabled = !canBuildOnHex || !afford;
-              const effect = s.powerMw
-                ? `+${s.powerMw} MW`
-                : s.interconnectorMw
-                  ? `+${s.interconnectorMw} MW Grid Tie`
-                  : s.waterDelta > 0
-                    ? `+${s.waterDelta}% Water`
-                    : s.scienceDelta >= 1
-                      ? `+${s.scienceDelta} Sci/wk`
-                      : `+${s.forceCapDelta} Force Cap`;
+              const parts = [];
+              if (s.capitalBoostB) parts.push(`+$${s.capitalBoostB}B GDP`);
+              if (s.powerMw) parts.push(`+${s.powerMw} MW`);
+              if (s.interconnectorMw) parts.push(`+${s.interconnectorMw} MW Grid Tie`);
+              if (s.demandDeltaMw) parts.push(`-${s.demandDeltaMw} MW`);
+              if (s.waterDelta > 0) parts.push(`+${s.waterDelta}% H2O`);
+              if (s.popBoost) parts.push(`+${Math.round(s.popBoost / 1000)}K Pop`);
+              if (s.scienceDelta >= 1) parts.push(`+${s.scienceDelta} Sci/wk`);
+              if (s.forceCapDelta) parts.push(`+${s.forceCapDelta} Force Cap`);
+              const effect = parts.slice(0, 3).join(" · ");
               return `
                 <div class="action-row">
                   <div class="action-info">
@@ -849,10 +855,23 @@ export function initPanels(app) {
           ${economyVerdict}
         </div>
         <div class="kv-grid">
-          <div class="kv-box"><span class="kv-label">Weekly Tax &amp; Infra Rev</span><span class="kv-val mono" style="color:var(--emerald);">+${fmtCompactMoneyB(b.revenueB)}</span></div>
+          <div class="kv-box"><span class="kv-label">Weekly Tax &amp; Power Rev</span><span class="kv-val mono" style="color:var(--emerald);">+${fmtCompactMoneyB(b.revenueB)}${b.powerExportB > 0 ? ` (${fmtCompactMoneyB(b.powerExportB)} pwr)` : ""}</span></div>
           <div class="kv-box"><span class="kv-label">Force Upkeep &amp; War Burn</span><span class="kv-val mono" style="color:${b.upkeepB + b.warBurnB > 0 ? "var(--amber)" : "var(--text-primary)"};">-${fmtCompactMoneyB(b.upkeepB + b.warBurnB)}</span></div>
           <div class="kv-box"><span class="kv-label">Net Weekly Cashflow</span><span class="kv-val mono" style="color:${b.netB >= 0 ? "var(--emerald)" : "var(--danger)"};">${b.netB >= 0 ? "+" : ""}${b.netB.toFixed(2)}B/wk</span></div>
-          <div class="kv-box"><span class="kv-label">Output &amp; Science Flow</span><span class="kv-val mono">${fmtCompactMoneyB(b.gdpFlowWk)}/wk · +${Number(b.scienceWk ?? 0).toFixed(1)} Sci</span></div>
+          <div class="kv-box"><span class="kv-label">GDP Output &amp; Science</span><span class="kv-val mono">${fmtCompactMoneyB(b.gdpFlowWk)}/wk · +${Number(b.scienceWk ?? 0).toFixed(1)} Sci</span></div>
+          ${(() => {
+            const nat = sim.nations?.[sim.playerIso3];
+            const cur = world.countries?.[sim.playerIso3]?.currency ?? "USD";
+            const rate = sim.fxRates?.rates?.[cur];
+            const dPct = Number(nat?.fxRateDeltaPct ?? 0);
+            const rateText = rate ? `${Number(rate).toFixed(3)} ${cur}/USD` : `${cur}`;
+            const dText = dPct === 0 ? "Stable" : `${dPct > 0 ? "+" : ""}${dPct.toFixed(2)}%`;
+            const dCol = dPct > 0.5 ? "var(--danger)" : dPct < -0.2 ? "var(--emerald)" : "var(--text-primary)";
+            return `
+              <div class="kv-box"><span class="kv-label">Forex Rate (${esc(cur)})</span><span class="kv-val mono" style="color:${dCol};">${esc(rateText)} (${dText})</span></div>
+              <div class="kv-box"><span class="kv-label">CPI Inflation</span><span class="kv-val mono">${Number(nat?.inflationPct ?? 0).toFixed(1)}%</span></div>
+            `;
+          })()}
         </div>
         <div class="sparkline-grid">
           <div class="sparkline-box">

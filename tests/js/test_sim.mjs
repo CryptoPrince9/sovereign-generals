@@ -704,7 +704,7 @@ test("defeat triggers cleanly when player capital falls or legitimacy drops to z
   assert.equal(sim2.outcome?.status, "defeat");
 });
 
-test("90-nation full real dataset simulation smoke and 20-tick benchmark", () => {
+test("197-nation global dataset simulation smoke and 20-tick benchmark", () => {
   const hexWorld = JSON.parse(fs.readFileSync(path.join(ROOT, "data/hex_world.json"), "utf8"));
   const countriesData = JSON.parse(fs.readFileSync(path.join(ROOT, "data/countries.json"), "utf8"));
   const citiesData = JSON.parse(fs.readFileSync(path.join(ROOT, "data/cities.json"), "utf8"));
@@ -713,9 +713,9 @@ test("90-nation full real dataset simulation smoke and 20-tick benchmark", () =>
   const worldState = prepareWorld(hexWorld, countriesData, citiesData, liveOverlay);
   const t0 = performance.now();
   const sim = createSimulation(worldState, countriesData, liveOverlay, "EGY");
-  assert.equal(Object.keys(sim.nations).length, 90);
-  assert.equal(Object.keys(sim.provinces).length, 90);
-  assert.ok(sim.chokepoints.Suez && sim.chokepoints.Hormuz && sim.chokepoints.Malacca && sim.chokepoints.BabElMandeb);
+  assert.equal(Object.keys(sim.nations).length, 197);
+  assert.equal(Object.keys(sim.provinces).length, 197);
+  assert.ok(sim.chokepoints.Suez && sim.chokepoints.Hormuz && sim.chokepoints.Malacca && sim.chokepoints.Panama && sim.chokepoints.Dover);
 
   for (let w = 0; w < 20; w++) {
     stepSimulation(sim, worldState, 1);
@@ -734,5 +734,5 @@ test("90-nation full real dataset simulation smoke and 20-tick benchmark", () =>
     assert.ok(Number.isFinite(prov.stability), `NaN stability for ${iso}`);
     assert.ok(Number.isFinite(prov.legitimacy), `NaN legitimacy for ${iso}`);
   }
-  assert.ok(elapsedMs < 3000, `20-tick 90-nation sim took too long: ${elapsedMs.toFixed(1)}ms`);
+  assert.ok(elapsedMs < 5000, `20-tick 197-nation sim took too long: ${elapsedMs.toFixed(1)}ms`);
 });

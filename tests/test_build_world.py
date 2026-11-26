@@ -49,8 +49,8 @@ def _make_synthetic_cache(cache_dir: Path, include_microstate_polygons: bool = F
         ("086", "Br. Indian Ocean Ter.", -8.0, -6.5, 71.5, 73.2),
         ("710", "South Africa", -34.0, -23.0, 18.0, 31.0),
         ("360", "Indonesia", -8.0, 2.0, 96.0, 120.0),
-        # Out-of-theatre land polygon inside bounding box
-        ("724", "Spain", 37.0, 43.0, -8.0, 2.0),
+        # Excluded territory polygon inside bounding box
+        ("010", "Antarctica", -54.0, -51.0, -58.0, -50.0),
     ]
     if include_microstate_polygons:
         # Deliberately tiny 0.02-deg polygons (unlikely to contain any R=55km hex center)
@@ -165,8 +165,8 @@ def test_territorial_merges_and_exclusions(tmp_path: Path):
 
     out = build_world_artifacts(out_dir, cache_dir=fixture_cache, use_live=False)
 
-    # Exact 90 countries
-    assert len(out["countries"]) == 90
+    # Exact global sovereign country count
+    assert len(out["countries"]) == len(COUNTRIES)
     assert set(out["countries"].keys()) == set(COUNTRIES.keys())
 
     # No leaked merge aliases or excluded territories anywhere
@@ -206,7 +206,7 @@ def test_microstate_hex_and_sealane_connectivity(tmp_path: Path):
 
     out = build_world_artifacts(out_dir, cache_dir=fixture_cache, use_live=False)
 
-    # Every single one of the 90 countries gets >= 1 land hex
+    # Every single sovereign country gets >= 1 land hex
     counts = {iso: 0 for iso in COUNTRIES}
     hex_by_id = {}
     for h in out["hexes"]:
@@ -358,6 +358,17 @@ def test_city_exact_name_priority_and_cross_border_dedup(tmp_path: Path):
             {
                 "type": "Feature",
                 "properties": {
+                    "name": "Diego Garcia",
+                    "nameascii": "Diego Garcia",
+                    "adm0_a3": "IOA",
+                    "adm0name": "Br. Indian Ocean Ter.",
+                    "pop_max": 4000,
+                },
+                "geometry": {"type": "Point", "coordinates": [72.4111, -7.3133]},
+            },
+            {
+                "type": "Feature",
+                "properties": {
                     "name": "Tripoli",
                     "nameascii": "Tripoli",
                     "adm0_a3": "LBN",
@@ -366,6 +377,17 @@ def test_city_exact_name_priority_and_cross_border_dedup(tmp_path: Path):
                     "pop_max": 400000,
                 },
                 "geometry": {"type": "Point", "coordinates": [35.8400, 34.4400]},
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "Diego Garcia",
+                    "nameascii": "Diego Garcia",
+                    "adm0_a3": "IOA",
+                    "adm0name": "Br. Indian Ocean Ter.",
+                    "pop_max": 4000,
+                },
+                "geometry": {"type": "Point", "coordinates": [72.4111, -7.3133]},
             },
             {
                 "type": "Feature",
@@ -409,8 +431,9 @@ def test_city_exact_name_priority_and_cross_border_dedup(tmp_path: Path):
     # Homonym guard: LBY Tripoli keeps Libya's 2.189M pop, not Lebanon's 400k
     assert by_country_name[("LBY", "Tripoli")]["pop"] == 2_189_000.0
 
-    # Non-90 sovereign skipped & foreign neighbor cities not misassigned
-    assert all(c["name"] != "Podgorica" for c in cities)
+    # Sovereign MNE matched & excluded territory skipped & foreign neighbor cities not misassigned
+    assert by_country_name[("MNE", "Podgorica")]["pop"] == 145_850.0
+    assert all(c["name"] != "Diego Garcia" for c in cities)
     assert ("PSE", "Tel Aviv") not in by_country_name
     assert ("ISR", "Gaza City") not in by_country_name
     # Global cross-border proximity (< 0.35 deg) prevents placing BorderNearTelAviv atop Tel Aviv

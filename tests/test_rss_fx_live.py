@@ -349,9 +349,9 @@ def test_live_sync_partial_timeout_fallback(tmp_path: Path, monkeypatch: pytest.
                         },
                         {
                             "id": "EONET_OUTSIDE",
-                            "title": "California Wildfire",
-                            "categories": [{"id": "wildfires", "title": "Wildfires"}],
-                            "geometry": [{"date": "2026-11-26T09:00:00Z", "type": "Point", "coordinates": [-120.0, 37.0]}],
+                            "title": "Antarctic Ice Shelf Anomaly",
+                            "categories": [{"id": "seaLakeIce", "title": "Sea and Lake Ice"}],
+                            "geometry": [{"date": "2026-11-26T09:00:00Z", "type": "Point", "coordinates": [0.0, -82.0]}],
                             "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_OUTSIDE",
                         },
                     ]
@@ -399,9 +399,9 @@ def test_live_sync_partial_timeout_fallback(tmp_path: Path, monkeypatch: pytest.
     }
     assert (tmp_path / "live_overlay.json").exists()
 
-    # Weather: 90 nations preserved; batch 0 LIVE, batch 1 & 2 CACHED
+    # Weather: 197 nations preserved; batch 0 LIVE, batch 1 & 2 CACHED
     wx = overlay["weather_by_iso3"]
-    assert len(wx) == 90
+    assert len(wx) == len(COUNTRIES)
     first_batch_iso = sorted_isos[0]
     second_batch_iso = sorted_isos[30]
     assert wx[first_batch_iso]["source_tag"] == "LIVE"
@@ -594,7 +594,7 @@ def test_google_news_publisher_suffix_stripping_and_boilerplate_skip():
     assert "https://alqaheranews.net/live" not in by_url
     assert "https://alqaheranews.net/sports" not in by_url
     assert "https://alarabiya.net/home" not in by_url
-    assert by_url["https://alqaheranews.net/japan"]["matched_iso3"] == []
+    assert by_url["https://alqaheranews.net/japan"]["matched_iso3"] == ["JPN"]
     assert by_url["https://alqaheranews.net/egypt-solar"]["matched_iso3"] == ["EGY"]
 
 

@@ -331,7 +331,7 @@ test("drawStatic and drawOverlay render all layers cleanly onto mock Canvas2D co
   assert.ok(ctxOverlay.calls.some((c) => c.name === "stroke"), "Expected frontline/highlight/ring strokes");
 });
 
-test("equalEarthKm aligns with hex_world.json and full 90-country render runs cleanly", () => {
+test("equalEarthKm aligns with hex_world.json and full 197-country render runs cleanly", () => {
   const hexWorld = JSON.parse(fs.readFileSync(path.join(ROOT, "data/hex_world.json"), "utf8"));
   const countriesData = JSON.parse(fs.readFileSync(path.join(ROOT, "data/countries.json"), "utf8"));
   const citiesData = JSON.parse(fs.readFileSync(path.join(ROOT, "data/cities.json"), "utf8"));

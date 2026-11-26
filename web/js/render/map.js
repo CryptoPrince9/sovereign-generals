@@ -27,9 +27,14 @@ const EE_M = Math.sqrt(3) / 2;
 const STRUCTURE_STYLE = Object.freeze({
   solar_wind: { color: "#facc15", glyph: "☀", tag: "SOL" },
   power_plant: { color: "#f97316", glyph: "⚡", tag: "PWR" },
-  desalination: { color: "#38bdf8", glyph: "💧", tag: "H2O" },
-  depot_port: { color: "#a3e635", glyph: "⚓", tag: "DEP" },
   interconnector: { color: "#22d3ee", glyph: "⇄", tag: "GRD" },
+  factory_zone: { color: "#fb923c", glyph: "⚙", tag: "FAC" },
+  commercial_port: { color: "#38bdf8", glyph: "⚓", tag: "PRT" },
+  transport_hub: { color: "#eab308", glyph: "═", tag: "TRN" },
+  urban_district: { color: "#f472b6", glyph: "⌂", tag: "CTY" },
+  irrigated_farm: { color: "#4ade80", glyph: "❦", tag: "FRM" },
+  desalination: { color: "#06b6d4", glyph: "💧", tag: "H2O" },
+  depot_port: { color: "#a3e635", glyph: "▣", tag: "DEP" },
   tech_campus: { color: "#c084fc", glyph: "◈", tag: "SCI" },
   command_hq: { color: "#f43f5e", glyph: "★", tag: "HQ" },
 });
@@ -502,7 +507,7 @@ function drawInfraAndChokepoints(ctx, vp, worldState, simState, visibleIndices, 
           if (nb < 0 || hexes[nb].water) continue;
           const nbOrig = originalByHex?.[nb] ?? ownerByHex[nb];
           const nbHasGrid = collectBuildingsForHex(simState, worldState, nb).includes("interconnector");
-          if ((ownerByHex[nb] === owner && nbOrig !== orig) || (nbHasGrid && nb > idx)) {
+          if (nbOrig !== orig || (nbHasGrid && nb > idx)) {
             if (!visibleSet.has(idx) && !visibleSet.has(nb)) continue;
             const [bx, by] = worldToCanvas(hexes[nb].x_km, hexes[nb].y_km, vp);
             ctx.beginPath();

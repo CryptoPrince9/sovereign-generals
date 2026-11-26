@@ -177,6 +177,7 @@ def fetch_elevation_chunks(
     chunk_size: int = 100,
     timeout: float = 20.0,
     client: httpx.Client | None = None,
+    cache_prefix: str = "elevation",
 ) -> list[float]:
     """Fetch batched Open-Meteo elevation values in chunks of up to 100 coordinates."""
     elevations: list[float] = []
@@ -192,7 +193,7 @@ def fetch_elevation_chunks(
             lon_str = ",".join(f"{lon:.4f}" for _, lon in chunk)
             url = f"{OPEN_METEO_ELEVATION_URL}?latitude={lat_str}&longitude={lon_str}"
             chunk_idx = idx // chunk_size
-            cache_path = cache_dir / f"elevation_chunk_{chunk_idx:04d}.json"
+            cache_path = cache_dir / f"{cache_prefix}_chunk_{chunk_idx:04d}.json"
             payload, _ = fetch_with_manifest(
                 url,
                 cache_path,

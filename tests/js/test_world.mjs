@@ -345,7 +345,7 @@ test("weather, hazards, and news lenses preserve original geography (orig ?? own
   assert.notEqual(ws.computeLensColor("hazards", 3, null), egyHazards);
 });
 
-test("prepareWorld produces zero border color collisions on the full 90-country baseline dataset", () => {
+test("prepareWorld produces zero border color collisions on the full 197-country baseline dataset", () => {
   const hexWorld = JSON.parse(fs.readFileSync(path.join(ROOT, "data/hex_world.json"), "utf8"));
   const countriesData = JSON.parse(fs.readFileSync(path.join(ROOT, "data/countries.json"), "utf8"));
   const citiesData = JSON.parse(fs.readFileSync(path.join(ROOT, "data/cities.json"), "utf8"));
@@ -353,7 +353,7 @@ test("prepareWorld produces zero border color collisions on the full 90-country 
 
   const ws = prepareWorld(hexWorld, countriesData, citiesData, liveOverlay);
   assert.equal(ws.grid.size, hexWorld.hexes.length);
-  assert.equal(ws.stateColor.size, 90);
+  assert.equal(ws.stateColor.size, 197);
 
   // Verify EGY vs SDN, MAR vs DZA, and EVERY adjacent land border pair has distinct colors
   assert.notEqual(ws.stateColor.get("EGY"), ws.stateColor.get("SDN"));

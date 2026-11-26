@@ -94,20 +94,21 @@ def run_checks(data_dir: Path, sources_path: Path | None = None) -> dict[str, An
 
     # 1. country_count
     expected_isos = set(COUNTRIES.keys())
+    expected_count = len(expected_isos)
     actual_isos = set(countries_map.keys()) if isinstance(countries_map, dict) else set()
     if c_err:
         _add_check(checks, "country_count", "FAIL", c_err)
-    elif len(countries_map) != 90 or actual_isos != expected_isos:
+    elif len(countries_map) != expected_count or actual_isos != expected_isos:
         missing = sorted(expected_isos - actual_isos)
         extra = sorted(actual_isos - expected_isos)
         _add_check(
             checks,
             "country_count",
             "FAIL",
-            f"Expected 90 canonical countries, got {len(countries_map)} (missing={missing[:5]}, extra={extra[:5]})",
+            f"Expected {expected_count} canonical countries, got {len(countries_map)} (missing={missing[:5]}, extra={extra[:5]})",
         )
     else:
-        _add_check(checks, "country_count", "PASS", "90/90 canonical countries present")
+        _add_check(checks, "country_count", "PASS", f"{expected_count}/{expected_count} canonical countries present")
 
     # 2. microstate_coverage
     land_counts: Counter[str] = Counter()
@@ -133,7 +134,7 @@ def run_checks(data_dir: Path, sources_path: Path | None = None) -> dict[str, An
                 checks,
                 "microstate_coverage",
                 "PASS",
-                f"All 90 countries own >= 1 land hex (min={min(counts_vals)}, max={max(counts_vals)})",
+                f"All {expected_count} countries own >= 1 land hex (min={min(counts_vals)}, max={max(counts_vals)})",
             )
 
     # 3. territorial_merges
@@ -228,7 +229,7 @@ def run_checks(data_dir: Path, sources_path: Path | None = None) -> dict[str, An
                 checks,
                 "macro_bounds",
                 "PASS",
-                "All 90 countries pass finite, positive GDP/pop, and indicator bounds",
+                f"All {expected_count} countries pass finite, positive GDP/pop, and indicator bounds",
             )
 
     # 5. imputation_audit + provenance counts
@@ -325,7 +326,7 @@ def run_checks(data_dir: Path, sources_path: Path | None = None) -> dict[str, An
                 checks,
                 "cities_coverage",
                 "PASS",
-                f"{len(cities)} cities validated; all 90 capitals mapped to valid hexes",
+                f"{len(cities)} cities validated; all {expected_count} capitals mapped to valid hexes",
             )
 
     # 7. sea_lanes_chokepoints

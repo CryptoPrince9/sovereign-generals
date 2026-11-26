@@ -29,7 +29,7 @@ export const TUTORIAL_STEPS = Object.freeze([
     targetSelector: "#inspector-province-card",
     sidebarTab: "inspector",
     summary:
-      "Click any hex on the Equal Earth R=55 km map to inspect its biome, elevation, infrastructure score, and provincial metrics anchored to real World Bank and Open-Meteo data.",
+      "Click any hex on the Equal Earth global hex map to inspect its biome, elevation, infrastructure score, and provincial metrics anchored to real World Bank and Open-Meteo data.",
     bullets: [
       "Province Card shows GDP/week, Power Balance, Water/Food %, Stability, and Public Legitimacy.",
       "Your capitals and strategic hubs anchor supply corridors across mountainous, coastal, and arid hexes.",

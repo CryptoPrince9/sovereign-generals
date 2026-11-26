@@ -56,7 +56,7 @@ def test_health_and_safe_data_serving(tmp_path: Path) -> None:
     assert health.status_code == 200
     health_payload = health.json()
     assert health_payload["ok"] is True
-    assert health_payload["countries"] == 90
+    assert health_payload["countries"] == 197
     assert health_payload["check_status"] in ("PASS", "WARN", "FAIL")
     assert isinstance(health_payload["live_synced_at"], str)
 
@@ -64,7 +64,7 @@ def test_health_and_safe_data_serving(tmp_path: Path) -> None:
     countries_resp = client.get("/data/countries.json")
     assert countries_resp.status_code == 200
     assert "application/json" in countries_resp.headers["content-type"]
-    assert len(countries_resp.json()["countries"]) == 90
+    assert len(countries_resp.json()["countries"]) == 197
 
     # Non-existent allowed-format JSON returns 404
     assert client.get("/data/does_not_exist.json").status_code == 404
@@ -208,7 +208,7 @@ def test_live_sync_partial_failure_preserves_campaign_state(
     overlay = payload["overlay"]
     check_report = payload["check_report"]
 
-    assert len(overlay["weather_by_iso3"]) == len(COUNTRIES) == 90
+    assert len(overlay["weather_by_iso3"]) == len(COUNTRIES)
     assert overlay["feed_status"]["usgs"]["ok"] is False
     assert overlay["feed_status"]["usgs"]["status_tag"] == "CACHED"
     assert overlay["feed_status"]["rss:RT Arabic"]["ok"] is False

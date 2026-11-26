@@ -33,8 +33,8 @@ from data_pipeline.fetch_sources import (
 )
 from data_pipeline.projection import equal_earth_km, generate_hex_grid
 
-BOUNDS = {"lat_min": -36.0, "lat_max": 56.0, "lon_min": -26.0, "lon_max": 142.0}
-LON0 = 52.0
+BOUNDS = {"lat_min": -56.0, "lat_max": 72.0, "lon_min": -179.5, "lon_max": 179.5}
+LON0 = 0.0
 
 _INDICATOR_META: dict[str, dict[str, str]] = {
     "NY.GDP.MKTP.CD": {"name": "GDP (Current USD)", "unit": "USD", "category": "Macro"},
@@ -350,14 +350,16 @@ def _estimate_climate_and_resources(
         wind_ms = round(6.5 + 0.05 * alat, 2)
         return temp_c, 0.0, solar_kw, wind_ms, "ocean", 0.0, 0.0
 
-    # Deterministic macro-climatic precipitation proxy across Afro-Eurasia & SE Asia
-    # Equatorial ITCZ peak near 0 deg, subtropical Sahara/Arabia belt dip near 18-30 deg, monsoon boost east of 65E
+    # Deterministic macro-climatic precipitation proxy worldwide
     itcz = 1750.0 * math.exp(-((lat - 1.0) / 10.5) ** 2)
-    subtropical_dry = 0.25 if (15.0 <= alat <= 31.0 and lon < 62.0) else 1.0
+    is_sahara_arabia = 16.0 <= lat <= 32.0 and -18.0 <= lon <= 62.0
+    is_sw_na = 22.0 <= lat <= 34.0 and -118.0 <= lon <= -102.0
+    is_south_arid = -30.0 <= lat <= -16.0 and ((-72.0 <= lon <= -68.0) or (11.5 <= lon <= 19.5) or (114.0 <= lon <= 140.0))
+    subtropical_dry = 0.25 if (is_sahara_arabia or is_sw_na or is_south_arid) else 1.0
     monsoon = 1050.0 * max(0.0, math.sin(math.radians(max(0.0, min(90.0, (lon - 65.0) * 1.4))))) * math.exp(-((lat - 12.0) / 18.0) ** 2)
-    midlat = 520.0 * math.exp(-((alat - 43.0) / 11.0) ** 2)
+    midlat = 620.0 * math.exp(-((alat - 46.0) / 12.0) ** 2)
     river_moisture = 140.0 * river_rank
-    precip_mm = max(20.0, (160.0 + itcz + monsoon + midlat) * subtropical_dry + river_moisture)
+    precip_mm = max(20.0, (180.0 + itcz + monsoon + midlat) * subtropical_dry + river_moisture)
 
     biome = classify_biome(lat, elev_m, temp_c, precip_mm)
 
@@ -379,9 +381,9 @@ def build_world_artifacts(
     output_dir: Path,
     cache_dir: Path,
     use_live: bool = True,
-    radius_km: float = 55.0,
+    radius_km: float = 72.0,
 ) -> dict[str, Any]:
-    """Build all 5 baseline world JSON artifacts and write them to output_dir."""
+    """Build all 5 baseline global JSON artifacts and write them to output_dir."""
     output_dir = Path(output_dir)
     cache_dir = Path(cache_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -390,7 +392,7 @@ def build_world_artifacts(
     bundle = fetch_baseline_bundle(cache_dir=cache_dir, use_live=use_live, hex_coords=None)
     sources_log: list[dict[str, Any]] = bundle["sources_log"]
 
-    # 1. Decode TopoJSON geometries and map to 90 playable ISO3 codes
+    # 1. Decode TopoJSON geometries and map to playable ISO3 codes
     decoded_arcs = _decode_arcs(bundle["world_atlas"])
     iso_num_to_iso3 = {meta.iso_num: iso3 for iso3, meta in COUNTRIES.items()}
     name_to_iso3 = {meta.name.lower(): iso3 for iso3, meta in COUNTRIES.items()}
@@ -599,16 +601,18 @@ def build_world_artifacts(
         h["id"] = idx
         qr_to_id[(h["q"], h["r"])] = idx
 
-    # 6. Elevation lookup for land hexes (Open-Meteo chunks if live or pre-cached; deterministic fallback otherwise)
-    has_elev_cache = (cache_dir / "elevation_chunk_0000.json").exists()
+    # 6. Elevation lookup for land hexes (Open-Meteo chunks if live or matching pre-cached; deterministic fallback otherwise)
+    land_indices = [idx for idx, h in enumerate(kept_hexes) if not h["water"]]
+    elev_prefix = f"elev_{len(land_indices)}_r{int(round(radius_km))}"
+    has_elev_cache = (cache_dir / f"{elev_prefix}_chunk_0000.json").exists()
     if use_live or has_elev_cache:
-        land_indices = [idx for idx, h in enumerate(kept_hexes) if not h["water"]]
         land_coords = [(kept_hexes[idx]["lat"], kept_hexes[idx]["lon"]) for idx in land_indices]
         land_elevations = fetch_elevation_chunks(
             land_coords,
             cache_dir=cache_dir,
             sources_log=sources_log,
             use_live=use_live,
+            cache_prefix=elev_prefix,
         )
         elevations = [0.0] * len(kept_hexes)
         for idx, elev_val in zip(land_indices, land_elevations):
@@ -756,6 +760,27 @@ def build_world_artifacts(
         "BURMA": "MMR",
         "TURKEY": "TUR",
         "TÜRKIYE": "TUR",
+        "KOS": "XKX",
+        "KOSOVO": "XKX",
+        "CZECH REPUBLIC": "CZE",
+        "MACEDONIA": "MKD",
+        "UNITED STATES OF AMERICA": "USA",
+        "UNITED STATES": "USA",
+        "RUSSIAN FEDERATION": "RUS",
+        "RUSSIA": "RUS",
+        "KOREA, REP.": "KOR",
+        "SOUTH KOREA": "KOR",
+        "KOREA, DEM. PEOPLE'S REP.": "PRK",
+        "NORTH KOREA": "PRK",
+        "VIET NAM": "VNM",
+        "EAST TIMOR": "TLS",
+        "DOMINICAN REP.": "DOM",
+        "THE BAHAMAS": "BHS",
+        "ST. KITTS AND NEVIS": "KNA",
+        "ST. VINCENT AND THE GRENADINES": "VCT",
+        "ANTIGUA AND BARBUDA": "ATG",
+        "SOLOMON IS.": "SLB",
+        "MARSHALL IS.": "MHL",
     }
     _merges_lower = {k.lower(): v for k, v in TERRITORIAL_MERGES.items()}
     _excluded_lower = {x.lower() for x in EXCLUDED_TERRITORIES}
@@ -1048,7 +1073,7 @@ def build_world_artifacts(
                 "N. Cyprus": "CYP",
             },
             "excluded_territories": sorted(EXCLUDED_TERRITORIES),
-            "imputation_policy": "Latest non-null in World Bank mrv=5 -> doctrine_id median -> 90-nation median",
+            "imputation_policy": f"Latest non-null in World Bank mrv=5 -> doctrine_id median -> {len(COUNTRIES)}-nation median",
         },
         "indicators": _INDICATOR_META,
         "biomes": _BIOMES_META,
@@ -1071,11 +1096,11 @@ def build_world_artifacts(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build 90-nation Equal Earth hex world artifacts.")
+    parser = argparse.ArgumentParser(description="Build global Equal Earth hex world artifacts.")
     parser.add_argument("--output-dir", type=Path, default=Path("data"))
     parser.add_argument("--cache-dir", type=Path, default=Path("data_pipeline/raw_cache"))
     parser.add_argument("--offline", action="store_true", help="Use cached raw files without live HTTP requests.")
-    parser.add_argument("--radius-km", type=float, default=55.0)
+    parser.add_argument("--radius-km", type=float, default=72.0)
     args = parser.parse_args()
 
     result = build_world_artifacts(

@@ -18,27 +18,28 @@ from data_pipeline.projection import (
 
 
 def test_exact_90_countries_and_doctrines():
-    assert len(COUNTRIES) == 90
-    assert len(DOCTRINES) == 9
-    assert len(CHOKEPOINTS) == 8
+    assert len(COUNTRIES) == 197
+    assert len(DOCTRINES) == 14
+    assert len(CHOKEPOINTS) == 12
 
     for code in (
         "EGY", "SAU", "PSE", "ISR", "MAR", "SOM", "SEN", "COD",
         "TUR", "IRN", "KAZ", "IND", "IDN", "SGP", "PHL",
         "MLT", "MDV", "BHR", "COM", "SYC", "MUS", "STP", "CPV", "BRN",
+        "USA", "CAN", "BRA", "GBR", "FRA", "DEU", "CHN", "JPN", "AUS", "RUS", "UKR", "NZL",
     ):
         assert code in COUNTRIES
 
-    # Unique 3-digit zero-padded ISO numeric codes matching world-atlas 50m
+    # Unique 3-digit zero-padded ISO numeric codes matching world-atlas 50m + Sovereign Registry
     iso_nums = [c.iso_num for c in COUNTRIES.values()]
-    assert len(set(iso_nums)) == 90
+    assert len(set(iso_nums)) == len(COUNTRIES)
     for iso3, meta in COUNTRIES.items():
         assert meta.iso3 == iso3
         assert len(meta.iso_num) == 3 and meta.iso_num.isdigit()
         assert meta.name and meta.ar_name and meta.capital and meta.currency
         assert meta.doctrine_id in DOCTRINES
-        assert -36.0 <= meta.cap_lat <= 56.0
-        assert -26.0 <= meta.cap_lon <= 142.0
+        assert -56.0 <= meta.cap_lat <= 72.0
+        assert -180.0 <= meta.cap_lon <= 180.0
 
     # Specific territorial merge hubs
     mar_hub_names = {h[0] for h in COUNTRIES["MAR"].hubs}
@@ -54,13 +55,13 @@ def test_exact_90_countries_and_doctrines():
     assert "Indian Ocean Ter." in EXCLUDED_TERRITORIES
     assert "Br. Indian Ocean Ter." in EXCLUDED_TERRITORIES
 
-    # Doctrines partition all 90 nations cleanly and match meta.doctrine_id bijectively
+    # Doctrines partition all sovereign nations cleanly and match meta.doctrine_id bijectively
     assigned = []
     for did, doc in DOCTRINES.items():
         assert doc["id"] == did
         assert doc["name"]
         assigned.extend(doc["members"])
-    assert len(assigned) == 90
+    assert len(assigned) == len(COUNTRIES)
     assert set(assigned) == set(COUNTRIES.keys())
     for iso3, meta in COUNTRIES.items():
         assert iso3 in DOCTRINES[meta.doctrine_id]["members"]
@@ -68,7 +69,7 @@ def test_exact_90_countries_and_doctrines():
 
 def test_chokepoints_and_sea_lanes():
     chokepoint_names = {cp["name"] for cp in CHOKEPOINTS}
-    assert chokepoint_names == {
+    assert {
         "Gibraltar",
         "Otranto",
         "Bosphorus",
@@ -77,15 +78,19 @@ def test_chokepoints_and_sea_lanes():
         "Hormuz",
         "Malacca",
         "Luzon",
-    }
+        "Dover",
+        "Skagerrak",
+        "Panama",
+        "GoodHope",
+    }.issubset(chokepoint_names)
     for cp in CHOKEPOINTS:
-        assert -36.0 <= cp["lat"] <= 56.0
-        assert -26.0 <= cp["lon"] <= 142.0
+        assert -56.0 <= cp["lat"] <= 72.0
+        assert -180.0 <= cp["lon"] <= 180.0
         assert isinstance(cp["controllers"], list) and len(cp["controllers"]) >= 1
         for ctrl in cp["controllers"]:
             assert ctrl in COUNTRIES
 
-    assert len(SEA_LANES) >= 20
+    assert len(SEA_LANES) >= 80
     lane_tags = set()
     adj: dict[str, set[str]] = {}
     unordered_edges: set[frozenset[str]] = set()
@@ -100,11 +105,11 @@ def test_chokepoints_and_sea_lanes():
         adj.setdefault(src, set()).add(dst)
         adj.setdefault(dst, set()).add(src)
 
-    # All 8 chokepoints must appear in sea lanes
+    # All 12 chokepoints must appear in sea lanes
     assert chokepoint_names.issubset(lane_tags)
     # Island & maritime micro-states must be connected
     connected_nodes = set(adj.keys())
-    for island in ("CPV", "STP", "COM", "MDG", "MUS", "SYC", "MDV", "LKA", "MLT", "CYP", "BHR", "SGP", "IDN", "BRN", "PHL"):
+    for island in ("CPV", "STP", "COM", "MDG", "MUS", "SYC", "MDV", "LKA", "MLT", "CYP", "BHR", "SGP", "IDN", "BRN", "PHL", "GBR", "JPN", "AUS", "NZL", "CUB", "FJI", "ISL"):
         assert island in connected_nodes
 
     # Entire SEA_LANES maritime graph must form a single connected component
@@ -121,7 +126,7 @@ def test_chokepoints_and_sea_lanes():
 
 
 def test_equal_earth_roundtrip_and_hex_grid():
-    x0, y0 = equal_earth_km(0.0, 52.0, lon0=52.0)
+    x0, y0 = equal_earth_km(0.0, 0.0, lon0=0.0)
     assert abs(x0) < 1e-6 and abs(y0) < 1e-6
 
     test_pts = [
