@@ -1,6 +1,6 @@
 {
   "status": "WARN",
-  "checked_at": "2026-11-26T14:13:21.187511Z",
+  "checked_at": "2026-11-26T17:48:24.901764Z",
   "checks": [
     {
       "name": "country_count",
@@ -30,12 +30,12 @@
     {
       "name": "provenance_counts",
       "level": "INFO",
-      "detail": "Indicators LIVE=1275 CACHED=0 IMPUTED=75; Manifest LIVE=83 CACHED=0 DERIVED=0"
+      "detail": "Indicators LIVE=0 CACHED=1275 IMPUTED=75; Manifest LIVE=0 CACHED=83 DERIVED=0"
     },
     {
       "name": "cities_coverage",
       "level": "PASS",
-      "detail": "262 cities validated; all 90 capitals mapped to valid hexes"
+      "detail": "255 cities validated; all 90 capitals mapped to valid hexes"
     },
     {
       "name": "sea_lanes_chokepoints",
@@ -44,31 +44,31 @@
     },
     {
       "name": "sources_manifest",
-      "level": "PASS",
-      "detail": "83 provenance entries verified with valid URLs and SHA-256 hashes"
+      "level": "WARN",
+      "detail": "83/83 manifest entries used CACHED fallback (['world_atlas_50m', 'ne_50m_rivers', 'ne_50m_places', 'wb_NY.GDP.MKTP.CD', 'wb_NY.GDP.PCAP.CD'])"
     },
     {
       "name": "live_overlay_check",
       "level": "PASS",
-      "detail": "live_overlay.json valid (fx=4, weather=90)"
+      "detail": "live_overlay.json valid (fx=166, weather=90)"
     }
   ],
   "summary": {
-    "PASS": 8,
+    "PASS": 7,
     "INFO": 1,
-    "WARN": 1,
+    "WARN": 2,
     "FAIL": 0,
     "country_count": 90,
     "hex_count": 8671,
     "land_hex_count": 6497,
     "water_hex_count": 2174,
-    "city_count": 262,
+    "city_count": 255,
     "chokepoint_count": 8,
     "sea_lane_count": 85,
     "imputed_indicator_cells": 75,
-    "live_indicator_cells": 1275,
-    "cached_indicator_cells": 0,
+    "live_indicator_cells": 0,
+    "cached_indicator_cells": 1275,
     "sources_count": 83,
-    "cached_sources_count": 0
+    "cached_sources_count": 83
   }
 }

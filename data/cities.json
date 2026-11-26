@@ -9,7 +9,7 @@
       "pop": 11893000.0,
       "is_capital": true,
       "hex_id": 6886,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "EGY_002",
@@ -20,7 +20,7 @@
       "pop": 4165000.0,
       "is_capital": false,
       "hex_id": 6980,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "EGY_003",
@@ -31,7 +31,7 @@
       "pop": 313442.0,
       "is_capital": false,
       "hex_id": 5906,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "LBY_004",
@@ -42,7 +42,7 @@
       "pop": 2189000.0,
       "is_capital": true,
       "hex_id": 7140,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "LBY_005",
@@ -53,7 +53,7 @@
       "pop": 1180000.0,
       "is_capital": false,
       "hex_id": 7147,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "TUN_006",
@@ -64,7 +64,7 @@
       "pop": 2412500.0,
       "is_capital": true,
       "hex_id": 7689,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "TUN_007",
@@ -86,7 +86,7 @@
       "pop": 3354000.0,
       "is_capital": true,
       "hex_id": 7608,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "DZA_009",
@@ -97,7 +97,7 @@
       "pop": 798000.0,
       "is_capital": false,
       "hex_id": 7528,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "DZA_010",
@@ -108,7 +108,7 @@
       "pop": 76000.0,
       "is_capital": false,
       "hex_id": 5651,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MAR_011",
@@ -119,7 +119,7 @@
       "pop": 1705000.0,
       "is_capital": true,
       "hex_id": 7290,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MAR_012",
@@ -130,7 +130,7 @@
       "pop": 3181000.0,
       "is_capital": false,
       "hex_id": 7290,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MAR_013",
@@ -141,7 +141,7 @@
       "pop": 188084.0,
       "is_capital": false,
       "hex_id": 6423,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MAR_014",
@@ -160,10 +160,10 @@
       "country_iso3": "SDN",
       "lat": 15.5007,
       "lon": 32.5599,
-      "pop": 2395159.0,
+      "pop": 4754000.0,
       "is_capital": true,
       "hex_id": 4507,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SDN_016",
@@ -174,7 +174,7 @@
       "pop": 489725.0,
       "is_capital": false,
       "hex_id": 5231,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SEN_017",
@@ -185,7 +185,7 @@
       "pop": 2604000.0,
       "is_capital": true,
       "hex_id": 4357,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MRT_018",
@@ -196,7 +196,7 @@
       "pop": 742144.0,
       "is_capital": true,
       "hex_id": 4866,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MRT_019",
@@ -207,7 +207,7 @@
       "pop": 86738.0,
       "is_capital": false,
       "hex_id": 5290,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "GMB_020",
@@ -218,7 +218,7 @@
       "pop": 43094.0,
       "is_capital": true,
       "hex_id": 4158,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "GIN_021",
@@ -229,7 +229,7 @@
       "pop": 1494000.0,
       "is_capital": true,
       "hex_id": 3577,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "GNB_022",
@@ -240,7 +240,7 @@
       "pop": 403339.0,
       "is_capital": true,
       "hex_id": 3957,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "NER_023",
@@ -248,10 +248,10 @@
       "country_iso3": "NER",
       "lat": 13.5116,
       "lon": 2.1254,
-      "pop": 232555.0,
+      "pop": 915000.0,
       "is_capital": true,
       "hex_id": 4176,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "NER_024",
@@ -262,7 +262,7 @@
       "pop": 117770.0,
       "is_capital": false,
       "hex_id": 4685,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MLI_025",
@@ -273,7 +273,7 @@
       "pop": 1494000.0,
       "is_capital": true,
       "hex_id": 4065,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MLI_026",
@@ -284,7 +284,7 @@
       "pop": 68872.0,
       "is_capital": false,
       "hex_id": 4674,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SLE_027",
@@ -295,7 +295,7 @@
       "pop": 827000.0,
       "is_capital": true,
       "hex_id": 3482,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "LBR_028",
@@ -306,7 +306,7 @@
       "pop": 1041000.0,
       "is_capital": true,
       "hex_id": 3089,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "NGA_029",
@@ -317,7 +317,7 @@
       "pop": 1576000.0,
       "is_capital": true,
       "hex_id": 3502,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "NGA_030",
@@ -328,7 +328,7 @@
       "pop": 9466000.0,
       "is_capital": false,
       "hex_id": 3102,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "NGA_031",
@@ -339,7 +339,7 @@
       "pop": 3140000.0,
       "is_capital": false,
       "hex_id": 3981,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "BEN_032",
@@ -350,7 +350,7 @@
       "pop": 300000.0,
       "is_capital": true,
       "hex_id": 3101,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "BEN_033",
@@ -358,10 +358,10 @@
       "country_iso3": "BEN",
       "lat": 6.3703,
       "lon": 2.3912,
-      "pop": 300000.0,
+      "pop": 762000.0,
       "is_capital": false,
       "hex_id": 3101,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "TGO_034",
@@ -372,7 +372,7 @@
       "pop": 1452000.0,
       "is_capital": true,
       "hex_id": 3100,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "BFA_035",
@@ -383,7 +383,7 @@
       "pop": 1149000.0,
       "is_capital": true,
       "hex_id": 3971,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "CIV_036",
@@ -394,7 +394,7 @@
       "pop": 206499.0,
       "is_capital": true,
       "hex_id": 3198,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "CIV_037",
@@ -405,7 +405,7 @@
       "pop": 3802000.0,
       "is_capital": false,
       "hex_id": 2988,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "GHA_038",
@@ -416,7 +416,7 @@
       "pop": 2121000.0,
       "is_capital": true,
       "hex_id": 2992,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "GHA_039",
@@ -438,7 +438,7 @@
       "pop": 113364.0,
       "is_capital": true,
       "hex_id": 4351,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "CMR_041",
@@ -449,7 +449,7 @@
       "pop": 1611000.0,
       "is_capital": true,
       "hex_id": 2720,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "CMR_042",
@@ -460,7 +460,7 @@
       "pop": 1906000.0,
       "is_capital": false,
       "hex_id": 2719,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "COD_043",
@@ -468,10 +468,10 @@
       "country_iso3": "COD",
       "lat": -4.4419,
       "lon": 15.2663,
-      "pop": 1355000.0,
+      "pop": 7843000.0,
       "is_capital": true,
       "hex_id": 1649,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "COD_044",
@@ -482,7 +482,7 @@
       "pop": 1352000.0,
       "is_capital": false,
       "hex_id": 1071,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "COD_045",
@@ -493,7 +493,7 @@
       "pop": 578470.0,
       "is_capital": false,
       "hex_id": 2334,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "COG_046",
@@ -504,7 +504,7 @@
       "pop": 1355000.0,
       "is_capital": true,
       "hex_id": 1724,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "COG_047",
@@ -515,7 +515,7 @@
       "pop": 659084.0,
       "is_capital": false,
       "hex_id": 1646,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "GAB_048",
@@ -526,7 +526,7 @@
       "pop": 578156.0,
       "is_capital": true,
       "hex_id": 2318,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "GNQ_049",
@@ -537,7 +537,7 @@
       "pop": 155963.0,
       "is_capital": true,
       "hex_id": 2479,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "CAF_050",
@@ -548,7 +548,7 @@
       "pop": 831925.0,
       "is_capital": true,
       "hex_id": 2816,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "TCD_051",
@@ -559,7 +559,7 @@
       "pop": 989000.0,
       "is_capital": true,
       "hex_id": 3988,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "STP_052",
@@ -570,7 +570,7 @@
       "pop": 88219.0,
       "is_capital": true,
       "hex_id": 2315,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "AGO_053",
@@ -581,7 +581,7 @@
       "pop": 5172900.0,
       "is_capital": true,
       "hex_id": 1290,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "AGO_054",
@@ -592,7 +592,7 @@
       "pop": 151226.0,
       "is_capital": false,
       "hex_id": 975,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ERI_055",
@@ -603,7 +603,7 @@
       "pop": 620802.0,
       "is_capital": true,
       "hex_id": 4513,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ERI_056",
@@ -625,7 +625,7 @@
       "pop": 1100000.0,
       "is_capital": true,
       "hex_id": 2589,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SOM_058",
@@ -636,7 +636,7 @@
       "pop": 477876.0,
       "is_capital": false,
       "hex_id": 3635,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SOM_059",
@@ -658,7 +658,7 @@
       "pop": 242344.0,
       "is_capital": false,
       "hex_id": 3729,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "DJI_061",
@@ -669,7 +669,7 @@
       "pop": 923000.0,
       "is_capital": true,
       "hex_id": 3916,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ETH_062",
@@ -680,7 +680,7 @@
       "pop": 3100000.0,
       "is_capital": true,
       "hex_id": 3534,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ETH_063",
@@ -691,7 +691,7 @@
       "pop": 252279.0,
       "is_capital": false,
       "hex_id": 3632,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SSD_064",
@@ -702,7 +702,7 @@
       "pop": 111975.0,
       "is_capital": true,
       "hex_id": 2829,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "KEN_065",
@@ -713,7 +713,7 @@
       "pop": 3010000.0,
       "is_capital": true,
       "hex_id": 2094,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "KEN_066",
@@ -724,7 +724,7 @@
       "pop": 882000.0,
       "is_capital": false,
       "hex_id": 1748,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "UGA_067",
@@ -732,10 +732,10 @@
       "country_iso3": "UGA",
       "lat": 0.3476,
       "lon": 32.5825,
-      "pop": 75000.0,
+      "pop": 1420000.0,
       "is_capital": true,
       "hex_id": 2341,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "TZA_068",
@@ -746,7 +746,7 @@
       "pop": 218269.0,
       "is_capital": true,
       "hex_id": 1491,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "TZA_069",
@@ -757,7 +757,7 @@
       "pop": 2930000.0,
       "is_capital": false,
       "hex_id": 1435,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "RWA_070",
@@ -768,7 +768,7 @@
       "pop": 860000.0,
       "is_capital": true,
       "hex_id": 1999,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "BDI_071",
@@ -790,7 +790,7 @@
       "pop": 331700.0,
       "is_capital": false,
       "hex_id": 1821,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "COM_073",
@@ -801,7 +801,7 @@
       "pop": 128698.0,
       "is_capital": true,
       "hex_id": 1047,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MDG_074",
@@ -812,7 +812,7 @@
       "pop": 1697000.0,
       "is_capital": true,
       "hex_id": 625,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MDG_075",
@@ -834,7 +834,7 @@
       "pop": 595491.0,
       "is_capital": true,
       "hex_id": 545,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SYC_077",
@@ -842,10 +842,10 @@
       "country_iso3": "SYC",
       "lat": -4.6191,
       "lon": 55.4513,
-      "pop": 289625.0,
+      "pop": 33576.0,
       "is_capital": true,
       "hex_id": 1678,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ZAF_078",
@@ -856,7 +856,7 @@
       "pop": 1338000.0,
       "is_capital": true,
       "hex_id": 230,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ZAF_079",
@@ -864,10 +864,10 @@
       "country_iso3": "ZAF",
       "lat": -26.2041,
       "lon": 28.0473,
-      "pop": 1338000.0,
+      "pop": 3435000.0,
       "is_capital": false,
       "hex_id": 230,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ZAF_080",
@@ -878,7 +878,7 @@
       "pop": 3215000.0,
       "is_capital": false,
       "hex_id": 28,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ZAF_081",
@@ -889,7 +889,7 @@
       "pop": 2729000.0,
       "is_capital": false,
       "hex_id": 112,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "NAM_082",
@@ -900,7 +900,7 @@
       "pop": 268132.0,
       "is_capital": true,
       "hex_id": 371,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "NAM_083",
@@ -908,10 +908,10 @@
       "country_iso3": "NAM",
       "lat": -22.9575,
       "lon": 14.5053,
-      "pop": 29491.0,
+      "pop": 52058.0,
       "is_capital": false,
       "hex_id": 336,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "BWA_084",
@@ -922,7 +922,7 @@
       "pop": 208411.0,
       "is_capital": true,
       "hex_id": 284,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ZWE_085",
@@ -930,10 +930,10 @@
       "country_iso3": "ZWE",
       "lat": -17.8252,
       "lon": 31.0335,
-      "pop": 340360.0,
+      "pop": 1572000.0,
       "is_capital": true,
       "hex_id": 652,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ZWE_086",
@@ -944,7 +944,7 @@
       "pop": 699385.0,
       "is_capital": false,
       "hex_id": 522,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ZMB_087",
@@ -955,7 +955,7 @@
       "pop": 1328000.0,
       "is_capital": true,
       "hex_id": 822,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ZMB_088",
@@ -963,10 +963,10 @@
       "country_iso3": "ZMB",
       "lat": -12.9587,
       "lon": 28.6366,
-      "pop": 404901.0,
+      "pop": 1095694.0,
       "is_capital": false,
       "hex_id": 947,
-      "source_tag": "LIVE"
+      "source_tag": "CURATED"
     },
     {
       "id": "MWI_089",
@@ -977,7 +977,7 @@
       "pop": 646750.0,
       "is_capital": true,
       "hex_id": 912,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MWI_090",
@@ -988,7 +988,7 @@
       "pop": 584877.0,
       "is_capital": false,
       "hex_id": 785,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MOZ_091",
@@ -999,7 +999,7 @@
       "pop": 1446000.0,
       "is_capital": true,
       "hex_id": 234,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MOZ_092",
@@ -1010,7 +1010,7 @@
       "pop": 530604.0,
       "is_capital": false,
       "hex_id": 571,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SWZ_093",
@@ -1018,10 +1018,10 @@
       "country_iso3": "SWZ",
       "lat": -26.3054,
       "lon": 31.1367,
-      "pop": 10000.0,
+      "pop": 90138.0,
       "is_capital": true,
       "hex_id": 233,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "LSO_094",
@@ -1032,7 +1032,7 @@
       "pop": 361324.0,
       "is_capital": true,
       "hex_id": 127,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SAU_095",
@@ -1043,7 +1043,7 @@
       "pop": 4465000.0,
       "is_capital": true,
       "hex_id": 6033,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SAU_096",
@@ -1054,7 +1054,7 @@
       "pop": 3012000.0,
       "is_capital": false,
       "hex_id": 5456,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SAU_097",
@@ -1062,10 +1062,10 @@
       "country_iso3": "SAU",
       "lat": 26.4207,
       "lon": 50.0888,
-      "pop": 563920.0,
+      "pop": 1848678.0,
       "is_capital": false,
       "hex_id": 6260,
-      "source_tag": "LIVE"
+      "source_tag": "CURATED"
     },
     {
       "id": "YEM_098",
@@ -1076,7 +1076,7 @@
       "pop": 2008000.0,
       "is_capital": true,
       "hex_id": 4518,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "YEM_099",
@@ -1087,7 +1087,7 @@
       "pop": 1000000.0,
       "is_capital": false,
       "hex_id": 4118,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "JOR_100",
@@ -1098,7 +1098,7 @@
       "pop": 1060000.0,
       "is_capital": true,
       "hex_id": 7074,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "JOR_101",
@@ -1120,7 +1120,7 @@
       "pop": 603492.0,
       "is_capital": true,
       "hex_id": 5927,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ARE_103",
@@ -1131,7 +1131,7 @@
       "pop": 1379000.0,
       "is_capital": false,
       "hex_id": 6154,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "OMN_104",
@@ -1142,7 +1142,7 @@
       "pop": 734697.0,
       "is_capital": true,
       "hex_id": 5818,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "OMN_105",
@@ -1164,7 +1164,7 @@
       "pop": 563920.0,
       "is_capital": true,
       "hex_id": 6261,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "QAT_107",
@@ -1175,7 +1175,7 @@
       "pop": 1450000.0,
       "is_capital": true,
       "hex_id": 6150,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "KWT_108",
@@ -1186,7 +1186,7 @@
       "pop": 2063000.0,
       "is_capital": true,
       "hex_id": 6805,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IRQ_109",
@@ -1197,7 +1197,7 @@
       "pop": 5054000.0,
       "is_capital": true,
       "hex_id": 7252,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IRQ_110",
@@ -1208,7 +1208,7 @@
       "pop": 870000.0,
       "is_capital": false,
       "hex_id": 6902,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IRQ_111",
@@ -1230,7 +1230,7 @@
       "pop": 2466000.0,
       "is_capital": true,
       "hex_id": 7325,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SYR_113",
@@ -1241,7 +1241,7 @@
       "pop": 2738000.0,
       "is_capital": false,
       "hex_id": 7639,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "LBN_114",
@@ -1252,7 +1252,7 @@
       "pop": 1846000.0,
       "is_capital": true,
       "hex_id": 7324,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "PSE_115",
@@ -1263,7 +1263,7 @@
       "pop": 24599.0,
       "is_capital": true,
       "hex_id": 7161,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "PSE_116",
@@ -1274,7 +1274,7 @@
       "pop": 505700.0,
       "is_capital": false,
       "hex_id": 7161,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "PSE_117",
@@ -1282,10 +1282,10 @@
       "country_iso3": "PSE",
       "lat": 31.7834,
       "lon": 35.2339,
-      "pop": 24599.0,
+      "pop": 270680.0,
       "is_capital": false,
       "hex_id": 7161,
-      "source_tag": "LIVE"
+      "source_tag": "CURATED"
     },
     {
       "id": "ISR_118",
@@ -1293,10 +1293,10 @@
       "country_iso3": "ISR",
       "lat": 31.7683,
       "lon": 35.2137,
-      "pop": 24599.0,
+      "pop": 1029300.0,
       "is_capital": true,
       "hex_id": 7073,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ISR_119",
@@ -1304,10 +1304,10 @@
       "country_iso3": "ISR",
       "lat": 32.0853,
       "lon": 34.7818,
-      "pop": 24599.0,
+      "pop": 3112000.0,
       "is_capital": false,
       "hex_id": 7073,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "ISR_120",
@@ -1329,7 +1329,7 @@
       "pop": 3716000.0,
       "is_capital": true,
       "hex_id": 7936,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "TUR_122",
@@ -1340,7 +1340,7 @@
       "pop": 10061000.0,
       "is_capital": false,
       "hex_id": 7989,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "TUR_123",
@@ -1351,7 +1351,7 @@
       "pop": 2587000.0,
       "is_capital": false,
       "hex_id": 7825,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "GRC_124",
@@ -1362,7 +1362,7 @@
       "pop": 3242000.0,
       "is_capital": true,
       "hex_id": 7766,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "GRC_125",
@@ -1373,7 +1373,7 @@
       "pop": 828000.0,
       "is_capital": false,
       "hex_id": 7983,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "CYP_126",
@@ -1384,7 +1384,7 @@
       "pop": 224300.0,
       "is_capital": true,
       "hex_id": 7478,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "CYP_127",
@@ -1406,7 +1406,7 @@
       "pop": 895350.0,
       "is_capital": true,
       "hex_id": 7980,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "BIH_129",
@@ -1417,7 +1417,7 @@
       "pop": 696731.0,
       "is_capital": true,
       "hex_id": 8190,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MLT_130",
@@ -1428,7 +1428,7 @@
       "pop": 368250.0,
       "is_capital": true,
       "hex_id": 7542,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IRN_131",
@@ -1439,7 +1439,7 @@
       "pop": 7873000.0,
       "is_capital": true,
       "hex_id": 7572,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IRN_132",
@@ -1450,7 +1450,7 @@
       "pop": 461499.0,
       "is_capital": false,
       "hex_id": 6489,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IRN_133",
@@ -1461,7 +1461,7 @@
       "pop": 2469000.0,
       "is_capital": false,
       "hex_id": 7659,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "AFG_134",
@@ -1472,7 +1472,7 @@
       "pop": 3277000.0,
       "is_capital": true,
       "hex_id": 7434,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "AFG_135",
@@ -1483,7 +1483,7 @@
       "pop": 481009.0,
       "is_capital": false,
       "hex_id": 7427,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "PAK_136",
@@ -1494,7 +1494,7 @@
       "pop": 780000.0,
       "is_capital": true,
       "hex_id": 7359,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "PAK_137",
@@ -1505,7 +1505,7 @@
       "pop": 12130000.0,
       "is_capital": false,
       "hex_id": 6053,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "PAK_138",
@@ -1513,10 +1513,10 @@
       "country_iso3": "PAK",
       "lat": 31.5204,
       "lon": 74.3587,
-      "pop": 1212000.0,
+      "pop": 6577000.0,
       "is_capital": false,
       "hex_id": 7110,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "KAZ_139",
@@ -1527,7 +1527,7 @@
       "pop": 345604.0,
       "is_capital": true,
       "hex_id": 8547,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "KAZ_140",
@@ -1538,7 +1538,7 @@
       "pop": 1209000.0,
       "is_capital": false,
       "hex_id": 8181,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "UZB_141",
@@ -1549,7 +1549,7 @@
       "pop": 2184000.0,
       "is_capital": true,
       "hex_id": 8023,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "UZB_142",
@@ -1560,7 +1560,7 @@
       "pop": 708000.0,
       "is_capital": false,
       "hex_id": 7913,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "TKM_143",
@@ -1571,7 +1571,7 @@
       "pop": 727700.0,
       "is_capital": true,
       "hex_id": 7797,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "KGZ_144",
@@ -1582,7 +1582,7 @@
       "pop": 837000.0,
       "is_capital": true,
       "hex_id": 8135,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "TJK_145",
@@ -1593,7 +1593,7 @@
       "pop": 1086244.0,
       "is_capital": true,
       "hex_id": 7862,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IND_146",
@@ -1601,10 +1601,10 @@
       "country_iso3": "IND",
       "lat": 28.6139,
       "lon": 77.209,
-      "pop": 1341000.0,
+      "pop": 317797.0,
       "is_capital": true,
       "hex_id": 6729,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IND_147",
@@ -1615,7 +1615,7 @@
       "pop": 18978000.0,
       "is_capital": false,
       "hex_id": 5044,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IND_148",
@@ -1626,7 +1626,7 @@
       "pop": 7163000.0,
       "is_capital": false,
       "hex_id": 4133,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IND_149",
@@ -1637,7 +1637,7 @@
       "pop": 14787000.0,
       "is_capital": false,
       "hex_id": 5731,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "LKA_150",
@@ -1648,7 +1648,7 @@
       "pop": 115826.0,
       "is_capital": true,
       "hex_id": 3266,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "LKA_151",
@@ -1656,10 +1656,10 @@
       "country_iso3": "LKA",
       "lat": 6.9271,
       "lon": 79.8612,
-      "pop": 115826.0,
+      "pop": 217000.0,
       "is_capital": false,
       "hex_id": 3266,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MDV_152",
@@ -1670,7 +1670,7 @@
       "pop": 112927.0,
       "is_capital": true,
       "hex_id": 2851,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MMR_153",
@@ -1681,7 +1681,7 @@
       "pop": 930000.0,
       "is_capital": true,
       "hex_id": 5168,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MMR_154",
@@ -1692,7 +1692,7 @@
       "pop": 4088000.0,
       "is_capital": false,
       "hex_id": 4752,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MYS_155",
@@ -1700,10 +1700,10 @@
       "country_iso3": "MYS",
       "lat": 3.139,
       "lon": 101.6869,
-      "pop": 67964.0,
+      "pop": 1448000.0,
       "is_capital": true,
       "hex_id": 2683,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MYS_156",
@@ -1714,7 +1714,7 @@
       "pop": 2500000.0,
       "is_capital": false,
       "hex_id": 2962,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "MYS_157",
@@ -1725,7 +1725,7 @@
       "pop": 570407.0,
       "is_capital": false,
       "hex_id": 2453,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "SGP_158",
@@ -1736,7 +1736,7 @@
       "pop": 5183700.0,
       "is_capital": true,
       "hex_id": 2447,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IDN_159",
@@ -1747,7 +1747,7 @@
       "pop": 9125000.0,
       "is_capital": true,
       "hex_id": 1502,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IDN_160",
@@ -1758,7 +1758,7 @@
       "pop": 2845000.0,
       "is_capital": false,
       "hex_id": 1448,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IDN_161",
@@ -1769,7 +1769,7 @@
       "pop": 1262000.0,
       "is_capital": false,
       "hex_id": 1629,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "BRN_162",
@@ -1780,7 +1780,7 @@
       "pop": 296500.0,
       "is_capital": true,
       "hex_id": 2871,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "PHL_163",
@@ -1791,7 +1791,7 @@
       "pop": 11100000.0,
       "is_capital": true,
       "hex_id": 4446,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "PHL_164",
@@ -1802,7 +1802,7 @@
       "pop": 815000.0,
       "is_capital": false,
       "hex_id": 3754,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IND_165",
@@ -1813,7 +1813,7 @@
       "pop": 6787000.0,
       "is_capital": false,
       "hex_id": 4130,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
       "id": "IND_166",
@@ -1824,21 +1824,10 @@
       "pop": 6376000.0,
       "is_capital": false,
       "hex_id": 4844,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "PSE_167",
-      "name": "Tel Aviv",
-      "country_iso3": "PSE",
-      "lat": 32.0819,
-      "lon": 34.7681,
-      "pop": 3112000.0,
-      "is_capital": false,
-      "hex_id": 7161,
-      "source_tag": "LIVE"
-    },
-    {
-      "id": "NGA_168",
+      "id": "NGA_167",
       "name": "Ibadan",
       "country_iso3": "NGA",
       "lat": 7.382,
@@ -1846,10 +1835,10 @@
       "pop": 2628000.0,
       "is_capital": false,
       "hex_id": 3307,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "IDN_169",
+      "id": "IDN_168",
       "name": "Bandung",
       "country_iso3": "IDN",
       "lat": -6.9481,
@@ -1857,21 +1846,10 @@
       "pop": 2394000.0,
       "is_capital": false,
       "hex_id": 1443,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "KAZ_170",
-      "name": "Tashkent",
-      "country_iso3": "KAZ",
-      "lat": 41.3038,
-      "lon": 69.2688,
-      "pop": 2184000.0,
-      "is_capital": false,
-      "hex_id": 8076,
-      "source_tag": "LIVE"
-    },
-    {
-      "id": "IDN_171",
+      "id": "IDN_169",
       "name": "Medan",
       "country_iso3": "IDN",
       "lat": 3.5819,
@@ -1879,10 +1857,10 @@
       "pop": 2115000.0,
       "is_capital": false,
       "hex_id": 2679,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "IRN_172",
+      "id": "IRN_170",
       "name": "Isfahan",
       "country_iso3": "IRN",
       "lat": 32.702,
@@ -1890,10 +1868,10 @@
       "pop": 1628000.0,
       "is_capital": false,
       "hex_id": 7259,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "PAK_173",
+      "id": "PAK_171",
       "name": "Multan",
       "country_iso3": "PAK",
       "lat": 30.2019,
@@ -1901,10 +1879,10 @@
       "pop": 1522000.0,
       "is_capital": false,
       "hex_id": 6924,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "PAK_174",
+      "id": "PAK_172",
       "name": "Gujranwala",
       "country_iso3": "PAK",
       "lat": 32.1624,
@@ -1912,10 +1890,10 @@
       "pop": 1513000.0,
       "is_capital": false,
       "hex_id": 7197,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "TUR_175",
+      "id": "TUR_173",
       "name": "Bursa",
       "country_iso3": "TUR",
       "lat": 40.2019,
@@ -1923,10 +1901,10 @@
       "pop": 1492000.0,
       "is_capital": false,
       "hex_id": 7933,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "NGA_176",
+      "id": "NGA_174",
       "name": "Kaduna",
       "country_iso3": "NGA",
       "lat": 10.522,
@@ -1934,10 +1912,10 @@
       "pop": 1442000.0,
       "is_capital": false,
       "hex_id": 3783,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "IRN_177",
+      "id": "IRN_175",
       "name": "Tabriz",
       "country_iso3": "IRN",
       "lat": 38.0882,
@@ -1945,10 +1923,10 @@
       "pop": 1413000.0,
       "is_capital": false,
       "hex_id": 7786,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "PHL_178",
+      "id": "PHL_176",
       "name": "Davao",
       "country_iso3": "PHL",
       "lat": 7.112,
@@ -1956,10 +1934,10 @@
       "pop": 1402000.0,
       "is_capital": false,
       "hex_id": 3285,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "SAU_179",
+      "id": "SAU_177",
       "name": "Makkah",
       "country_iso3": "SAU",
       "lat": 21.432,
@@ -1967,10 +1945,10 @@
       "pop": 1385000.0,
       "is_capital": false,
       "hex_id": 5457,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "IRQ_180",
+      "id": "IRQ_178",
       "name": "Mosul",
       "country_iso3": "IRQ",
       "lat": 36.3469,
@@ -1978,10 +1956,10 @@
       "pop": 1316000.0,
       "is_capital": false,
       "hex_id": 7644,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MMR_181",
+      "id": "MMR_179",
       "name": "Mandalay",
       "country_iso3": "MMR",
       "lat": 21.9719,
@@ -1989,10 +1967,10 @@
       "pop": 1300000.0,
       "is_capital": false,
       "hex_id": 5621,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "COD_182",
+      "id": "COD_180",
       "name": "Mbuji-Mayi",
       "country_iso3": "COD",
       "lat": -6.1481,
@@ -2000,10 +1978,10 @@
       "pop": 1295000.0,
       "is_capital": false,
       "hex_id": 1533,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "TUR_183",
+      "id": "TUR_181",
       "name": "Adana",
       "country_iso3": "TUR",
       "lat": 36.9969,
@@ -2011,10 +1989,10 @@
       "pop": 1293000.0,
       "is_capital": false,
       "hex_id": 7712,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "AGO_184",
+      "id": "AGO_182",
       "name": "Huambo",
       "country_iso3": "AGO",
       "lat": -12.748,
@@ -2022,10 +2000,10 @@
       "pop": 1100000.0,
       "is_capital": false,
       "hex_id": 977,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "ZAF_185",
+      "id": "ZAF_183",
       "name": "Port Elizabeth",
       "country_iso3": "ZAF",
       "lat": -33.9681,
@@ -2033,10 +2011,10 @@
       "pop": 1021000.0,
       "is_capital": false,
       "hex_id": 34,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "SAU_186",
+      "id": "SAU_184",
       "name": "Medina",
       "country_iso3": "SAU",
       "lat": 24.5019,
@@ -2044,10 +2022,10 @@
       "pop": 1010000.0,
       "is_capital": false,
       "hex_id": 6026,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MAR_187",
+      "id": "MAR_185",
       "name": "Fez",
       "country_iso3": "MAR",
       "lat": 34.0565,
@@ -2055,10 +2033,10 @@
       "pop": 1002000.0,
       "is_capital": false,
       "hex_id": 7292,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "PHL_188",
+      "id": "PHL_186",
       "name": "General Santos",
       "country_iso3": "PHL",
       "lat": 6.1108,
@@ -2066,10 +2044,10 @@
       "pop": 950530.0,
       "is_capital": false,
       "hex_id": 3083,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MAR_189",
+      "id": "MAR_187",
       "name": "Marrakesh",
       "country_iso3": "MAR",
       "lat": 31.6319,
@@ -2077,21 +2055,10 @@
       "pop": 872000.0,
       "is_capital": false,
       "hex_id": 7033,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "KAZ_190",
-      "name": "Bishkek",
-      "country_iso3": "KAZ",
-      "lat": 42.875,
-      "lon": 74.5833,
-      "pop": 837000.0,
-      "is_capital": false,
-      "hex_id": 8179,
-      "source_tag": "LIVE"
-    },
-    {
-      "id": "COD_191",
+      "id": "COD_188",
       "name": "Kananga",
       "country_iso3": "COD",
       "lat": -5.8881,
@@ -2099,10 +2066,10 @@
       "pop": 765000.0,
       "is_capital": false,
       "hex_id": 1532,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "YEM_192",
+      "id": "YEM_189",
       "name": "Taizz",
       "country_iso3": "YEM",
       "lat": 13.6064,
@@ -2110,10 +2077,10 @@
       "pop": 751000.0,
       "is_capital": false,
       "hex_id": 4218,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "AFG_193",
+      "id": "AFG_190",
       "name": "Kandahar",
       "country_iso3": "AFG",
       "lat": 31.61,
@@ -2121,10 +2088,10 @@
       "pop": 715542.0,
       "is_capital": false,
       "hex_id": 7102,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "IRQ_194",
+      "id": "IRQ_191",
       "name": "Najaf",
       "country_iso3": "IRQ",
       "lat": 32.0003,
@@ -2132,32 +2099,21 @@
       "pop": 665552.0,
       "is_capital": false,
       "hex_id": 7169,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "AGO_195",
-      "name": "Pointe-Noire",
-      "country_iso3": "AGO",
-      "lat": -4.77,
-      "lon": 11.88,
-      "pop": 659084.0,
-      "is_capital": false,
-      "hex_id": 1582,
-      "source_tag": "LIVE"
-    },
-    {
-      "id": "KGZ_196",
+      "id": "UZB_192",
       "name": "Andijan",
-      "country_iso3": "KGZ",
+      "country_iso3": "UZB",
       "lat": 40.79,
       "lon": 72.34,
       "pop": 650000.0,
       "is_capital": false,
-      "hex_id": 8026,
-      "source_tag": "LIVE"
+      "hex_id": 8025,
+      "source_tag": "CACHED"
     },
     {
-      "id": "EGY_197",
+      "id": "EGY_193",
       "name": "Bur Said",
       "country_iso3": "EGY",
       "lat": 31.26,
@@ -2165,10 +2121,10 @@
       "pop": 623864.0,
       "is_capital": false,
       "hex_id": 6982,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "EGY_198",
+      "id": "EGY_194",
       "name": "Luxor",
       "country_iso3": "EGY",
       "lat": 25.7,
@@ -2176,10 +2132,10 @@
       "pop": 609248.0,
       "is_capital": false,
       "hex_id": 6132,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "DZA_199",
+      "id": "DZA_195",
       "name": "Constantine",
       "country_iso3": "DZA",
       "lat": 36.36,
@@ -2187,10 +2143,10 @@
       "pop": 605179.0,
       "is_capital": false,
       "hex_id": 7611,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "CIV_200",
+      "id": "CIV_196",
       "name": "Bouaké",
       "country_iso3": "CIV",
       "lat": 7.69,
@@ -2198,21 +2154,10 @@
       "pop": 567481.0,
       "is_capital": false,
       "hex_id": 3298,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "ISR_201",
-      "name": "Gaza City",
-      "country_iso3": "ISR",
-      "lat": 31.53,
-      "lon": 34.445,
-      "pop": 505700.0,
-      "is_capital": false,
-      "hex_id": 7073,
-      "source_tag": "LIVE"
-    },
-    {
-      "id": "DZA_202",
+      "id": "DZA_197",
       "name": "Annaba",
       "country_iso3": "DZA",
       "lat": 36.92,
@@ -2220,10 +2165,10 @@
       "pop": 503524.0,
       "is_capital": false,
       "hex_id": 7612,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "TZA_203",
+      "id": "TZA_198",
       "name": "Mwanza",
       "country_iso3": "TZA",
       "lat": -2.52,
@@ -2231,10 +2176,21 @@
       "pop": 493944.0,
       "is_capital": false,
       "hex_id": 1912,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "ZAF_204",
+      "id": "KAZ_199",
+      "name": "Shymkent",
+      "country_iso3": "KAZ",
+      "lat": 42.32,
+      "lon": 69.595,
+      "pop": 465392.0,
+      "is_capital": false,
+      "hex_id": 8131,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "ZAF_200",
       "name": "Bloemfontein",
       "country_iso3": "ZAF",
       "lat": -29.12,
@@ -2242,10 +2198,10 @@
       "pop": 463064.0,
       "is_capital": false,
       "hex_id": 125,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "AFG_205",
+      "id": "AFG_201",
       "name": "Mazar-i-Sharif",
       "country_iso3": "AFG",
       "lat": 36.7,
@@ -2253,10 +2209,21 @@
       "pop": 458151.0,
       "is_capital": false,
       "hex_id": 7666,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "CMR_206",
+      "id": "KAZ_202",
+      "name": "Qaraghandy",
+      "country_iso3": "KAZ",
+      "lat": 49.885,
+      "lon": 73.115,
+      "pop": 451800.0,
+      "is_capital": false,
+      "hex_id": 8512,
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "CMR_203",
       "name": "Bamenda",
       "country_iso3": "CMR",
       "lat": 5.96,
@@ -2264,10 +2231,10 @@
       "pop": 445299.0,
       "is_capital": false,
       "hex_id": 3003,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "CMR_207",
+      "id": "CMR_204",
       "name": "Garoua",
       "country_iso3": "CMR",
       "lat": 9.3,
@@ -2275,10 +2242,10 @@
       "pop": 436899.0,
       "is_capital": false,
       "hex_id": 3604,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "ZMB_208",
+      "id": "ZMB_205",
       "name": "Kitwe",
       "country_iso3": "ZMB",
       "lat": -12.81,
@@ -2286,10 +2253,10 @@
       "pop": 404901.0,
       "is_capital": false,
       "hex_id": 989,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "UGA_209",
+      "id": "UGA_206",
       "name": "Mbale",
       "country_iso3": "UGA",
       "lat": 1.0904,
@@ -2297,21 +2264,21 @@
       "pop": 402368.0,
       "is_capital": false,
       "hex_id": 2424,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "ERI_210",
+      "id": "SDN_207",
       "name": "Kassala",
-      "country_iso3": "ERI",
+      "country_iso3": "SDN",
       "lat": 15.46,
       "lon": 36.39,
       "pop": 401477.0,
       "is_capital": false,
-      "hex_id": 4511,
-      "source_tag": "LIVE"
+      "hex_id": 4510,
+      "source_tag": "CACHED"
     },
     {
-      "id": "SDN_211",
+      "id": "SDN_208",
       "name": "Al-Ubayyid",
       "country_iso3": "SDN",
       "lat": 13.1833,
@@ -2319,21 +2286,10 @@
       "pop": 393311.0,
       "is_capital": false,
       "hex_id": 4204,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "SDN_212",
-      "name": "Nyala",
-      "country_iso3": "SDN",
-      "lat": 12.06,
-      "lon": 24.89,
-      "pop": 392373.0,
-      "is_capital": false,
-      "hex_id": 3998,
-      "source_tag": "LIVE"
-    },
-    {
-      "id": "MOZ_213",
+      "id": "MOZ_209",
       "name": "Nampula",
       "country_iso3": "MOZ",
       "lat": -15.136,
@@ -2341,10 +2297,10 @@
       "pop": 388526.0,
       "is_capital": false,
       "hex_id": 875,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "LBY_214",
+      "id": "LBY_210",
       "name": "Misrata",
       "country_iso3": "LBY",
       "lat": 32.38,
@@ -2352,10 +2308,10 @@
       "pop": 386120.0,
       "is_capital": false,
       "hex_id": 7142,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "BFA_215",
+      "id": "BFA_211",
       "name": "Bobo Dioulasso",
       "country_iso3": "BFA",
       "lat": 11.18,
@@ -2363,10 +2319,10 @@
       "pop": 360106.0,
       "is_capital": false,
       "hex_id": 3869,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "KEN_216",
+      "id": "KEN_212",
       "name": "Eldoret",
       "country_iso3": "KEN",
       "lat": 0.52,
@@ -2374,10 +2330,10 @@
       "pop": 353381.0,
       "is_capital": false,
       "hex_id": 2344,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "TZA_217",
+      "id": "TZA_213",
       "name": "Arusha",
       "country_iso3": "TZA",
       "lat": -3.36,
@@ -2385,10 +2341,10 @@
       "pop": 341136.0,
       "is_capital": false,
       "hex_id": 1828,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "TUN_218",
+      "id": "TUN_214",
       "name": "Sousse",
       "country_iso3": "TUN",
       "lat": 35.83,
@@ -2396,10 +2352,10 @@
       "pop": 327004.0,
       "is_capital": false,
       "hex_id": 7538,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "UZB_219",
+      "id": "UZB_215",
       "name": "Bukhara",
       "country_iso3": "UZB",
       "lat": 39.78,
@@ -2407,10 +2363,10 @@
       "pop": 319476.0,
       "is_capital": false,
       "hex_id": 7964,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "UGA_220",
+      "id": "UGA_216",
       "name": "Jinja",
       "country_iso3": "UGA",
       "lat": 0.4404,
@@ -2418,10 +2374,10 @@
       "pop": 301619.0,
       "is_capital": false,
       "hex_id": 2342,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "SEN_221",
+      "id": "SEN_217",
       "name": "Kaolack",
       "country_iso3": "SEN",
       "lat": 14.15,
@@ -2429,21 +2385,21 @@
       "pop": 277812.0,
       "is_capital": false,
       "hex_id": 4260,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "UZB_222",
+      "id": "TKM_218",
       "name": "Türkmenabat",
-      "country_iso3": "UZB",
+      "country_iso3": "TKM",
       "lat": 39.11,
       "lon": 63.58,
       "pop": 234817.0,
       "is_capital": false,
-      "hex_id": 7910,
-      "source_tag": "LIVE"
+      "hex_id": 7857,
+      "source_tag": "CACHED"
     },
     {
-      "id": "NER_223",
+      "id": "NER_219",
       "name": "Zinder",
       "country_iso3": "NER",
       "lat": 13.8,
@@ -2451,10 +2407,10 @@
       "pop": 230358.0,
       "is_capital": false,
       "hex_id": 4183,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MOZ_224",
+      "id": "MOZ_220",
       "name": "Nacala",
       "country_iso3": "MOZ",
       "lat": -14.5186,
@@ -2462,10 +2418,10 @@
       "pop": 224795.0,
       "is_capital": false,
       "hex_id": 876,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "BIH_225",
+      "id": "BIH_221",
       "name": "Banja Luka",
       "country_iso3": "BIH",
       "lat": 44.7804,
@@ -2473,10 +2429,10 @@
       "pop": 221738.0,
       "is_capital": false,
       "hex_id": 8227,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "ETH_226",
+      "id": "ETH_222",
       "name": "Bahir Dar",
       "country_iso3": "ETH",
       "lat": 11.6001,
@@ -2484,10 +2440,10 @@
       "pop": 206748.0,
       "is_capital": false,
       "hex_id": 3910,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "ZMB_227",
+      "id": "ZMB_223",
       "name": "Kabwe",
       "country_iso3": "ZMB",
       "lat": -14.44,
@@ -2495,10 +2451,10 @@
       "pop": 188979.0,
       "is_capital": false,
       "hex_id": 864,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "BEN_228",
+      "id": "BEN_224",
       "name": "Parakou",
       "country_iso3": "BEN",
       "lat": 9.34,
@@ -2506,10 +2462,10 @@
       "pop": 188853.0,
       "is_capital": false,
       "hex_id": 3593,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MDG_229",
+      "id": "MDG_225",
       "name": "Fianarantsoa",
       "country_iso3": "MDG",
       "lat": -21.4333,
@@ -2517,10 +2473,10 @@
       "pop": 184184.0,
       "is_capital": false,
       "hex_id": 462,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "LBY_230",
+      "id": "LBY_226",
       "name": "Zuwara",
       "country_iso3": "LBY",
       "lat": 32.9344,
@@ -2528,10 +2484,10 @@
       "pop": 180310.0,
       "is_capital": false,
       "hex_id": 7225,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MMR_231",
+      "id": "MMR_227",
       "name": "Sittwe",
       "country_iso3": "MMR",
       "lat": 20.14,
@@ -2539,10 +2495,10 @@
       "pop": 179032.0,
       "is_capital": false,
       "hex_id": 5276,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "TKM_232",
+      "id": "TKM_228",
       "name": "Mary",
       "country_iso3": "TKM",
       "lat": 37.6,
@@ -2550,10 +2506,10 @@
       "pop": 178708.0,
       "is_capital": false,
       "hex_id": 7736,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "GIN_233",
+      "id": "GIN_229",
       "name": "Nzérékoré",
       "country_iso3": "GIN",
       "lat": 7.76,
@@ -2561,21 +2517,10 @@
       "pop": 168121.0,
       "is_capital": false,
       "hex_id": 3294,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "ZWE_234",
-      "name": "Livingstone",
-      "country_iso3": "ZWE",
-      "lat": -17.86,
-      "lon": 25.86,
-      "pop": 165480.0,
-      "is_capital": false,
-      "hex_id": 647,
-      "source_tag": "LIVE"
-    },
-    {
-      "id": "SSD_235",
+      "id": "SSD_230",
       "name": "Malakal",
       "country_iso3": "SSD",
       "lat": 9.5369,
@@ -2583,10 +2528,10 @@
       "pop": 160765.0,
       "is_capital": false,
       "hex_id": 3622,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "TCD_236",
+      "id": "TCD_231",
       "name": "Abéché",
       "country_iso3": "TCD",
       "lat": 13.84,
@@ -2594,10 +2539,10 @@
       "pop": 158317.0,
       "is_capital": false,
       "hex_id": 4296,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "TCD_237",
+      "id": "TCD_232",
       "name": "Moundou",
       "country_iso3": "TCD",
       "lat": 8.55,
@@ -2605,10 +2550,10 @@
       "pop": 156705.0,
       "is_capital": false,
       "hex_id": 3416,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "ETH_238",
+      "id": "ETH_233",
       "name": "Gondar",
       "country_iso3": "ETH",
       "lat": 12.61,
@@ -2616,10 +2561,10 @@
       "pop": 156230.0,
       "is_capital": false,
       "hex_id": 4111,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MDG_239",
+      "id": "MDG_234",
       "name": "Mahajanga",
       "country_iso3": "MDG",
       "lat": -15.67,
@@ -2627,32 +2572,21 @@
       "pop": 154657.0,
       "is_capital": false,
       "hex_id": 796,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "ALB_240",
-      "name": "Podgorica",
-      "country_iso3": "ALB",
-      "lat": 42.466,
-      "lon": 19.2663,
-      "pop": 145850.0,
+      "id": "AGO_235",
+      "name": "Moçâmedes",
+      "country_iso3": "AGO",
+      "lat": -15.19,
+      "lon": 12.16,
+      "pop": 132900.0,
       "is_capital": false,
-      "hex_id": 8091,
-      "source_tag": "LIVE"
+      "hex_id": 806,
+      "source_tag": "CACHED"
     },
     {
-      "id": "RWA_241",
-      "name": "Goma",
-      "country_iso3": "RWA",
-      "lat": -1.6788,
-      "lon": 29.2218,
-      "pop": 144124.0,
-      "is_capital": false,
-      "hex_id": 1999,
-      "source_tag": "LIVE"
-    },
-    {
-      "id": "SSD_242",
+      "id": "SSD_236",
       "name": "Wau",
       "country_iso3": "SSD",
       "lat": 7.7,
@@ -2660,10 +2594,10 @@
       "pop": 127384.0,
       "is_capital": false,
       "hex_id": 3331,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MLI_243",
+      "id": "MLI_237",
       "name": "Ségou",
       "country_iso3": "MLI",
       "lat": 13.44,
@@ -2671,10 +2605,10 @@
       "pop": 122952.0,
       "is_capital": false,
       "hex_id": 4168,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MLI_244",
+      "id": "MLI_238",
       "name": "Gao",
       "country_iso3": "MLI",
       "lat": 16.2666,
@@ -2682,10 +2616,10 @@
       "pop": 116967.0,
       "is_capital": false,
       "hex_id": 4577,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "GAB_245",
+      "id": "GAB_239",
       "name": "Port-Gentil",
       "country_iso3": "GAB",
       "lat": -0.72,
@@ -2693,10 +2627,10 @@
       "pop": 116836.0,
       "is_capital": false,
       "hex_id": 2153,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "NER_246",
+      "id": "NER_240",
       "name": "Tahoua",
       "country_iso3": "NER",
       "lat": 14.9,
@@ -2704,10 +2638,10 @@
       "pop": 115956.0,
       "is_capital": false,
       "hex_id": 4379,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "GIN_247",
+      "id": "GIN_241",
       "name": "Kankan",
       "country_iso3": "GIN",
       "lat": 10.39,
@@ -2715,10 +2649,10 @@
       "pop": 114009.0,
       "is_capital": false,
       "hex_id": 3675,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "LKA_248",
+      "id": "LKA_242",
       "name": "Kandy",
       "country_iso3": "LKA",
       "lat": 7.28,
@@ -2726,10 +2660,10 @@
       "pop": 111701.0,
       "is_capital": false,
       "hex_id": 3266,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MWI_249",
+      "id": "MWI_243",
       "name": "Mzuzu",
       "country_iso3": "MWI",
       "lat": -11.46,
@@ -2737,10 +2671,10 @@
       "pop": 110201.0,
       "is_capital": false,
       "hex_id": 1077,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "BWA_250",
+      "id": "BWA_244",
       "name": "Francistown",
       "country_iso3": "BWA",
       "lat": -21.17,
@@ -2748,10 +2682,10 @@
       "pop": 89979.0,
       "is_capital": false,
       "hex_id": 447,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "TGO_251",
+      "id": "TGO_245",
       "name": "Atakpamé",
       "country_iso3": "TGO",
       "lat": 7.53,
@@ -2759,21 +2693,10 @@
       "pop": 80683.0,
       "is_capital": false,
       "hex_id": 3304,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "TKM_252",
-      "name": "Türkmenbaşy",
-      "country_iso3": "TKM",
-      "lat": 40.023,
-      "lon": 52.9697,
-      "pop": 68292.0,
-      "is_capital": false,
-      "hex_id": 7954,
-      "source_tag": "LIVE"
-    },
-    {
-      "id": "COG_253",
+      "id": "COG_246",
       "name": "Kayes",
       "country_iso3": "COG",
       "lat": -4.18,
@@ -2781,10 +2704,10 @@
       "pop": 62521.0,
       "is_capital": false,
       "hex_id": 1722,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "CAF_254",
+      "id": "CAF_247",
       "name": "Bambari",
       "country_iso3": "CAF",
       "lat": 5.762,
@@ -2792,10 +2715,10 @@
       "pop": 62098.0,
       "is_capital": false,
       "hex_id": 3013,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "BWA_255",
+      "id": "BWA_248",
       "name": "Mahalapye",
       "country_iso3": "BWA",
       "lat": -23.1,
@@ -2803,10 +2726,10 @@
       "pop": 50744.0,
       "is_capital": false,
       "hex_id": 348,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "KEN_256",
+      "id": "KEN_249",
       "name": "Meru",
       "country_iso3": "KEN",
       "lat": 0.06,
@@ -2814,10 +2737,10 @@
       "pop": 47226.0,
       "is_capital": false,
       "hex_id": 2266,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MRT_257",
+      "id": "MRT_250",
       "name": "Atar",
       "country_iso3": "MRT",
       "lat": 20.5166,
@@ -2825,10 +2748,10 @@
       "pop": 44265.0,
       "is_capital": false,
       "hex_id": 5293,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "GAB_258",
+      "id": "GAB_251",
       "name": "Franceville",
       "country_iso3": "GAB",
       "lat": -1.6333,
@@ -2836,10 +2759,10 @@
       "pop": 42967.0,
       "is_capital": false,
       "hex_id": 1983,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "NAM_259",
+      "id": "NAM_252",
       "name": "Otjiwarongo",
       "country_iso3": "NAM",
       "lat": -20.4595,
@@ -2847,10 +2770,10 @@
       "pop": 24815.0,
       "is_capital": false,
       "hex_id": 510,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "NAM_260",
+      "id": "NAM_253",
       "name": "Grootfontein",
       "country_iso3": "NAM",
       "lat": -19.5666,
@@ -2858,21 +2781,10 @@
       "pop": 24099.0,
       "is_capital": false,
       "hex_id": 555,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
     },
     {
-      "id": "MRT_261",
-      "name": "Kaédi",
-      "country_iso3": "MRT",
-      "lat": 16.15,
-      "lon": -13.5,
-      "pop": 21656.0,
-      "is_capital": false,
-      "hex_id": 4564,
-      "source_tag": "LIVE"
-    },
-    {
-      "id": "CAF_262",
+      "id": "CAF_254",
       "name": "Obo",
       "country_iso3": "CAF",
       "lat": 5.4,
@@ -2880,7 +2792,18 @@
       "pop": 12887.0,
       "is_capital": false,
       "hex_id": 3019,
-      "source_tag": "LIVE"
+      "source_tag": "CACHED"
+    },
+    {
+      "id": "MRT_255",
+      "name": "Ayoun el Atrous",
+      "country_iso3": "MRT",
+      "lat": 16.6666,
+      "lon": -9.6167,
+      "pop": 10000.0,
+      "is_capital": false,
+      "hex_id": 4667,
+      "source_tag": "CACHED"
     }
   ]
 }
