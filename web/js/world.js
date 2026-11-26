@@ -446,12 +446,14 @@ export function prepareWorld(hexWorld, countriesData, citiesData, liveOverlay) {
     const h = hexes[hexIdx];
     const owner = ownerByHex[hexIdx];
     const orig = originalByHex[hexIdx] ?? owner;
+    const geoIso = orig ?? owner;
 
     if (h.water || !owner) {
       return computeWaterColor(lensId, h, hexIdx, simState);
     }
 
     const country = countries[owner] ?? countries[orig] ?? null;
+    const provCountry = countries[geoIso] ?? country;
     const prov = getProvince(simState, orig, owner);
     const k = shadeK[hexIdx] ?? 1.0;
 
@@ -485,10 +487,10 @@ export function prepareWorld(hexWorld, countriesData, citiesData, liveOverlay) {
       case "gdp": {
         const gdp =
           prov?.gdp ??
-          country?.total_gdp ??
-          country?.indicators?.["NY.GDP.MKTP.CD"]?.value ??
+          provCountry?.total_gdp ??
+          provCountry?.indicators?.["NY.GDP.MKTP.CD"]?.value ??
           2e9;
-        const gdpPcap = country?.indicators?.["NY.GDP.PCAP.CD"]?.value ?? 1500;
+        const gdpPcap = provCountry?.indicators?.["NY.GDP.PCAP.CD"]?.value ?? 1500;
         const logTotal = clamp((Math.log10(Math.max(1e8, gdp)) - 8.5) / 3.8, 0, 1);
         const logPcap = clamp((Math.log10(Math.max(300, gdpPcap)) - 2.6) / 2.2, 0, 1);
         const t = logTotal * 0.65 + logPcap * 0.35;
@@ -506,8 +508,8 @@ export function prepareWorld(hexWorld, countriesData, citiesData, liveOverlay) {
       case "population": {
         const pop =
           prov?.pop ??
-          country?.total_pop ??
-          country?.indicators?.["SP.POP.TOTL"]?.value ??
+          provCountry?.total_pop ??
+          provCountry?.indicators?.["SP.POP.TOTL"]?.value ??
           1e6;
         const cityArr = citiesByHex.get(hexIdx);
         const cityBoost = cityArr ? clamp(Math.log10(Math.max(1e4, cityArr[0].pop || 5e4)) / 10, 0.15, 0.4) : 0;
@@ -529,7 +531,7 @@ export function prepareWorld(hexWorld, countriesData, citiesData, liveOverlay) {
           const margin = (prov.powerMw - prov.demandMw) / Math.max(1, prov.demandMw);
           t = clamp((margin + 0.35) / 0.75, 0, 1);
         } else {
-          const access = country?.indicators?.["EG.ELC.ACCS.ZS"]?.value ?? 65;
+          const access = provCountry?.indicators?.["EG.ELC.ACCS.ZS"]?.value ?? 65;
           const renew = clamp(((h.solar_kw ?? 5) - 3.5) / 4.0 + (h.wind_ms ?? 4) / 16, 0, 1);
           t = clamp((access / 100) * 0.7 + renew * 0.3, 0, 1);
         }
@@ -545,7 +547,7 @@ export function prepareWorld(hexWorld, countriesData, citiesData, liveOverlay) {
       }
 
       case "water": {
-        const baseScore = prov?.waterScore ?? country?.base_water_score ?? 50;
+        const baseScore = prov?.waterScore ?? provCountry?.base_water_score ?? 50;
         const riverBonus = (h.river_rank ?? 0) * 7;
         const agriBonus = ((h.agri_score ?? 25) - 25) * 0.25;
         const t = clamp((baseScore + riverBonus + agriBonus) / 100, 0, 1);
@@ -602,7 +604,7 @@ export function prepareWorld(hexWorld, countriesData, citiesData, liveOverlay) {
       }
 
       case "weather": {
-        const liveW = weatherByIso3.get(owner) ?? weatherByIso3.get(orig);
+        const liveW = weatherByIso3.get(geoIso);
         const tempC = liveW?.temp_c ?? h.temp_c ?? 22;
         const t = clamp((tempC - 2) / 42, 0, 1);
         return rampColor(
@@ -618,8 +620,8 @@ export function prepareWorld(hexWorld, countriesData, citiesData, liveOverlay) {
 
       case "hazards": {
         let risk = Math.max(
-          hazardHeatByIso3.get(owner) ?? 0,
-          (newsHeatByIso3.get(owner) ?? 0) * 0.7
+          hazardHeatByIso3.get(geoIso) ?? 0,
+          (newsHeatByIso3.get(geoIso) ?? 0) * 0.7
         );
         if (currentOverlay?.hazards) {
           for (const hz of currentOverlay.hazards) {
@@ -660,7 +662,7 @@ export function prepareWorld(hexWorld, countriesData, citiesData, liveOverlay) {
       }
 
       case "hdi": {
-        let hdiVal = country?.base_hdi ?? 0.6;
+        let hdiVal = provCountry?.base_hdi ?? 0.6;
         if (prov && typeof prov.stability === "number") {
           hdiVal = clamp(hdiVal * (0.65 + (prov.stability / 100) * 0.45), 0.2, 0.98);
         }

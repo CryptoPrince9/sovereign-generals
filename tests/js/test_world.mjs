@@ -304,6 +304,47 @@ test("prepareWorld computes NW hill-shading, distinct greedy neighbor colors, dy
   assert.notEqual(beforeHazards, afterHazards);
 });
 
+test("weather, hazards, and news lenses preserve original geography (orig ?? owner) after conquest", () => {
+  const { hexWorld, countriesData, citiesData, liveOverlay } = makeSyntheticFixture();
+  // Set distinct weather/hazards/news for EGY vs MAR (far apart geographically)
+  const overlay = {
+    ...liveOverlay,
+    weather_by_iso3: {
+      ...liveOverlay.weather_by_iso3,
+      EGY: { temp_c: 44.0, wind_ms: 1.0, precip_mm: 0.0, solar_kw: 0.95 },
+      MAR: { temp_c: 8.0, wind_ms: 8.0, precip_mm: 4.0, solar_kw: 0.35 },
+    },
+    hazards: [
+      { id: "eq-egy", source: "USGS", title: "M 6.4 Cairo Quake", category: "Earthquake", lat: 25.0, lon: 30.0, magnitude: 6.4, matched_iso3: "EGY" },
+    ],
+    news: [
+      { id_hash: "n-mar", title: "Atlantic storm in Rabat", matched_iso3: ["MAR"], topic: "weather", severity: 3 },
+    ],
+  };
+
+  const ws = prepareWorld(hexWorld, countriesData, citiesData, overlay);
+  // Before conquest: MAR hex 3 has MAR's cold weather (8C) and MAR's news heat (no EGY quake)
+  const marWeatherBefore = ws.computeLensColor("weather", 3, null);
+  const marHazardsBefore = ws.computeLensColor("hazards", 3, null);
+  const egyWeather = ws.computeLensColor("weather", 0, null);
+  const egyHazards = ws.computeLensColor("hazards", 0, null);
+  assert.notEqual(marWeatherBefore, egyWeather);
+  assert.notEqual(marHazardsBefore, egyHazards);
+
+  // Conquer MAR hex 3 -> owner_iso3 becomes "EGY" while originalByHex[3] stays "MAR"
+  const conquered = [...ws.ownerByHex];
+  conquered[3] = "EGY";
+  ws.recolorWorld(conquered);
+  assert.equal(ws.ownerByHex[3], "EGY");
+  assert.equal(ws.originalByHex[3], "MAR");
+
+  // Weather & hazards/news on hex 3 must still reflect MAR's geography, not EGY's
+  assert.equal(ws.computeLensColor("weather", 3, null), marWeatherBefore);
+  assert.equal(ws.computeLensColor("hazards", 3, null), marHazardsBefore);
+  assert.notEqual(ws.computeLensColor("weather", 3, null), egyWeather);
+  assert.notEqual(ws.computeLensColor("hazards", 3, null), egyHazards);
+});
+
 test("prepareWorld produces zero border color collisions on the full 90-country baseline dataset", () => {
   const hexWorld = JSON.parse(fs.readFileSync(path.join(ROOT, "data/hex_world.json"), "utf8"));
   const countriesData = JSON.parse(fs.readFileSync(path.join(ROOT, "data/countries.json"), "utf8"));
