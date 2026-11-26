@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sovereign Generals — Afro-Eurasia &amp; Maritime Live Command</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Topbar Yield & Command Bar -->
+    <header id="topbar" role="banner">
+      <div class="topbar-brand">
+        <span class="brand-emblem" aria-hidden="true">★</span>
+        <div class="brand-titles">
+          <span class="brand-name">Sovereign Generals</span>
+          <span class="brand-sub">90-Nation Afro-Eurasian Theatre</span>
+        </div>
+        <button id="btn-open-launcher" class="btn btn-country-switch" type="button" title="Switch or Start New Campaign (/)">
+          <span id="hud-country-iso" class="iso-pill">---</span>
+          <span id="hud-country-name">Select Country</span>
+          <span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="clock-group">
+          <span id="hud-week" class="mono">Wk 0</span>
+          <span id="hud-sync-badge" class="prov-badge tag-live" title="Live telemetry provenance">LIVE</span>
+        </div>
+      </div>
+
+      <div id="hud-yields" class="topbar-yields" aria-label="National Yields">
+        <div class="yield-chip" title="Sovereign Treasury Reserves ($B)">
+          <span class="yield-label">Treasury</span>
+          <span id="hud-treasury" class="yield-val mono">--</span>
+        </div>
+        <div class="yield-chip" id="hud-power-chip" title="Total Owned Power Produced vs Required (MW)">
+          <span class="yield-label">Power Grid</span>
+          <span id="hud-power" class="yield-val mono">--</span>
+          <span id="hud-power-badge" class="status-pill ok">OK</span>
+        </div>
+        <div class="yield-chip" title="Average Water &amp; Food Security (%)">
+          <span class="yield-label">Water/Food</span>
+          <span id="hud-water" class="yield-val mono">--</span>
+        </div>
+        <div class="yield-chip" title="Homeland Public Legitimacy (%)">
+          <span class="yield-label">Legitimacy</span>
+          <span id="hud-legitimacy" class="yield-val mono">--</span>
+        </div>
+        <div class="yield-chip" title="Command Points (CP) &amp; Weekly Science Progress">
+          <span class="yield-label">Science / CP</span>
+          <span id="hud-science" class="yield-val mono">--</span>
+        </div>
+        <div class="yield-chip" title="Active Task Forces / Force Cap">
+          <span class="yield-label">Forces</span>
+          <span id="hud-forces" class="yield-val mono">--</span>
+        </div>
+        <div class="yield-chip" title="FX Currency Stress &amp; Live Exchange Rate">
+          <span class="yield-label">FX Stress</span>
+          <span id="hud-fx" class="yield-val mono">--</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="speed-group" role="group" aria-label="Simulation Speed">
+          <button id="btn-speed-0" class="btn btn-speed" data-speed="0" type="button" title="Pause Simulation (Space)">❚❚</button>
+          <button id="btn-speed-1" class="btn btn-speed active" data-speed="1" type="button" title="1x Speed (1)">1x</button>
+          <button id="btn-speed-2" class="btn btn-speed" data-speed="2" type="button" title="2x Speed (2)">2x</button>
+          <button id="btn-speed-4" class="btn btn-speed" data-speed="4" type="button" title="4x Speed (4)">4x</button>
+        </div>
+        <button id="btn-sync-live" class="btn btn-accent" type="button" title="Refresh Open-Meteo, FX, EONET, USGS &amp; 11 RSS Feeds without resetting campaign">Sync Live</button>
+        <button id="btn-almanac" class="btn" type="button" title="Open Almanac, Formulas, 90-Country Explorer &amp; Pipeline Audit">Almanac</button>
+        <button id="btn-debrief" class="btn" type="button" title="Open Leadership Scorecard &amp; Debrief">Debrief</button>
+        <button id="btn-routes" class="btn active" type="button" title="Toggle Sea Lanes &amp; Resource Routes (R)">Routes</button>
+        <button id="btn-mute" class="btn btn-icon" type="button" title="Toggle Web Audio SFX (M)" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Single-Viewport Workspace -->
+    <main id="workspace">
+      <section id="map-stage" aria-label="Tactical Hex Map">
+        <canvas id="map-canvas"></canvas>
+
+        <!-- General Promotions & Crisis Queue Bar -->
+        <div id="promotions-bar" class="floating-bar">
+          <div class="promo-header">
+            <span class="promo-title">Doctrine Promotions</span>
+            <span id="promo-cp-badge" class="cp-badge mono">1 CP</span>
+          </div>
+          <div id="promotions-tiers" class="promo-tiers"></div>
+          <button id="btn-open-crises" class="btn btn-crisis hidden" type="button">
+            ⚠ <span id="crisis-queue-count">0</span> Live Crisis
+          </button>
+        </div>
+
+        <!-- Move Order Active Banner -->
+        <div id="move-mode-banner" class="move-banner hidden" role="status">
+          <span id="move-mode-text">Select destination hex for Task Force</span>
+          <button id="btn-cancel-move" class="btn btn-xs" type="button">Cancel (Esc)</button>
+        </div>
+
+        <!-- Live Wire 11-Outlet EN/AR News & Hazard Ticker -->
+        <aside id="live-wire" class="live-wire-panel" aria-label="Live Wire News &amp; Hazards">
+          <div class="live-wire-head">
+            <div class="lw-title-row">
+              <span class="lw-dot" aria-hidden="true"></span>
+              <strong>Live Wire</strong>
+              <span id="live-wire-count" class="muted mono">0</span>
+            </div>
+            <div class="lw-controls">
+              <select id="live-wire-filter" class="select-xs" aria-label="Filter Live Wire">
+                <option value="all">All 11 Feeds + Hazards</option>
+                <option value="player">Target Country Only</option>
+                <option value="hazards">USGS / EONET Hazards</option>
+                <option value="ar">Arabic Feeds (RTL)</option>
+              </select>
+              <button id="live-wire-toggle" class="btn btn-xs" type="button" title="Collapse/Expand Live Wire">▾</button>
+            </div>
+          </div>
+          <div id="live-wire-list" class="live-wire-list"></div>
+        </aside>
+
+        <!-- Minimap & Camera Controls -->
+        <div id="minimap-wrap" class="minimap-panel">
+          <canvas id="minimap" width="220" height="146" aria-label="Theatre Minimap"></canvas>
+          <div class="minimap-actions">
+            <button id="btn-zoom-in" class="btn btn-xs" type="button" title="Zoom In">+</button>
+            <button id="btn-zoom-out" class="btn btn-xs" type="button" title="Zoom Out">−</button>
+            <button id="btn-fit-country" class="btn btn-xs" type="button" title="Frame Sovereign Territory">Focus</button>
+            <button id="btn-fit-theatre" class="btn btn-xs" type="button" title="Frame Full 90-Nation Theatre">World</button>
+          </div>
+        </div>
+
+        <!-- Bottom 12-Lens Dock -->
+        <div id="lens-dock" class="lens-dock" aria-label="Cartographic Data Lenses">
+          <div id="lens-buttons" class="lens-buttons" role="tablist"></div>
+          <div id="lens-legend" class="lens-legend"></div>
+        </div>
+
+        <!-- Hover Tooltip -->
+        <div id="map-tooltip" class="map-tooltip hidden" role="tooltip"></div>
+      </section>
+
+      <!-- Right Command Sidebar -->
+      <aside id="sidebar" aria-label="Country &amp; Command Inspector">
+        <nav class="sidebar-tabs" role="tablist">
+          <button class="sidebar-tab active" data-tab="inspector" type="button" role="tab" aria-selected="true">Inspector &amp; Build</button>
+          <button class="sidebar-tab" data-tab="diplomacy" type="button" role="tab" aria-selected="false">Diplomacy &amp; Union</button>
+          <button class="sidebar-tab" data-tab="crises" type="button" role="tab" aria-selected="false">Crises &amp; Log</button>
+        </nav>
+
+        <div class="sidebar-body">
+          <section id="tab-inspector" class="tab-panel active">
+            <div id="inspector-province-card" class="panel-card"></div>
+            <div id="inspector-hex-card" class="panel-card"></div>
+            <div id="inspector-hubs-card" class="panel-card"></div>
+            <div id="inspector-build-card" class="panel-card"></div>
+            <div id="inspector-forces-card" class="panel-card"></div>
+          </section>
+
+          <section id="tab-diplomacy" class="tab-panel">
+            <div class="panel-card">
+              <div class="card-head">
+                <h3>Diplomatic Target</h3>
+                <select id="diplo-target-select" class="select-sm" aria-label="Select Target Nation"></select>
+              </div>
+              <div id="diplo-target-card"></div>
+            </div>
+            <div id="diplo-paths-card" class="panel-card"></div>
+            <div id="chokepoints-card" class="panel-card"></div>
+          </section>
+
+          <section id="tab-crises" class="tab-panel">
+            <div id="pending-crises-card" class="panel-card"></div>
+            <div id="active-hazards-card" class="panel-card"></div>
+            <div id="campaign-history-card" class="panel-card"></div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="boot-overlay" class="modal-backdrop">
+    <div class="modal-card modal-sm boot-card">
+      <div class="boot-emblem">★</div>
+      <h2>Sovereign Generals</h2>
+      <p id="boot-status" class="muted">Reconciling 90-nation Equal Earth hex theatre &amp; live telemetry...</p>
+      <div class="boot-spinner" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- Country Launcher Modal -->
+  <div id="launcher-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="launcher-title">
+    <div class="modal-card modal-xl">
+      <div class="modal-head">
+        <div>
+          <h2 id="launcher-title">Select Sovereign Command (90 Nations)</h2>
+          <p class="muted">Real World Bank macro baselines, Open-Meteo elevation/weather, and Equal Earth hex cartography.</p>
+        </div>
+        <button id="btn-close-launcher" class="btn btn-icon hidden" type="button" aria-label="Close Launcher">✕</button>
+      </div>
+
+      <div id="launcher-resume-slot" class="resume-slot hidden"></div>
+
+      <div class="launcher-toolbar">
+        <input id="launcher-search" type="search" class="input-search" placeholder="Search 90 countries by name, Arabic name, ISO3, capital, or hub (/)..." autocomplete="off" />
+        <select id="launcher-doctrine-filter" class="select-sm" aria-label="Filter by Doctrine">
+          <option value="all">All 9 Regional Doctrines</option>
+        </select>
+        <label class="toggle-label" title="When enabled, severe new EONET/USGS/RSS crises apply a bounded -2 provincial stability shock">
+          <input id="launcher-shocks-toggle" type="checkbox" checked />
+          <span>Live Hazard Shocks</span>
+        </label>
+      </div>
+
+      <div id="launcher-country-grid" class="launcher-grid"></div>
+    </div>
+  </div>
+
+  <!-- Live Crisis Decision Card Modal -->
+  <div id="crisis-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="crisis-modal-title">
+    <div class="modal-card modal-md">
+      <div class="modal-head">
+        <div>
+          <span class="prov-badge tag-warn">LIVE CRISIS BRIEFING</span>
+          <h2 id="crisis-modal-title">Crisis Decision</h2>
+        </div>
+        <button id="btn-close-crisis" class="btn btn-icon" type="button" aria-label="Defer Crisis">✕</button>
+      </div>
+      <div id="crisis-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Almanac & Pipeline Audit Modal -->
+  <div id="almanac-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="almanac-modal-title">
+    <div class="modal-card modal-xl">
+      <div class="modal-head">
+        <div>
+          <h2 id="almanac-modal-title">Strategic Almanac &amp; Provenance Audit</h2>
+          <p class="muted">Zero silent fakes: every indicator carries its exact observation year, agency, SHA-256 hash &amp; check.py audit status.</p>
+        </div>
+        <button id="btn-close-almanac" class="btn btn-icon" type="button" aria-label="Close Almanac">✕</button>
+      </div>
+      <nav id="almanac-tabs" class="modal-tabs" role="tablist">
+        <button class="modal-tab active" data-almanac-tab="methodology" type="button">1. Methodology &amp; Hexes</button>
+        <button class="modal-tab" data-almanac-tab="formulas" type="button">2. Formulas &amp; Yields</button>
+        <button class="modal-tab" data-almanac-tab="countries" type="button">3. 90 Countries Data</button>
+        <button class="modal-tab" data-almanac-tab="sources" type="button">4. Sources &amp; SHA-256</button>
+        <button class="modal-tab" data-almanac-tab="audit" type="button">5. Pipeline Audit</button>
+      </nav>
+      <div id="almanac-body" class="modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- Leadership Debrief & Victory/Defeat Modal -->
+  <div id="debrief-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="debrief-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <div>
+          <h2 id="debrief-modal-title">Leadership Debrief &amp; Scorecard</h2>
+          <p class="muted">Empirical evaluation across power reliability, fiscal FX resilience, HDI, and peaceful vs. military statecraft.</p>
+        </div>
+        <button id="btn-close-debrief" class="btn btn-icon" type="button" aria-label="Close Debrief">✕</button>
+      </div>
+      <div id="debrief-body" class="modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
