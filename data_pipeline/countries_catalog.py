@@ -1,0 +1,477 @@
+"""Canonical 90-nation registry, territorial merges, chokepoints, sea lanes, and regional doctrines."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class CountryMeta:
+    """Static geographic, linguistic, and doctrine metadata for a playable nation."""
+
+    iso3: str
+    iso_num: str
+    name: str
+    ar_name: str
+    capital: str
+    cap_lat: float
+    cap_lon: float
+    currency: str
+    doctrine_id: str
+    region: str
+    hubs: list[tuple[str, float, float]]
+
+
+TERRITORIAL_MERGES: dict[str, str] = {
+    "732": "MAR",
+    "W. Sahara": "MAR",
+    "Somaliland": "SOM",
+    "N. Cyprus": "CYP",
+}
+
+EXCLUDED_TERRITORIES: set[str] = {
+    "Indian Ocean Ter.",
+    "Br. Indian Ocean Ter.",
+}
+
+CHOKEPOINTS: list[dict] = [
+    {
+        "name": "Gibraltar",
+        "label": "Strait of Gibraltar",
+        "lat": 35.98,
+        "lon": -5.50,
+        "controllers": ["MAR"],
+        "toll_base": 18,
+    },
+    {
+        "name": "Otranto",
+        "label": "Strait of Otranto",
+        "lat": 40.15,
+        "lon": 18.85,
+        "controllers": ["ALB", "GRC"],
+        "toll_base": 14,
+    },
+    {
+        "name": "Bosphorus",
+        "label": "Bosphorus & Dardanelles",
+        "lat": 41.12,
+        "lon": 29.07,
+        "controllers": ["TUR"],
+        "toll_base": 24,
+    },
+    {
+        "name": "Suez",
+        "label": "Suez Canal",
+        "lat": 30.58,
+        "lon": 32.35,
+        "controllers": ["EGY"],
+        "toll_base": 35,
+    },
+    {
+        "name": "BabElMandeb",
+        "label": "Bab el-Mandeb Strait",
+        "lat": 12.58,
+        "lon": 43.33,
+        "controllers": ["DJI", "YEM", "ERI", "SOM"],
+        "toll_base": 28,
+    },
+    {
+        "name": "Hormuz",
+        "label": "Strait of Hormuz",
+        "lat": 26.57,
+        "lon": 56.25,
+        "controllers": ["IRN", "OMN", "ARE"],
+        "toll_base": 36,
+    },
+    {
+        "name": "Malacca",
+        "label": "Strait of Malacca",
+        "lat": 2.50,
+        "lon": 101.20,
+        "controllers": ["MYS", "SGP", "IDN"],
+        "toll_base": 38,
+    },
+    {
+        "name": "Luzon",
+        "label": "Luzon Strait",
+        "lat": 20.20,
+        "lon": 121.80,
+        "controllers": ["PHL"],
+        "toll_base": 16,
+    },
+]
+
+# Bidirectional maritime shipping links: (iso3_a, iso3_b, chokepoint_tag)
+SEA_LANES: list[tuple[str, str, str]] = [
+    # Western Med, Gibraltar & Atlantic West Africa
+    ("MAR", "TUN", "Gibraltar"),
+    ("MAR", "DZA", "Gibraltar"),
+    ("MAR", "SEN", "OpenSea"),
+    ("MRT", "CPV", "OpenSea"),
+    ("SEN", "CPV", "OpenSea"),
+    ("SEN", "GMB", "OpenSea"),
+    ("SEN", "GNB", "OpenSea"),
+    ("GIN", "SLE", "OpenSea"),
+    ("LBR", "CIV", "OpenSea"),
+    ("CIV", "GHA", "OpenSea"),
+    ("GHA", "TGO", "OpenSea"),
+    ("BEN", "NGA", "OpenSea"),
+    # Gulf of Guinea & South Atlantic
+    ("NGA", "CMR", "OpenSea"),
+    ("NGA", "GNQ", "OpenSea"),
+    ("GNQ", "STP", "OpenSea"),
+    ("GAB", "STP", "OpenSea"),
+    ("STP", "AGO", "OpenSea"),
+    ("COG", "AGO", "OpenSea"),
+    ("AGO", "NAM", "OpenSea"),
+    ("NAM", "ZAF", "OpenSea"),
+    # Central & Eastern Mediterranean / Adriatic / Aegean
+    ("DZA", "TUN", "OpenSea"),
+    ("TUN", "MLT", "OpenSea"),
+    ("MLT", "LBY", "OpenSea"),
+    ("MLT", "GRC", "OpenSea"),
+    ("BIH", "ALB", "Otranto"),
+    ("ALB", "GRC", "Otranto"),
+    ("GRC", "TUR", "Bosphorus"),
+    ("GRC", "CYP", "OpenSea"),
+    ("TUR", "CYP", "OpenSea"),
+    ("CYP", "LBN", "OpenSea"),
+    ("CYP", "SYR", "OpenSea"),
+    ("CYP", "EGY", "OpenSea"),
+    ("LBY", "EGY", "OpenSea"),
+    ("TUR", "EGY", "OpenSea"),
+    # Suez Canal & Red Sea
+    ("EGY", "ISR", "Suez"),
+    ("EGY", "PSE", "Suez"),
+    ("EGY", "JOR", "Suez"),
+    ("EGY", "SAU", "Suez"),
+    ("EGY", "SDN", "Suez"),
+    ("SAU", "SDN", "OpenSea"),
+    ("SDN", "ERI", "OpenSea"),
+    ("ERI", "YEM", "BabElMandeb"),
+    ("DJI", "YEM", "BabElMandeb"),
+    ("DJI", "SOM", "BabElMandeb"),
+    ("YEM", "SOM", "BabElMandeb"),
+    # Arabian Sea & Persian Gulf
+    ("YEM", "OMN", "OpenSea"),
+    ("OMN", "IRN", "Hormuz"),
+    ("OMN", "ARE", "Hormuz"),
+    ("ARE", "IRN", "Hormuz"),
+    ("ARE", "QAT", "OpenSea"),
+    ("QAT", "BHR", "OpenSea"),
+    ("BHR", "SAU", "OpenSea"),
+    ("BHR", "KWT", "OpenSea"),
+    ("KWT", "IRQ", "OpenSea"),
+    ("OMN", "PAK", "Hormuz"),
+    # East Africa & Indian Ocean Islands
+    ("ZAF", "MOZ", "OpenSea"),
+    ("MOZ", "MDG", "OpenSea"),
+    ("MOZ", "COM", "OpenSea"),
+    ("TZA", "COM", "OpenSea"),
+    ("COM", "MDG", "OpenSea"),
+    ("MDG", "MUS", "OpenSea"),
+    ("MUS", "SYC", "OpenSea"),
+    ("KEN", "SYC", "OpenSea"),
+    ("SOM", "KEN", "OpenSea"),
+    ("SOM", "SYC", "OpenSea"),
+    ("SOM", "MDV", "OpenSea"),
+    ("OMN", "IND", "OpenSea"),
+    ("PAK", "IND", "OpenSea"),
+    # South Asia & Maritime Southeast Asia
+    ("IND", "MDV", "OpenSea"),
+    ("IND", "LKA", "OpenSea"),
+    ("LKA", "MDV", "OpenSea"),
+    ("IND", "MMR", "OpenSea"),
+    ("MMR", "MYS", "Malacca"),
+    ("MYS", "SGP", "Malacca"),
+    ("SGP", "IDN", "Malacca"),
+    ("MYS", "IDN", "Malacca"),
+    ("MYS", "BRN", "OpenSea"),
+    ("IDN", "BRN", "OpenSea"),
+    ("BRN", "PHL", "Luzon"),
+    ("MYS", "PHL", "Luzon"),
+    ("IDN", "PHL", "Luzon"),
+]
+
+DOCTRINES: dict[str, dict] = {
+    "gulf_energy": {
+        "id": "gulf_energy",
+        "name": "Gulf & Red Sea Energy Vanguard",
+        "color": "#d4a017",
+        "bonuses": {"energy_export": 0.25, "desalination_eff": 0.20, "fx_buffer": 0.15},
+        "members": ["SAU", "ARE", "QAT", "KWT", "OMN", "BHR", "YEM"],
+    },
+    "nile_levant": {
+        "id": "nile_levant",
+        "name": "Nile, Levant & Mesopotamia Nexus",
+        "color": "#c87f28",
+        "bonuses": {"agri_yield": 0.20, "transit_toll": 0.15, "civic_resilience": 0.15},
+        "members": ["EGY", "SDN", "IRQ", "JOR", "SYR", "LBN", "PSE", "ISR"],
+    },
+    "anatolia_med": {
+        "id": "anatolia_med",
+        "name": "Anatolia, Aegean & Adriatic Gateway",
+        "color": "#4f86c6",
+        "bonuses": {"industrial_output": 0.20, "strait_defense": 0.20, "grid_interconnect": 0.15},
+        "members": ["TUR", "GRC", "CYP", "ALB", "BIH", "MLT"],
+    },
+    "maghreb_sahara": {
+        "id": "maghreb_sahara",
+        "name": "Maghreb & Sahara-Atlantic Powerhouse",
+        "color": "#2f9e66",
+        "bonuses": {"solar_yield": 0.25, "phosphate_agri": 0.15, "maritime_trade": 0.15},
+        "members": ["MAR", "DZA", "TUN", "LBY", "MRT"],
+    },
+    "west_africa": {
+        "id": "west_africa",
+        "name": "West African Atlantic & ECOWAS Belt",
+        "color": "#3c8d40",
+        "bonuses": {"trade_union": 0.20, "demographic_growth": 0.20, "port_logistics": 0.15},
+        "members": [
+            "SEN", "NGA", "GHA", "CIV", "GMB", "GIN", "GNB", "SLE",
+            "LBR", "BEN", "TGO", "BFA", "NER", "MLI", "CPV",
+        ],
+    },
+    "horn_indian_ocean": {
+        "id": "horn_indian_ocean",
+        "name": "Horn & Indian Ocean Maritime Rim",
+        "color": "#1e88a8",
+        "bonuses": {"geothermal_hydro": 0.20, "sea_lane_tolls": 0.20, "mobile_fintech": 0.15},
+        "members": [
+            "SOM", "ERI", "DJI", "ETH", "SSD", "KEN", "UGA", "TZA",
+            "RWA", "BDI", "COM", "MDG", "MUS", "SYC",
+        ],
+    },
+    "central_southern_africa": {
+        "id": "central_southern_africa",
+        "name": "Central & Southern African Mineral & Hydro Giants",
+        "color": "#7c5295",
+        "bonuses": {"hydro_mw": 0.25, "critical_minerals": 0.25, "rail_corridors": 0.15},
+        "members": [
+            "COD", "CMR", "ZAF", "AGO", "GAB", "COG", "GNQ", "CAF", "TCD",
+            "ZMB", "ZWE", "NAM", "BWA", "MOZ", "MWI", "SWZ", "LSO", "STP",
+        ],
+    },
+    "persian_steppe": {
+        "id": "persian_steppe",
+        "name": "Persian-Steppe & Silk Road Crossroads",
+        "color": "#a84a5c",
+        "bonuses": {"mountain_defense": 0.20, "overland_transit": 0.20, "gas_reserves": 0.20},
+        "members": ["IRN", "AFG", "PAK", "KAZ", "UZB", "TKM", "KGZ", "TJK"],
+    },
+    "south_se_asia": {
+        "id": "south_se_asia",
+        "name": "South & Maritime Southeast Asia Engine",
+        "color": "#00897b",
+        "bonuses": {"tech_manufacturing": 0.25, "monsoon_agri": 0.15, "archipelago_navy": 0.20},
+        "members": ["IND", "LKA", "MDV", "MMR", "MYS", "SGP", "IDN", "BRN", "PHL"],
+    },
+}
+
+
+def _build_countries() -> dict[str, CountryMeta]:
+    """Construct the canonical 90-nation CountryMeta mapping."""
+    rows: list[tuple[str, str, str, str, str, float, float, str, str, str, list[tuple[str, float, float]]]] = [
+        # 1. North Africa (6)
+        ("EGY", "818", "Egypt", "مصر", "Cairo", 30.0444, 31.2357, "EGP", "nile_levant", "North Africa",
+         [("Cairo", 30.0444, 31.2357), ("Alexandria", 31.2001, 29.9187), ("Aswan", 24.0889, 32.8998)]),
+        ("LBY", "434", "Libya", "ليبيا", "Tripoli", 32.8872, 13.1913, "LYD", "maghreb_sahara", "North Africa",
+         [("Tripoli", 32.8872, 13.1913), ("Benghazi", 32.1194, 20.0868)]),
+        ("TUN", "788", "Tunisia", "تونس", "Tunis", 36.8065, 10.1815, "TND", "maghreb_sahara", "North Africa",
+         [("Tunis", 36.8065, 10.1815), ("Sfax", 34.7406, 10.7603)]),
+        ("DZA", "012", "Algeria", "الجزائر", "Algiers", 36.7538, 3.0588, "DZD", "maghreb_sahara", "North Africa",
+         [("Algiers", 36.7538, 3.0588), ("Oran", 35.6971, -0.6308), ("Tamanrasset", 22.7850, 5.5228)]),
+        ("MAR", "504", "Morocco", "المغرب", "Rabat", 34.0209, -6.8416, "MAD", "maghreb_sahara", "North Africa",
+         [("Rabat", 34.0209, -6.8416), ("Casablanca", 33.5731, -7.5898), ("Laayoune", 27.1536, -13.2033), ("Dakhla", 23.7185, -15.9582)]),
+        ("SDN", "729", "Sudan", "السودان", "Khartoum", 15.5007, 32.5599, "SDG", "nile_levant", "North Africa",
+         [("Khartoum", 15.5007, 32.5599), ("Port Sudan", 19.6158, 37.2164)]),
+
+        # 2. West Africa (16)
+        ("SEN", "686", "Senegal", "السنغال", "Dakar", 14.7167, -17.4677, "XOF", "west_africa", "West Africa",
+         [("Dakar", 14.7167, -17.4677)]),
+        ("MRT", "478", "Mauritania", "موريتانيا", "Nouakchott", 18.0735, -15.9582, "MRU", "maghreb_sahara", "West Africa",
+         [("Nouakchott", 18.0735, -15.9582), ("Nouadhibou", 20.9333, -17.0333)]),
+        ("GMB", "270", "Gambia", "غامبيا", "Banjul", 13.4549, -16.5790, "GMD", "west_africa", "West Africa",
+         [("Banjul", 13.4549, -16.5790)]),
+        ("GIN", "324", "Guinea", "غينيا", "Conakry", 9.6412, -13.5784, "GNF", "west_africa", "West Africa",
+         [("Conakry", 9.6412, -13.5784)]),
+        ("GNB", "624", "Guinea-Bissau", "غينيا بيساو", "Bissau", 11.8636, -15.5977, "XOF", "west_africa", "West Africa",
+         [("Bissau", 11.8636, -15.5977)]),
+        ("NER", "562", "Niger", "النيجر", "Niamey", 13.5116, 2.1254, "XOF", "west_africa", "West Africa",
+         [("Niamey", 13.5116, 2.1254), ("Agadez", 16.9733, 7.9911)]),
+        ("MLI", "466", "Mali", "مالي", "Bamako", 12.6392, -8.0029, "XOF", "west_africa", "West Africa",
+         [("Bamako", 12.6392, -8.0029), ("Timbuktu", 16.7666, -3.0026)]),
+        ("SLE", "694", "Sierra Leone", "سيراليون", "Freetown", 8.4657, -13.2317, "SLE", "west_africa", "West Africa",
+         [("Freetown", 8.4657, -13.2317)]),
+        ("LBR", "430", "Liberia", "ليبيريا", "Monrovia", 6.3156, -10.8074, "LRD", "west_africa", "West Africa",
+         [("Monrovia", 6.3156, -10.8074)]),
+        ("NGA", "566", "Nigeria", "نيجيريا", "Abuja", 9.0765, 7.3986, "NGN", "west_africa", "West Africa",
+         [("Abuja", 9.0765, 7.3986), ("Lagos", 6.5244, 3.3792), ("Kano", 12.0022, 8.5920)]),
+        ("BEN", "204", "Benin", "بنين", "Porto-Novo", 6.4969, 2.6289, "XOF", "west_africa", "West Africa",
+         [("Porto-Novo", 6.4969, 2.6289), ("Cotonou", 6.3703, 2.3912)]),
+        ("TGO", "768", "Togo", "توغو", "Lome", 6.1319, 1.2228, "XOF", "west_africa", "West Africa",
+         [("Lome", 6.1319, 1.2228)]),
+        ("BFA", "854", "Burkina Faso", "بوركينا فاسو", "Ouagadougou", 12.3714, -1.5197, "XOF", "west_africa", "West Africa",
+         [("Ouagadougou", 12.3714, -1.5197)]),
+        ("CIV", "384", "Cote d'Ivoire", "ساحل العاج", "Yamoussoukro", 6.8276, -5.2893, "XOF", "west_africa", "West Africa",
+         [("Yamoussoukro", 6.8276, -5.2893), ("Abidjan", 5.3600, -4.0083)]),
+        ("GHA", "288", "Ghana", "غانا", "Accra", 5.6037, -0.1870, "GHS", "west_africa", "West Africa",
+         [("Accra", 5.6037, -0.1870), ("Kumasi", 6.6666, -1.6163)]),
+        ("CPV", "132", "Cabo Verde", "الرأس الأخضر", "Praia", 14.9331, -23.5133, "CVE", "west_africa", "West Africa",
+         [("Praia", 14.9331, -23.5133)]),
+
+        # 3. Central Africa (9)
+        ("CMR", "120", "Cameroon", "الكاميرون", "Yaounde", 3.8480, 11.5021, "XAF", "central_southern_africa", "Central Africa",
+         [("Yaounde", 3.8480, 11.5021), ("Douala", 4.0511, 9.7679)]),
+        ("COD", "180", "DR Congo", "الكونغو الديمقراطية", "Kinshasa", -4.4419, 15.2663, "CDF", "central_southern_africa", "Central Africa",
+         [("Kinshasa", -4.4419, 15.2663), ("Lubumbashi", -11.6876, 27.5026), ("Kisangani", 0.5153, 25.1910)]),
+        ("COG", "178", "Republic of the Congo", "جمهورية الكونغو", "Brazzaville", -4.2634, 15.2429, "XAF", "central_southern_africa", "Central Africa",
+         [("Brazzaville", -4.2634, 15.2429), ("Pointe-Noire", -4.7761, 11.8635)]),
+        ("GAB", "266", "Gabon", "الغابون", "Libreville", 0.4162, 9.4673, "XAF", "central_southern_africa", "Central Africa",
+         [("Libreville", 0.4162, 9.4673)]),
+        ("GNQ", "226", "Equatorial Guinea", "غينيا الاستوائية", "Malabo", 3.7504, 8.7371, "XAF", "central_southern_africa", "Central Africa",
+         [("Malabo", 3.7504, 8.7371)]),
+        ("CAF", "140", "Central African Republic", "أفريقيا الوسطى", "Bangui", 4.3947, 18.5582, "XAF", "central_southern_africa", "Central Africa",
+         [("Bangui", 4.3947, 18.5582)]),
+        ("TCD", "148", "Chad", "تشاد", "N'Djamena", 12.1348, 15.0557, "XAF", "central_southern_africa", "Central Africa",
+         [("N'Djamena", 12.1348, 15.0557)]),
+        ("STP", "678", "Sao Tome and Principe", "ساو تومي وبرينسيب", "Sao Tome", 0.3365, 6.7273, "STN", "central_southern_africa", "Central Africa",
+         [("Sao Tome", 0.3365, 6.7273)]),
+        ("AGO", "024", "Angola", "أنغولا", "Luanda", -8.8390, 13.2894, "AOA", "central_southern_africa", "Central Africa",
+         [("Luanda", -8.8390, 13.2894), ("Lobito", -12.3644, 13.5360)]),
+
+        # 4. East / Horn Africa & Indian Ocean (14)
+        ("ERI", "232", "Eritrea", "إريتريا", "Asmara", 15.3229, 38.9251, "ERN", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Asmara", 15.3229, 38.9251), ("Massawa", 15.6081, 39.4746)]),
+        ("SOM", "706", "Somalia", "الصومال", "Mogadishu", 2.0469, 45.3182, "SOS", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Mogadishu", 2.0469, 45.3182), ("Hargeisa", 9.5600, 44.0650), ("Garowe", 8.4021, 48.4845), ("Berbera", 10.4396, 45.0143)]),
+        ("DJI", "262", "Djibouti", "جيبوتي", "Djibouti", 11.5721, 43.1456, "DJF", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Djibouti", 11.5721, 43.1456)]),
+        ("ETH", "231", "Ethiopia", "إثيوبيا", "Addis Ababa", 9.0320, 38.7469, "ETB", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Addis Ababa", 9.0320, 38.7469), ("Dire Dawa", 9.6009, 41.8501)]),
+        ("SSD", "728", "South Sudan", "جنوب السودان", "Juba", 4.8594, 31.5713, "SSP", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Juba", 4.8594, 31.5713)]),
+        ("KEN", "404", "Kenya", "كينيا", "Nairobi", -1.2921, 36.8219, "KES", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Nairobi", -1.2921, 36.8219), ("Mombasa", -4.0435, 39.6682)]),
+        ("UGA", "800", "Uganda", "أوغندا", "Kampala", 0.3476, 32.5825, "UGX", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Kampala", 0.3476, 32.5825)]),
+        ("TZA", "834", "Tanzania", "تنزانيا", "Dodoma", -6.1630, 35.7516, "TZS", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Dodoma", -6.1630, 35.7516), ("Dar es Salaam", -6.7924, 39.2083)]),
+        ("RWA", "646", "Rwanda", "رواندا", "Kigali", -1.9441, 30.0619, "RWF", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Kigali", -1.9441, 30.0619)]),
+        ("BDI", "108", "Burundi", "بوروندي", "Gitega", -3.4264, 29.9306, "BIF", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Gitega", -3.4264, 29.9306), ("Bujumbura", -3.3614, 29.3599)]),
+        ("COM", "174", "Comoros", "جزر القمر", "Moroni", -11.7172, 43.2473, "KMF", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Moroni", -11.7172, 43.2473)]),
+        ("MDG", "450", "Madagascar", "مدغشقر", "Antananarivo", -18.8792, 47.5079, "MGA", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Antananarivo", -18.8792, 47.5079), ("Toamasina", -18.1492, 49.4023)]),
+        ("MUS", "480", "Mauritius", "موريشيوس", "Port Louis", -20.1609, 57.5012, "MUR", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Port Louis", -20.1609, 57.5012)]),
+        ("SYC", "690", "Seychelles", "سيشل", "Victoria", -4.6191, 55.4513, "SCR", "horn_indian_ocean", "East / Horn Africa & Indian Ocean",
+         [("Victoria", -4.6191, 55.4513)]),
+
+        # 5. Southern Africa (9)
+        ("ZAF", "710", "South Africa", "جنوب أفريقيا", "Pretoria", -25.7479, 28.2293, "ZAR", "central_southern_africa", "Southern Africa",
+         [("Pretoria", -25.7479, 28.2293), ("Johannesburg", -26.2041, 28.0473), ("Cape Town", -33.9249, 18.4241), ("Durban", -29.8587, 31.0218)]),
+        ("NAM", "516", "Namibia", "ناميبيا", "Windhoek", -22.5609, 17.0658, "NAD", "central_southern_africa", "Southern Africa",
+         [("Windhoek", -22.5609, 17.0658), ("Walvis Bay", -22.9575, 14.5053)]),
+        ("BWA", "072", "Botswana", "بوتسوانا", "Gaborone", -24.6282, 25.9231, "BWP", "central_southern_africa", "Southern Africa",
+         [("Gaborone", -24.6282, 25.9231)]),
+        ("ZWE", "716", "Zimbabwe", "زيمبابوي", "Harare", -17.8252, 31.0335, "ZWG", "central_southern_africa", "Southern Africa",
+         [("Harare", -17.8252, 31.0335), ("Bulawayo", -20.1325, 28.6265)]),
+        ("ZMB", "894", "Zambia", "زامبيا", "Lusaka", -15.3875, 28.3228, "ZMW", "central_southern_africa", "Southern Africa",
+         [("Lusaka", -15.3875, 28.3228), ("Ndola", -12.9587, 28.6366)]),
+        ("MWI", "454", "Malawi", "مالاوي", "Lilongwe", -13.9626, 33.7741, "MWK", "central_southern_africa", "Southern Africa",
+         [("Lilongwe", -13.9626, 33.7741), ("Blantyre", -15.7861, 35.0058)]),
+        ("MOZ", "508", "Mozambique", "موزمبيق", "Maputo", -25.9692, 32.5732, "MZN", "central_southern_africa", "Southern Africa",
+         [("Maputo", -25.9692, 32.5732), ("Beira", -19.8436, 34.8389)]),
+        ("SWZ", "748", "Eswatini", "إسواتيني", "Mbabane", -26.3054, 31.1367, "SZL", "central_southern_africa", "Southern Africa",
+         [("Mbabane", -26.3054, 31.1367)]),
+        ("LSO", "426", "Lesotho", "ليسوتو", "Maseru", -29.3167, 27.4833, "LSL", "central_southern_africa", "Southern Africa",
+         [("Maseru", -29.3167, 27.4833)]),
+
+        # 6. Middle East / Levant / Gulf (13)
+        ("SAU", "682", "Saudi Arabia", "السعودية", "Riyadh", 24.7136, 46.6753, "SAR", "gulf_energy", "Middle East / Levant / Gulf",
+         [("Riyadh", 24.7136, 46.6753), ("Jeddah", 21.4858, 39.1925), ("Dammam", 26.4207, 50.0888)]),
+        ("YEM", "887", "Yemen", "اليمن", "Sanaa", 15.3694, 44.1910, "YER", "gulf_energy", "Middle East / Levant / Gulf",
+         [("Sanaa", 15.3694, 44.1910), ("Aden", 12.7855, 45.0187)]),
+        ("JOR", "400", "Jordan", "الأردن", "Amman", 31.9454, 35.9284, "JOD", "nile_levant", "Middle East / Levant / Gulf",
+         [("Amman", 31.9454, 35.9284), ("Aqaba", 29.5321, 35.0063)]),
+        ("ARE", "784", "United Arab Emirates", "الإمارات", "Abu Dhabi", 24.4539, 54.3773, "AED", "gulf_energy", "Middle East / Levant / Gulf",
+         [("Abu Dhabi", 24.4539, 54.3773), ("Dubai", 25.2048, 55.2708)]),
+        ("OMN", "512", "Oman", "عمان", "Muscat", 23.5880, 58.3829, "OMR", "gulf_energy", "Middle East / Levant / Gulf",
+         [("Muscat", 23.5880, 58.3829), ("Salalah", 17.0151, 54.0924)]),
+        ("BHR", "048", "Bahrain", "البحرين", "Manama", 26.2285, 50.5860, "BHD", "gulf_energy", "Middle East / Levant / Gulf",
+         [("Manama", 26.2285, 50.5860)]),
+        ("QAT", "634", "Qatar", "قطر", "Doha", 25.2854, 51.5310, "QAR", "gulf_energy", "Middle East / Levant / Gulf",
+         [("Doha", 25.2854, 51.5310)]),
+        ("KWT", "414", "Kuwait", "الكويت", "Kuwait City", 29.3759, 47.9774, "KWD", "gulf_energy", "Middle East / Levant / Gulf",
+         [("Kuwait City", 29.3759, 47.9774)]),
+        ("IRQ", "368", "Iraq", "العراق", "Baghdad", 33.3152, 44.3661, "IQD", "nile_levant", "Middle East / Levant / Gulf",
+         [("Baghdad", 33.3152, 44.3661), ("Basra", 30.5085, 47.7804), ("Erbil", 36.1901, 44.0091)]),
+        ("SYR", "760", "Syria", "سوريا", "Damascus", 33.5138, 36.2765, "SYP", "nile_levant", "Middle East / Levant / Gulf",
+         [("Damascus", 33.5138, 36.2765), ("Aleppo", 36.2021, 37.1343)]),
+        ("LBN", "422", "Lebanon", "لبنان", "Beirut", 33.8938, 35.5018, "LBP", "nile_levant", "Middle East / Levant / Gulf",
+         [("Beirut", 33.8938, 35.5018)]),
+        ("PSE", "275", "Palestine", "فلسطين", "Ramallah", 31.9038, 35.2034, "ILS", "nile_levant", "Middle East / Levant / Gulf",
+         [("Ramallah", 31.9038, 35.2034), ("Gaza", 31.5017, 34.4668), ("East Jerusalem", 31.7834, 35.2339)]),
+        ("ISR", "376", "Israel", "إسرائيل", "Jerusalem", 31.7683, 35.2137, "ILS", "nile_levant", "Middle East / Levant / Gulf",
+         [("Jerusalem", 31.7683, 35.2137), ("Tel Aviv", 32.0853, 34.7818), ("Haifa", 32.7940, 34.9896)]),
+
+        # 7. Anatolia, Balkans & Mediterranean (6)
+        ("TUR", "792", "Turkey", "تركيا", "Ankara", 39.9334, 32.8597, "TRY", "anatolia_med", "Anatolia, Balkans & Mediterranean",
+         [("Ankara", 39.9334, 32.8597), ("Istanbul", 41.0082, 28.9784), ("Izmir", 38.4237, 27.1428)]),
+        ("GRC", "300", "Greece", "اليونان", "Athens", 37.9838, 23.7275, "EUR", "anatolia_med", "Anatolia, Balkans & Mediterranean",
+         [("Athens", 37.9838, 23.7275), ("Thessaloniki", 40.6401, 22.9444)]),
+        ("CYP", "196", "Cyprus", "قبرص", "Nicosia", 35.1856, 33.3823, "EUR", "anatolia_med", "Anatolia, Balkans & Mediterranean",
+         [("Nicosia", 35.1856, 33.3823), ("Limassol", 34.7071, 33.0226)]),
+        ("ALB", "008", "Albania", "ألبانيا", "Tirana", 41.3275, 19.8187, "ALL", "anatolia_med", "Anatolia, Balkans & Mediterranean",
+         [("Tirana", 41.3275, 19.8187)]),
+        ("BIH", "070", "Bosnia and Herzegovina", "البوسنة والهرسك", "Sarajevo", 43.8563, 18.4131, "BAM", "anatolia_med", "Anatolia, Balkans & Mediterranean",
+         [("Sarajevo", 43.8563, 18.4131)]),
+        ("MLT", "470", "Malta", "مالطا", "Valletta", 35.8989, 14.5146, "EUR", "anatolia_med", "Anatolia, Balkans & Mediterranean",
+         [("Valletta", 35.8989, 14.5146)]),
+
+        # 8. Iran, Afghanistan, Pakistan & Central Asia (8)
+        ("IRN", "364", "Iran", "إيران", "Tehran", 35.6892, 51.3890, "IRR", "persian_steppe", "Iran, Afghanistan, Pakistan & Central Asia",
+         [("Tehran", 35.6892, 51.3890), ("Bandar Abbas", 27.1865, 56.2808), ("Mashhad", 36.2605, 59.6168)]),
+        ("AFG", "004", "Afghanistan", "أفغانستان", "Kabul", 34.5553, 69.2075, "AFN", "persian_steppe", "Iran, Afghanistan, Pakistan & Central Asia",
+         [("Kabul", 34.5553, 69.2075), ("Herat", 34.3529, 62.2040)]),
+        ("PAK", "586", "Pakistan", "باكستان", "Islamabad", 33.6844, 73.0479, "PKR", "persian_steppe", "Iran, Afghanistan, Pakistan & Central Asia",
+         [("Islamabad", 33.6844, 73.0479), ("Karachi", 24.8607, 67.0011), ("Lahore", 31.5204, 74.3587)]),
+        ("KAZ", "398", "Kazakhstan", "كازاخستان", "Astana", 51.1605, 71.4704, "KZT", "persian_steppe", "Iran, Afghanistan, Pakistan & Central Asia",
+         [("Astana", 51.1605, 71.4704), ("Almaty", 43.2220, 76.8512)]),
+        ("UZB", "860", "Uzbekistan", "أوزبكستان", "Tashkent", 41.2995, 69.2401, "UZS", "persian_steppe", "Iran, Afghanistan, Pakistan & Central Asia",
+         [("Tashkent", 41.2995, 69.2401), ("Samarkand", 39.6542, 66.9597)]),
+        ("TKM", "795", "Turkmenistan", "تركمانستان", "Ashgabat", 37.9601, 58.3261, "TMT", "persian_steppe", "Iran, Afghanistan, Pakistan & Central Asia",
+         [("Ashgabat", 37.9601, 58.3261)]),
+        ("KGZ", "417", "Kyrgyzstan", "قرغيزستان", "Bishkek", 42.8746, 74.5698, "KGS", "persian_steppe", "Iran, Afghanistan, Pakistan & Central Asia",
+         [("Bishkek", 42.8746, 74.5698)]),
+        ("TJK", "762", "Tajikistan", "طاجيكستان", "Dushanbe", 38.5598, 68.7870, "TJS", "persian_steppe", "Iran, Afghanistan, Pakistan & Central Asia",
+         [("Dushanbe", 38.5598, 68.7870)]),
+
+        # 9. South & Maritime Southeast Asia (9)
+        ("IND", "356", "India", "الهند", "New Delhi", 28.6139, 77.2090, "INR", "south_se_asia", "South & Maritime Southeast Asia",
+         [("New Delhi", 28.6139, 77.2090), ("Mumbai", 19.0760, 72.8777), ("Chennai", 13.0827, 80.2707), ("Kolkata", 22.5726, 88.3639)]),
+        ("LKA", "144", "Sri Lanka", "سريلانكا", "Sri Jayawardenepura Kotte", 6.8941, 79.9025, "LKR", "south_se_asia", "South & Maritime Southeast Asia",
+         [("Colombo", 6.9271, 79.8612)]),
+        ("MDV", "462", "Maldives", "المالديف", "Male", 4.1755, 73.5093, "MVR", "south_se_asia", "South & Maritime Southeast Asia",
+         [("Male", 4.1755, 73.5093)]),
+        ("MMR", "104", "Myanmar", "ميانمار", "Naypyidaw", 19.7633, 96.0785, "MMK", "south_se_asia", "South & Maritime Southeast Asia",
+         [("Naypyidaw", 19.7633, 96.0785), ("Yangon", 16.8409, 96.1735)]),
+        ("MYS", "458", "Malaysia", "ماليزيا", "Kuala Lumpur", 3.1390, 101.6869, "MYR", "south_se_asia", "South & Maritime Southeast Asia",
+         [("Kuala Lumpur", 3.1390, 101.6869), ("Penang", 5.4141, 100.3288), ("Kuching", 1.5533, 110.3592)]),
+        ("SGP", "702", "Singapore", "سنغافورة", "Singapore", 1.3521, 103.8198, "SGD", "south_se_asia", "South & Maritime Southeast Asia",
+         [("Singapore", 1.3521, 103.8198)]),
+        ("IDN", "360", "Indonesia", "إندونيسيا", "Jakarta", -6.2088, 106.8456, "IDR", "south_se_asia", "South & Maritime Southeast Asia",
+         [("Jakarta", -6.2088, 106.8456), ("Surabaya", -7.2575, 112.7521), ("Makassar", -5.1477, 119.4327)]),
+        ("BRN", "096", "Brunei", "بروناي", "Bandar Seri Begawan", 4.9031, 114.9398, "BND", "south_se_asia", "South & Maritime Southeast Asia",
+         [("Bandar Seri Begawan", 4.9031, 114.9398)]),
+        ("PHL", "608", "Philippines", "الفلبين", "Manila", 14.5995, 120.9842, "PHP", "south_se_asia", "South & Maritime Southeast Asia",
+         [("Manila", 14.5995, 120.9842), ("Cebu", 10.3157, 123.8854)]),
+    ]
+    return {
+        row[0]: CountryMeta(*row)
+        for row in rows
+    }
+
+
+COUNTRIES: dict[str, CountryMeta] = _build_countries()

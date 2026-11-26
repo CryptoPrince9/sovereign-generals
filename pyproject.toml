@@ -1,0 +1,16 @@
+[project]
+name = "afro-arab-generals"
+version = "0.1.0"
+description = "Sovereign Generals — Afro-Eurasia & Maritime Live Command"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "httpx>=0.27.0",
+    "shapely>=2.0.0",
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
