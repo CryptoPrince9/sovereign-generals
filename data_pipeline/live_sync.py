@@ -21,6 +21,7 @@ USGS_QUAKES_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5
 
 THEATRE_BOUNDS = {"lat_min": -36.0, "lat_max": 56.0, "lon_min": -26.0, "lon_max": 142.0}
 DEFAULT_USER_AGENT = "AfroArabGenerals-Telemetry/1.0 (https://localhost; zero-key-research)"
+MAX_HAZARD_DISTANCE_KM = 450.0
 
 
 def _utc_iso_now() -> str:
@@ -44,19 +45,61 @@ def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2.0 * r * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1.0 - a)))
 
 
-def _nearest_iso3(lat: float, lon: float) -> str:
-    best_iso = "EGY"
-    best_dist = float("inf")
+def _load_theatre_anchors(data_dir: Path) -> list[tuple[str, float, float]]:
+    """Load owned land hex coordinates from hex_world.json, falling back to COUNTRIES capitals/hubs."""
+    hex_path = data_dir / "hex_world.json"
+    anchors: list[tuple[str, float, float]] = []
+    if hex_path.exists():
+        try:
+            payload = json.loads(hex_path.read_text(encoding="utf-8"))
+            for h in payload.get("hexes", []):
+                if not isinstance(h, dict) or h.get("water"):
+                    continue
+                iso3 = h.get("owner_iso3")
+                lat = h.get("lat")
+                lon = h.get("lon")
+                if (
+                    iso3 in COUNTRIES
+                    and isinstance(lat, (int, float))
+                    and not isinstance(lat, bool)
+                    and math.isfinite(float(lat))
+                    and isinstance(lon, (int, float))
+                    and not isinstance(lon, bool)
+                    and math.isfinite(float(lon))
+                ):
+                    anchors.append((iso3, float(lat), float(lon)))
+        except Exception:
+            anchors = []
+    if anchors:
+        return anchors
     for iso3, meta in COUNTRIES.items():
-        d = _haversine_km(lat, lon, meta.cap_lat, meta.cap_lon)
+        anchors.append((iso3, meta.cap_lat, meta.cap_lon))
+        for _hname, hlat, hlon in meta.hubs:
+            anchors.append((iso3, hlat, hlon))
+    return anchors
+
+
+def _nearest_iso3(
+    lat: float,
+    lon: float,
+    anchors: list[tuple[str, float, float]] | None = None,
+    max_km: float | None = MAX_HAZARD_DISTANCE_KM,
+) -> str | None:
+    if anchors is None:
+        anchors = []
+        for iso3, meta in COUNTRIES.items():
+            anchors.append((iso3, meta.cap_lat, meta.cap_lon))
+            for _hname, hlat, hlon in meta.hubs:
+                anchors.append((iso3, hlat, hlon))
+    best_iso: str | None = None
+    best_dist = float("inf")
+    for iso3, alat, alon in anchors:
+        d = _haversine_km(lat, lon, alat, alon)
         if d < best_dist:
             best_dist = d
             best_iso = iso3
-        for _hname, hlat, hlon in meta.hubs:
-            dh = _haversine_km(lat, lon, hlat, hlon)
-            if dh < best_dist:
-                best_dist = dh
-                best_iso = iso3
+    if max_km is not None and best_dist > max_km:
+        return None
     return best_iso
 
 
@@ -273,6 +316,7 @@ def _sync_eonet(
     feed_status: dict[str, dict[str, Any]],
     timeout: float,
     use_live: bool,
+    anchors: list[tuple[str, float, float]] | None = None,
 ) -> list[dict[str, Any]]:
     if use_live:
         try:
@@ -298,6 +342,11 @@ def _sync_eonet(
                 lon, lat = lonlat
                 if not _in_theatre(lat, lon):
                     continue
+                matched_iso = _nearest_iso3(
+                    lat, lon, anchors=anchors, max_km=MAX_HAZARD_DISTANCE_KM
+                )
+                if matched_iso is None:
+                    continue
                 cats = ev.get("categories") or []
                 cat_title = str(cats[0].get("title")) if cats and isinstance(cats[0], dict) else "Natural Event"
                 out.append(
@@ -309,7 +358,7 @@ def _sync_eonet(
                         "lat": round(lat, 4),
                         "lon": round(lon, 4),
                         "magnitude": None,
-                        "matched_iso3": _nearest_iso3(lat, lon),
+                        "matched_iso3": matched_iso,
                         "timestamp": str(last_g.get("date") or ""),
                         "url": str(ev.get("link") or ""),
                         "source_tag": "LIVE",
@@ -342,6 +391,7 @@ def _sync_usgs(
     feed_status: dict[str, dict[str, Any]],
     timeout: float,
     use_live: bool,
+    anchors: list[tuple[str, float, float]] | None = None,
 ) -> list[dict[str, Any]]:
     if use_live:
         try:
@@ -364,6 +414,11 @@ def _sync_usgs(
                 lon, lat = float(coords[0]), float(coords[1])
                 if not _in_theatre(lat, lon):
                     continue
+                matched_iso = _nearest_iso3(
+                    lat, lon, anchors=anchors, max_km=MAX_HAZARD_DISTANCE_KM
+                )
+                if matched_iso is None:
+                    continue
                 props = feat.get("properties") or {}
                 mag = props.get("mag")
                 ts_ms = props.get("time")
@@ -383,7 +438,7 @@ def _sync_usgs(
                         "lat": round(lat, 4),
                         "lon": round(lon, 4),
                         "magnitude": round(float(mag), 2) if isinstance(mag, (int, float)) else None,
-                        "matched_iso3": _nearest_iso3(lat, lon),
+                        "matched_iso3": matched_iso,
                         "timestamp": ts_iso,
                         "url": str(props.get("url") or ""),
                         "source_tag": "LIVE",
@@ -486,6 +541,7 @@ def sync_live_overlay(
 
     now_iso = _utc_iso_now()
     feed_status: dict[str, dict[str, Any]] = {}
+    anchors = _load_theatre_anchors(data_dir)
 
     headers = {"User-Agent": DEFAULT_USER_AGENT}
     with httpx.Client(headers=headers, timeout=timeout, follow_redirects=True) as client:
@@ -496,10 +552,10 @@ def sync_live_overlay(
             client, cached_fx, feed_status, timeout=timeout, use_live=use_live, now_iso=now_iso
         )
         eonet_hazards = _sync_eonet(
-            client, cached_hazards, feed_status, timeout=timeout, use_live=use_live
+            client, cached_hazards, feed_status, timeout=timeout, use_live=use_live, anchors=anchors
         )
         usgs_hazards = _sync_usgs(
-            client, cached_hazards, feed_status, timeout=timeout, use_live=use_live
+            client, cached_hazards, feed_status, timeout=timeout, use_live=use_live, anchors=anchors
         )
         news = _sync_rss_feeds(
             client, cached_news, feed_status, timeout=timeout, use_live=use_live

@@ -118,6 +118,7 @@ async function bootstrap() {
   let cacheVp = null;
   let staticDirty = true;
   let lastNonZeroSpeed = 1;
+  let lastPlayerBrownout = false;
 
   const app = {
     rawHexWorld,
@@ -191,12 +192,13 @@ async function bootstrap() {
 
     startNewCampaign(iso3, opts = {}) {
       app.liveCrisisShocks = opts.liveCrisisShocks ?? app.liveCrisisShocks;
-      app.worldState = prepareWorld(cloneHexWorld(rawHexWorld), countriesData, citiesData, app.liveOverlay);
-      app.simState = createSimulation(app.worldState, countriesData, app.liveOverlay, iso3, {
+      app.worldState = prepareWorld(cloneHexWorld(rawHexWorld), app.countriesData, citiesData, app.liveOverlay);
+      app.simState = createSimulation(app.worldState, app.countriesData, app.liveOverlay, iso3, {
         liveCrisisShocks: app.liveCrisisShocks,
         speed: 1,
       });
       lastNonZeroSpeed = 1;
+      lastPlayerBrownout = false;
       const capHex = app.simState.provinces?.[iso3]?.capitalHexIdx ?? null;
       app.uiState.selectedCountryIso3 = iso3;
       app.uiState.selectedHexIdx = capHex;
@@ -210,7 +212,7 @@ async function bootstrap() {
       app.panels?.closeLauncher();
       app.panels?.renderAll();
       app.panels?.showToast(
-        `Command assumed: ${countriesData.countries?.[iso3]?.name ?? iso3} (${iso3})`,
+        `Command assumed: ${app.countriesData.countries?.[iso3]?.name ?? iso3} (${iso3})`,
         "ok"
       );
     },
@@ -220,9 +222,10 @@ async function bootstrap() {
         const raw = localStorage.getItem(SAVE_STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        app.worldState = prepareWorld(cloneHexWorld(rawHexWorld), countriesData, citiesData, app.liveOverlay);
+        app.worldState = prepareWorld(cloneHexWorld(rawHexWorld), app.countriesData, citiesData, app.liveOverlay);
         app.simState = hydrateSaveState(parsed, app.worldState);
         lastNonZeroSpeed = app.simState.speed > 0 ? app.simState.speed : 1;
+        lastPlayerBrownout = false;
         const iso3 = app.simState.playerIso3;
         app.uiState.selectedCountryIso3 = iso3;
         app.uiState.selectedHexIdx = app.simState.provinces?.[iso3]?.capitalHexIdx ?? null;
@@ -376,8 +379,9 @@ async function bootstrap() {
       if (!app.simState) return;
       const cp = app.simState.chokepoints?.[cpName];
       if (!cp) return;
-      const res = setChokepointBlockade(app.simState, cpName, !cp.blockaded, app.simState.playerIso3);
+      const res = setChokepointBlockade(app.simState, cpName, !cp.blockaded, app.simState.playerIso3, app.worldState);
       if (!res.ok) {
+        audio.playAlert();
         app.panels?.showToast(res.reason, "warn");
         return;
       }
@@ -671,7 +675,6 @@ async function bootstrap() {
   // Main Animation & Simulation Loop
   let lastFrameMs = performance.now();
   let lastRenderedWeek = -1;
-  let lastPlayerBrownout = false;
   let lastOutcomeSeen = false;
 
   function frame(nowMs) {

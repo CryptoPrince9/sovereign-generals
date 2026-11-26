@@ -5,7 +5,7 @@
 
 import { LENSES, LENS_MAP } from "../world.js";
 import { equalEarthKm } from "../render/map.js";
-import { STRUCTURE_CATALOG, UNIT_CATALOG, PROMOTION_CATALOG } from "../sim/engine.js";
+import { STRUCTURE_CATALOG, UNIT_CATALOG, PROMOTION_CATALOG, canControlChokepoint } from "../sim/engine.js";
 
 const HTML_ESCAPE_MAP = {
   "&": "&amp;",
@@ -834,13 +834,19 @@ export function initPanels(app) {
           ${cps
             .map((cp) => {
               const statusTag = cp.blockaded ? `<span class="prov-badge tag-fail">BLOCKADED</span>` : `<span class="prov-badge tag-live">OPEN TOLL</span>`;
+              const canToggle =
+                (cp.blockaded && cp.blockadedBy === playerIso) ||
+                canControlChokepoint(sim, world, cp, playerIso);
+              const btnTitle = canToggle
+                ? (cp.blockaded ? "Lift maritime blockade" : "Impose maritime blockade")
+                : "Requires littoral control or Naval Group nearby";
               return `
                 <div class="action-row">
                   <div class="action-info">
                     <div class="action-title">${esc(cp.label ?? cp.name)} ${statusTag}</div>
                     <div class="action-sub">Ctrl: ${esc(cp.controllerIso3 ?? "--")} · Toll ${fmtCompactMoneyB(cp.tollRevenueB)}/wk</div>
                   </div>
-                  <button class="btn btn-xs ${cp.blockaded ? "btn-gold" : "btn-danger"}" type="button" data-toggle-choke="${esc(cp.name)}">
+                  <button class="btn btn-xs ${cp.blockaded ? "btn-gold" : "btn-danger"}" type="button" data-toggle-choke="${esc(cp.name)}" ${canToggle ? "" : "disabled"} title="${esc(btnTitle)}">
                     ${cp.blockaded ? "Lift" : "Blockade"}
                   </button>
                 </div>
@@ -1084,6 +1090,7 @@ export function initPanels(app) {
     cam.y = bounds.maxY - ny * (bounds.maxY - bounds.minY);
     cam._clampPosition?.();
     app.markStaticDirty?.();
+    drawMinimap();
   }
 
   // Wire UI Events
@@ -1227,7 +1234,7 @@ export function initPanels(app) {
       return;
     }
     const chokeBtn = ev.target.closest("[data-toggle-choke]");
-    if (chokeBtn) {
+    if (chokeBtn && !chokeBtn.disabled) {
       app.handleToggleChokepoint(chokeBtn.dataset.toggleChoke);
     }
   });

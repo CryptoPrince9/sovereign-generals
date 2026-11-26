@@ -15,6 +15,7 @@ import {
   deployTaskForce,
   orderMoveUnit,
   attemptUnification,
+  canControlChokepoint,
   setChokepointBlockade,
   unlockPromotion,
   resolveCrisis,
@@ -55,6 +56,7 @@ function makeSimFixture() {
     { id: 7, q: 2, r: 0, owner_iso3: null, water: true, elev_m: 0, river_rank: 0, biome: "ocean", solar_kw: 5.0, wind_ms: 7.4, temp_c: 22, agri_score: 0, infra_score: 0, city_id: null, strategic_tag: "chokepoint:Suez" },
     { id: 8, q: 3, r: 0, owner_iso3: "SAU", water: false, elev_m: 600, river_rank: 0, biome: "arid_desert", solar_kw: 7.0, wind_ms: 5.4, temp_c: 34, agri_score: 18, infra_score: 84, city_id: "SAU_001", strategic_tag: "capital" },
     { id: 9, q: 2, r: -2, owner_iso3: "EGY", water: false, elev_m: 150, river_rank: 0, biome: "arid_desert", solar_kw: 6.1, wind_ms: 4.4, temp_c: 29, agri_score: 20, infra_score: 40, city_id: null, strategic_tag: null },
+    { id: 10, q: 4, r: 0, owner_iso3: null, water: true, elev_m: 0, river_rank: 0, biome: "ocean", solar_kw: 5.1, wind_ms: 6.8, temp_c: 27, agri_score: 0, infra_score: 0, city_id: null, strategic_tag: "chokepoint:Hormuz" },
   ].map((h) => ({
     ...h,
     original_iso3: h.owner_iso3,
@@ -74,7 +76,7 @@ function makeSimFixture() {
     ],
     chokepoints: [
       { name: "Suez", label: "Suez Canal", lat: 30.58, lon: 32.35, controllers: ["EGY"], toll_base: 35, hex_id: 7 },
-      { name: "Hormuz", label: "Strait of Hormuz", lat: 26.57, lon: 56.25, controllers: ["SAU"], toll_base: 36, hex_id: 7 },
+      { name: "Hormuz", label: "Strait of Hormuz", lat: 26.57, lon: 56.25, controllers: ["SAU"], toll_base: 36, hex_id: 10 },
     ],
   };
 
@@ -437,22 +439,42 @@ test("peaceful_referendum_vs_war_cost_and_chokepoint_blockade", () => {
   assert.ok(sim.nations.SAU.tradePenaltyPct > sauTradeBefore, "Blockaded Suez must inflict tradePenaltyPct on SAU");
   assert.ok(sim.nations.SAU.fxStress > sauFxBefore, "Blockaded Suez must inflict FX stress on SAU");
 
-  // Lifting Suez blockade and blockading Hormuz shifts dependent penalties cleanly WITHOUT needing stepSimulation
-  setChokepointBlockade(sim, "Suez", false);
+  // Lifting Suez blockade and testing Hormuz eligibility:
+  // Distant actor EGY without naval_amphib nearby MUST be rejected from blockading Hormuz,
+  // while controller SAU (and an actor with a ready naval_amphib stationed at Hormuz) succeeds.
+  setChokepointBlockade(sim, "Suez", false, "EGY", worldState);
   assert.equal(sim.chokepoints.Suez.blockaded, false);
   const penaltyWarBaseline = sim.nations.SAU.tradePenaltyPct;
-  setChokepointBlockade(sim, "Hormuz", true);
+
+  assert.equal(canControlChokepoint(sim, worldState, sim.chokepoints.Hormuz, "EGY"), false);
+  const forbiddenHormuz = setChokepointBlockade(sim, "Hormuz", true, "EGY", worldState);
+  assert.equal(forbiddenHormuz.ok, false, "Distant actor EGY without naval presence must be rejected from blockading Hormuz");
+  assert.equal(sim.chokepoints.Hormuz.blockaded, false);
+
+  const sauHormuz = setChokepointBlockade(sim, "Hormuz", true, "SAU", worldState);
+  assert.equal(sauHormuz.ok, true, "Hormuz controller SAU with naval presence must succeed");
   assert.equal(sim.chokepoints.Hormuz.blockaded, true);
   assert.ok(
     sim.nations.SAU.tradePenaltyPct > penaltyWarBaseline,
     `Expected immediate Hormuz blockade trade penalty > ${penaltyWarBaseline}, got ${sim.nations.SAU.tradePenaltyPct}`
   );
-  setChokepointBlockade(sim, "Hormuz", false);
+  setChokepointBlockade(sim, "Hormuz", false, "SAU", worldState);
   assert.equal(
     sim.nations.SAU.tradePenaltyPct,
     penaltyWarBaseline,
     "Lifting Hormuz blockade must immediately restore tradePenaltyPct to baseline"
   );
+
+  // An actor with a ready (hp > 10) naval_amphib within <= 2 hexes of Hormuz also qualifies
+  const egyFleet = deployTaskForce(sim, worldState, 1, "naval_amphib", { ownerIso3: "EGY" });
+  assert.equal(egyFleet.ok, true);
+  egyFleet.unit.hexIdx = 10;
+  egyFleet.unit.hp = 85;
+  assert.equal(canControlChokepoint(sim, worldState, sim.chokepoints.Hormuz, "EGY"), true);
+  assert.equal(setChokepointBlockade(sim, "Hormuz", true, "EGY", worldState).ok, true);
+  assert.equal(setChokepointBlockade(sim, "Hormuz", false, "EGY", worldState).ok, true);
+  egyFleet.unit.hp = 5;
+  assert.equal(canControlChokepoint(sim, worldState, sim.chokepoints.Hormuz, "EGY"), false, "Crippled naval unit (hp<=10) must not confer chokepoint control");
 
   // Speed 0 (paused) vs Speed 4 (fast-forward)
   const wBeforePause = sim.tickWeek;

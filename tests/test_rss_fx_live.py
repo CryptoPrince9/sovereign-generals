@@ -528,3 +528,160 @@ def test_eonet_mixed_polygon_point_and_malformed_geometry(tmp_path: Path, monkey
     assert by_id["EONET_POLY_IN_THEATRE"]["matched_iso3"] == "EGY"
     assert by_id["EONET_POINT_IN_THEATRE"]["matched_iso3"] == "OMN"
 
+
+def test_google_news_publisher_suffix_stripping_and_boilerplate_skip():
+    from data_pipeline.rss_matcher import match_rss_items, parse_rss_xml
+
+    rss_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0">
+      <channel>
+        <title>Al Qahera News</title>
+        <item>
+          <title>\xd8\xa7\xd9\x84\xd8\xb5\xd9\x81\xd8\xad\xd8\xa9 \xd8\xa7\xd9\x84\xd8\xb1\xd8\xa6\xd9\x8a\xd8\xb3\xd9\x8a\xd8\xa9 | \xd8\xa7\xd9\x84\xd9\x82\xd8\xa7\xd9\x87\xd8\xb1\xd8\xa9 \xd8\xa7\xd9\x84\xd8\xa7\xd8\xae\xd8\xa8\xd8\xa7\xd8\xb1\xd9\x8a\xd8\xa9</title>
+          <link>https://alqaheranews.net/</link>
+        </item>
+        <item>
+          <title>\xd8\xa7\xd9\x84\xd9\x8a\xd8\xa7\xd8\xa8\xd8\xa7\xd9\x86 \xd8\xaa\xd9\x86\xd8\xaa\xd8\xac \xd8\xa3\xd9\x88\xd9\x84 \xd8\xba\xd8\xb3\xd8\xa7\xd9\x84\xd8\xa9 - \xd8\xa7\xd9\x84\xd9\x82\xd8\xa7\xd9\x87\xd8\xb1\xd8\xa9 \xd8\xa7\xd9\x84\xd8\xa7\xd8\xae\xd8\xa8\xd8\xa7\xd8\xb1\xd9\x8a\xd8\xa9</title>
+          <link>https://alqaheranews.net/japan</link>
+        </item>
+        <item>
+          <title>\xd9\x85\xd8\xb5\xd8\xb1 \xd8\xaa\xd9\x81\xd8\xaa\xd8\xaa\xd8\xad \xd9\x85\xd8\xad\xd8\xb7\xd8\xa9 \xd8\xb7\xd8\xa7\xd9\x82\xd8\xa9 \xd8\xb4\xd9\x85\xd8\xb3\xd9\x8a\xd8\xa9 \xd8\xac\xd8\xaf\xd9\x8a\xd8\xaf\xd8\xa9 - \xd8\xa7\xd9\x84\xd9\x82\xd8\xa7\xd9\x87\xd8\xb1\xd8\xa9 \xd8\xa7\xd9\x84\xd8\xa7\xd8\xae\xd8\xa8\xd8\xa7\xd8\xb1\xd9\x8a\xd8\xa9</title>
+          <link>https://alqaheranews.net/egypt-solar</link>
+        </item>
+      </channel>
+    </rss>"""
+
+    parsed = parse_rss_xml(rss_xml, outlet="Al Qahera News", lang="ar")
+    assert len(parsed) == 2
+    assert all("الصفحة الرئيسية" not in item["title"] for item in parsed)
+
+    matched = match_rss_items(
+        parsed
+        + [
+            {
+                "title": "الصفحة الرئيسية | القاهرة الاخبارية",
+                "outlet": "Al Qahera News",
+                "lang": "ar",
+                "url": "https://alqaheranews.net/home",
+                "published": "",
+            },
+            {
+                "title": "بث مباشر - القاهرة الاخبارية",
+                "outlet": "Al Qahera News",
+                "lang": "ar",
+                "url": "https://alqaheranews.net/live",
+                "published": "",
+            },
+            {
+                "title": "رياضة - القاهرة الاخبارية",
+                "outlet": "Al Qahera News",
+                "lang": "ar",
+                "url": "https://alqaheranews.net/sports",
+                "published": "",
+            },
+            {
+                "title": "Home | Al Arabiya English",
+                "outlet": "Al Arabiya",
+                "lang": "en",
+                "url": "https://alarabiya.net/home",
+                "published": "",
+            },
+        ],
+        COUNTRIES,
+    )
+    by_url = {item["url"]: item for item in matched}
+    assert "https://alqaheranews.net/home" not in by_url
+    assert "https://alqaheranews.net/live" not in by_url
+    assert "https://alqaheranews.net/sports" not in by_url
+    assert "https://alarabiya.net/home" not in by_url
+    assert by_url["https://alqaheranews.net/japan"]["matched_iso3"] == []
+    assert by_url["https://alqaheranews.net/egypt-solar"]["matched_iso3"] == ["EGY"]
+
+
+def test_usgs_hazards_exclude_out_of_theatre_over_450km(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    from data_pipeline.live_sync import sync_live_overlay
+
+    # Seed hex_world.json with representative owned land hexes so haversine checks run against land hexes
+    (tmp_path / "hex_world.json").write_text(
+        json.dumps(
+            {
+                "hexes": [
+                    {"id": 0, "owner_iso3": "PHL", "water": False, "lat": 14.5995, "lon": 120.9842},
+                    {"id": 1, "owner_iso3": "IDN", "water": False, "lat": -0.3849, "lon": 122.9500},
+                    {"id": 2, "owner_iso3": "TUR", "water": False, "lat": 37.0918, "lon": 27.7790},
+                    {"id": 3, "owner_iso3": "MAR", "water": False, "lat": 34.0209, "lon": -6.8416},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    usgs_features = [
+        # Out-of-theatre (> 450 km from any owned land hex) inside THEATRE_BOUNDS
+        {
+            "id": "eq_japan_out",
+            "geometry": {"type": "Point", "coordinates": [140.0, 34.5]},
+            "properties": {"title": "M 5.4 - Off Tokyo, Japan", "mag": 5.4, "time": 1764150000000},
+        },
+        {
+            "id": "eq_taiwan_out",
+            "geometry": {"type": "Point", "coordinates": [121.8, 25.0]},
+            "properties": {"title": "M 5.1 - Northern Taiwan", "mag": 5.1, "time": 1764150100000},
+        },
+        {
+            "id": "eq_palau_out",
+            "geometry": {"type": "Point", "coordinates": [134.5, 7.5]},
+            "properties": {"title": "M 4.9 - Near Koror, Palau", "mag": 4.9, "time": 1764150200000},
+        },
+        # Legitimate in-theatre earthquakes (<= 450 km)
+        {
+            "id": "eq_phl_in",
+            "geometry": {"type": "Point", "coordinates": [121.2, 14.3]},
+            "properties": {"title": "M 4.8 - Luzon, Philippines", "mag": 4.8, "time": 1764150300000},
+        },
+        {
+            "id": "eq_idn_in",
+            "geometry": {"type": "Point", "coordinates": [123.0, -0.4]},
+            "properties": {"title": "M 5.0 - Luwuk, Indonesia", "mag": 5.0, "time": 1764150400000},
+        },
+        {
+            "id": "eq_tur_in",
+            "geometry": {"type": "Point", "coordinates": [27.8, 37.1]},
+            "properties": {"title": "M 4.7 - Mugla, Turkey", "mag": 4.7, "time": 1764150500000},
+        },
+        {
+            "id": "eq_mar_in",
+            "geometry": {"type": "Point", "coordinates": [-5.4, 35.2]},
+            "properties": {"title": "M 4.9 - Rif, Morocco", "mag": 4.9, "time": 1764150600000},
+        },
+    ]
+
+    def fake_get(self: httpx.Client, url: str, *args: Any, **kwargs: Any) -> httpx.Response:
+        req = httpx.Request("GET", url)
+        if "earthquake.usgs.gov" in url:
+            return httpx.Response(200, json={"features": usgs_features}, request=req)
+        if "eonet.gsfc.nasa.gov" in url:
+            return httpx.Response(200, json={"events": []}, request=req)
+        if "open.er-api.com" in url:
+            return httpx.Response(200, json={"rates": {"USD": 1.0, "EGP": 49.0}}, request=req)
+        if "api.open-meteo.com" in url:
+            return httpx.Response(500, json={}, request=req)
+        return httpx.Response(
+            200,
+            content=b'<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>',
+            request=req,
+        )
+
+    monkeypatch.setattr(httpx.Client, "get", fake_get)
+
+    overlay = sync_live_overlay(tmp_path, timeout=2.0, use_live=True)
+    by_id = {h["id"]: h for h in overlay["hazards"]}
+
+    assert "eq_japan_out" not in by_id
+    assert "eq_taiwan_out" not in by_id
+    assert "eq_palau_out" not in by_id
+    assert by_id["eq_phl_in"]["matched_iso3"] == "PHL"
+    assert by_id["eq_idn_in"]["matched_iso3"] == "IDN"
+    assert by_id["eq_tur_in"]["matched_iso3"] == "TUR"
+    assert by_id["eq_mar_in"]["matched_iso3"] == "MAR"
+

@@ -69,6 +69,42 @@ _AR_DIACRITICS_RE = re.compile(r"[\u064b-\u065f\u0670\u0640]")
 _PUNCT_RE = re.compile(r"[\W_]+", re.UNICODE)
 _WS_RE = re.compile(r"\s+")
 
+_KNOWN_PUBLISHERS: frozenset[str] = frozenset({
+    "bbc", "bbc news", "bbc africa", "bbc middle east", "bbc asia", "bbc europe",
+    "al jazeera", "al jazeera english", "sky news", "sky news world", "sky news arabia",
+    "rt", "rt news", "rt arabic", "al arabiya", "al arabiya english", "alarabiya",
+    "alarabiya english", "al qahera news", "alqaheranews", "alqahera news",
+    "reuters", "afp", "associated press", "bloomberg",
+    "القاهره الاخباريه", "موقع القاهره الاخباريه", "قناه القاهره الاخباريه",
+    "العربيه", "العربيه نت", "الحدث", "الجزيره", "الجزيره نت",
+    "سكاي نيوز", "سكاي نيوز عربيه", "بي بي سي", "روسيا اليوم",
+})
+
+_PUBLISHER_HINT_TOKENS: frozenset[str] = frozenset({
+    "news", "english", "arabic", "tv", "media", "press", "online",
+    "الاخباريه", "العربيه", "نيوز", "اخبار", "مباشر",
+})
+
+_BOILERPLATE_TITLES: frozenset[str] = frozenset({
+    "الصفحه الرئيسيه", "الرئيسيه", "بث مباشر", "البث المباشر",
+    "رياضه", "منوعات", "سياسه", "اقتصاد", "اخبار", "عالم",
+    "فيديو", "فيديوهات", "برامج", "مقالات", "انفوجراف", "تغطيه خاصه",
+    "اخر الاخبار", "عاجل",
+    "home", "homepage", "home page", "main", "main page",
+    "live", "live stream", "livestream", "sports", "sport",
+    "entertainment", "variety", "news", "world", "politics",
+    "economy", "business", "video", "videos", "opinion",
+})
+
+_BOILERPLATE_PREFIXES: tuple[str, ...] = (
+    "الصفحه الرئيسيه",
+    "بث مباشر",
+    "البث المباشر",
+    "home page",
+    "homepage",
+    "home",
+)
+
 _STOPWORDS: set[str] = {
     "the", "and", "for", "with", "from", "that", "this", "into", "over", "after",
     "amid", "near", "says", "said", "will", "have", "has", "are", "was", "were",
@@ -227,6 +263,72 @@ def normalize_arabic(text: str) -> str:
     return _WS_RE.sub(" ", cleaned).strip()
 
 
+def _is_publisher_tag(tail: str, outlet: str = "") -> bool:
+    """Return True when a trailing headline segment identifies a news outlet or site."""
+    norm_tail = normalize_arabic(tail).lower()
+    if not norm_tail:
+        return False
+    norm_outlet = normalize_arabic(outlet).lower()
+    if norm_outlet and (norm_tail == norm_outlet or norm_outlet in norm_tail):
+        return True
+    if norm_tail in _KNOWN_PUBLISHERS:
+        return True
+    if any(dom in tail.lower() for dom in (".com", ".net", ".org", ".co.uk")):
+        return True
+    words = norm_tail.split()
+    if len(words) <= 4 and (
+        norm_outlet in {"al qahera news", "al arabiya"}
+        or any(tok in _PUBLISHER_HINT_TOKENS for tok in words)
+    ):
+        return True
+    return False
+
+
+def _strip_publisher_suffix(title: str, outlet: str = "") -> str:
+    """Strip trailing Google News / site attribution suffixes (' - <publisher>', ' | <site>')."""
+    working = _WS_RE.sub(" ", str(title or "")).strip()
+    if not working:
+        return ""
+    for _ in range(3):
+        stripped = False
+        for sep in (" - ", " | "):
+            if sep not in working:
+                continue
+            head, tail = working.rsplit(sep, 1)
+            head_clean = head.strip()
+            tail_clean = tail.strip()
+            if not head_clean or not tail_clean:
+                continue
+            # Strip trailing ' | <site>' when short site attribution, or ' - <publisher>' when matched
+            if _is_publisher_tag(tail_clean, outlet) or (sep == " | " and len(tail_clean.split()) <= 4):
+                working = head_clean
+                stripped = True
+                break
+        if not stripped:
+            break
+    return working
+
+
+def _is_non_news_title(clean_title: str, raw_title: str = "") -> bool:
+    """Return True for portal navigation, index, or live-stream boilerplate pages."""
+    norm_clean = normalize_arabic(clean_title).lower()
+    if not norm_clean:
+        return True
+    if norm_clean in _BOILERPLATE_TITLES:
+        return True
+    raw_working = _WS_RE.sub(" ", str(raw_title or clean_title)).strip()
+    for sep in (" | ", " - "):
+        if sep in raw_working:
+            first_seg, tail_seg = raw_working.split(sep, 1)
+            norm_first = normalize_arabic(first_seg).lower()
+            if norm_first in _BOILERPLATE_TITLES and len(normalize_arabic(tail_seg).split()) <= 5:
+                return True
+    for pref in _BOILERPLATE_PREFIXES:
+        if norm_clean == pref:
+            return True
+    return False
+
+
 def _local_tag(tag: str) -> str:
     return tag.rsplit("}", 1)[-1].lower() if "}" in tag else tag.lower()
 
@@ -260,6 +362,9 @@ def parse_rss_xml(xml_bytes: bytes, outlet: str, lang: str) -> list[dict[str, st
             title = _first_child_text(entry, ("title",))
             if not title:
                 continue
+            clean_title = _strip_publisher_suffix(title, outlet)
+            if _is_non_news_title(clean_title, title):
+                continue
             url = ""
             for child in entry:
                 if _local_tag(child.tag) == "link":
@@ -286,6 +391,9 @@ def parse_rss_xml(xml_bytes: bytes, outlet: str, lang: str) -> list[dict[str, st
                 continue
             title = _first_child_text(item_el, ("title",))
             if not title:
+                continue
+            clean_title = _strip_publisher_suffix(title, outlet)
+            if _is_non_news_title(clean_title, title):
                 continue
             url = _first_child_text(item_el, ("link", "guid"))
             published = _first_child_text(item_el, ("pubdate", "date", "published", "updated"))
@@ -492,16 +600,20 @@ def match_rss_items(items: list[dict[str, Any]], countries: dict[str, Any]) -> l
     seen_hashes: dict[str, int] = {}
 
     for raw in items:
-        title = _WS_RE.sub(" ", str(raw.get("title") or "")).strip()
-        if not title:
+        raw_title = _WS_RE.sub(" ", str(raw.get("title") or "")).strip()
+        if not raw_title:
+            continue
+        outlet_str = str(raw.get("outlet") or "")
+        clean_title = _strip_publisher_suffix(raw_title, outlet_str)
+        if _is_non_news_title(clean_title, raw_title):
             continue
 
-        norm_for_hash = normalize_arabic(title).lower()
+        norm_for_hash = normalize_arabic(clean_title).lower()
         id_hash = hashlib.sha256(norm_for_hash.encode("utf-8")).hexdigest()[:16]
-        matched_iso3 = _extract_matched_iso3(title, en_patterns, ar_patterns)
-        topic, severity = _score_topic_and_severity(title, matched_iso3)
+        matched_iso3 = _extract_matched_iso3(clean_title, en_patterns, ar_patterns)
+        topic, severity = _score_topic_and_severity(clean_title, matched_iso3)
 
-        tokens = _headline_tokens(title)
+        tokens = _headline_tokens(clean_title)
         prefix_key = " ".join(sorted(tokens)[:5]) if tokens else norm_for_hash[:40]
 
         dup_idx: int | None = None
@@ -527,8 +639,8 @@ def match_rss_items(items: list[dict[str, Any]], countries: dict[str, Any]) -> l
 
         entry: dict[str, Any] = {
             "id_hash": id_hash,
-            "title": title,
-            "outlet": str(raw.get("outlet") or ""),
+            "title": clean_title,
+            "outlet": outlet_str,
             "lang": str(raw.get("lang") or "en"),
             "url": str(raw.get("url") or ""),
             "published": str(raw.get("published") or ""),

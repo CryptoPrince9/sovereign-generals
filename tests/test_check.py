@@ -301,6 +301,49 @@ def test_check_warns_on_imputed_indicator_and_passes_baseline(tmp_path: Path):
     assert by_name_warn["imputation_audit"]["level"] == "WARN"
     assert by_name_warn["live_overlay_check"]["level"] == "PASS"
 
+    # Empty nested fx_rates.rates -> WARN (must NOT count 4 envelope keys as fx=4)
+    dir_empty_fx = tmp_path / "empty_fx_rates"
+    _write_valid_baseline_fixture(dir_empty_fx, imputed_eg_mlt=False, source_tag="LIVE")
+    (dir_empty_fx / "live_overlay.json").write_text(
+        json.dumps(
+            {
+                "synced_at": "2026-11-26T12:00:00Z",
+                "fx_rates": {
+                    "base": "USD",
+                    "updated_at": "2026-11-26T12:00:00Z",
+                    "rates": {},
+                    "source_tag": "LIVE",
+                },
+                "weather_by_iso3": {"EGY": {"temp_c": 24.2, "wind_ms": 4.1}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    report_empty_fx = run_checks(dir_empty_fx)
+    by_name_empty_fx = {c["name"]: c for c in report_empty_fx["checks"]}
+    assert by_name_empty_fx["live_overlay_check"]["level"] == "WARN"
+
+    # Nested fx_rates with 2 entries + 4 envelope keys -> PASS reporting fx=2 (not fx=4)
+    (dir_empty_fx / "live_overlay.json").write_text(
+        json.dumps(
+            {
+                "synced_at": "2026-11-26T12:00:00Z",
+                "fx_rates": {
+                    "base": "USD",
+                    "updated_at": "2026-11-26T12:00:00Z",
+                    "rates": {"EGP": 49.5, "SAR": 3.75},
+                    "source_tag": "LIVE",
+                },
+                "weather_by_iso3": {"EGY": {"temp_c": 24.2, "wind_ms": 4.1}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    report_nested_fx = run_checks(dir_empty_fx)
+    by_name_nested_fx = {c["name"]: c for c in report_nested_fx["checks"]}
+    assert by_name_nested_fx["live_overlay_check"]["level"] == "PASS"
+    assert "fx=2," in by_name_nested_fx["live_overlay_check"]["detail"]
+
     proc = subprocess.run(
         [sys.executable, "-m", "data_pipeline.check", "--data-dir", str(dir_warn)],
         capture_output=True,

@@ -551,6 +551,7 @@ export function initAlmanac(dataStore, app) {
       app.audio?.playClick();
       continueSandbox(sim);
       sim.speed = 1;
+      app.saveAutosave?.();
       closeDebrief();
       app.panels?.renderAll();
       app.panels?.showToast("Endless Sandbox mode enabled.", "ok");

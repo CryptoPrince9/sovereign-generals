@@ -441,15 +441,20 @@ def run_checks(data_dir: Path, sources_path: Path | None = None) -> dict[str, An
                 except ValueError:
                     ts_ok = False
             fx_obj = overlay_data.get("fx") if isinstance(overlay_data.get("fx"), dict) else overlay_data.get("fx_rates")
+            rates_obj = (
+                fx_obj.get("rates")
+                if isinstance(fx_obj, dict) and isinstance(fx_obj.get("rates"), dict)
+                else fx_obj
+            )
             wx_obj = overlay_data.get("weather") or overlay_data.get("weather_by_iso3")
-            fx_ok = isinstance(fx_obj, dict) and len(fx_obj) > 0
+            fx_ok = isinstance(rates_obj, dict) and len(rates_obj) > 0
             wx_ok = isinstance(wx_obj, dict) and len(wx_obj) > 0
             if ts_ok and fx_ok and wx_ok:
                 _add_check(
                     checks,
                     "live_overlay_check",
                     "PASS",
-                    f"live_overlay.json valid (fx={len(fx_obj)}, weather={len(wx_obj)})",
+                    f"live_overlay.json valid (fx={len(rates_obj)}, weather={len(wx_obj)})",
                 )
             else:
                 _add_check(

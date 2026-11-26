@@ -731,8 +731,73 @@ def build_world_artifacts(
         )
 
     # 11. Build cities (capitals + regional hubs + Natural Earth enrichment)
+    _ne_place_iso_aliases: dict[str, str] = {
+        "PSX": "PSE",
+        "PALESTINE": "PSE",
+        "WEST BANK": "PSE",
+        "GAZA": "PSE",
+        "SAH": "MAR",
+        "ESH": "MAR",
+        "WESTERN SAHARA": "MAR",
+        "SOL": "SOM",
+        "SML": "SOM",
+        "NCY": "CYP",
+        "CYN": "CYP",
+        "NORTHERN CYPRUS": "CYP",
+        "SDS": "SSD",
+        "SOUTH SUDAN": "SSD",
+        "ISRAEL": "ISR",
+        "CONGO (KINSHASA)": "COD",
+        "CONGO (BRAZZAVILLE)": "COG",
+        "IVORY COAST": "CIV",
+        "CÔTE D'IVOIRE": "CIV",
+        "SWAZILAND": "SWZ",
+        "CAPE VERDE": "CPV",
+        "BURMA": "MMR",
+        "TURKEY": "TUR",
+        "TÜRKIYE": "TUR",
+    }
+    _merges_lower = {k.lower(): v for k, v in TERRITORIAL_MERGES.items()}
+    _excluded_lower = {x.lower() for x in EXCLUDED_TERRITORIES}
+
+    def _resolve_place_iso3(props: dict[str, Any]) -> str | None:
+        adm0_a3 = str(props.get("adm0_a3") or "").strip()
+        adm0name = str(props.get("adm0name") or "").strip()
+        sov_a3 = str(props.get("sov_a3") or "").strip()
+
+        if adm0name.lower() in _excluded_lower or adm0_a3.lower() in _excluded_lower:
+            return None
+
+        for val in (adm0_a3, adm0name):
+            if val and val.lower() in _merges_lower:
+                return _merges_lower[val.lower()]
+        if adm0_a3:
+            u = adm0_a3.upper()
+            if u in COUNTRIES:
+                return u
+            if u in _ne_place_iso_aliases:
+                return _ne_place_iso_aliases[u]
+        if adm0name:
+            if adm0name.upper() in _ne_place_iso_aliases:
+                return _ne_place_iso_aliases[adm0name.upper()]
+            if adm0name.lower() in name_to_iso3:
+                return name_to_iso3[adm0name.lower()]
+        # If adm0 metadata explicitly names a non-90 country (e.g. MNE, ITA, JPN), skip
+        if adm0_a3 or adm0name:
+            return None
+
+        if sov_a3:
+            if sov_a3.lower() in _merges_lower:
+                return _merges_lower[sov_a3.lower()]
+            su = sov_a3.upper()
+            if su in COUNTRIES:
+                return su
+            if su in _ne_place_iso_aliases:
+                return _ne_place_iso_aliases[su]
+        return None
+
     places_features = bundle["places"].get("features", [])
-    places_index: list[tuple[str, float, float, float]] = []
+    places_index: list[tuple[str, str, float, float, float, str | None]] = []
     for feat in places_features:
         geom = feat.get("geometry") or {}
         coords = geom.get("coordinates") or []
@@ -742,22 +807,54 @@ def build_world_artifacts(
         pname = str(props.get("name") or "").strip()
         if not pname:
             continue
+        pname_ascii = str(props.get("nameascii") or pname).strip()
         pop_val = props.get("pop_max") or props.get("pop_min") or 250_000
         try:
             pop_f = max(10_000.0, float(pop_val))
         except (TypeError, ValueError):
             pop_f = 250_000.0
-        places_index.append((pname, float(coords[1]), float(coords[0]), pop_f))
+        place_iso = _resolve_place_iso3(props)
+        places_index.append((pname, pname_ascii, float(coords[1]), float(coords[0]), pop_f, place_iso))
 
     cities_out: list[dict[str, Any]] = []
     seen_city_keys: set[tuple[str, str]] = set()
     places_tag = bundle["places_tag"]
 
-    def _find_place_match(cname: str, clat: float, clon: float) -> tuple[float, str] | None:
+    def _find_place_match(
+        cname: str,
+        clat: float,
+        clon: float,
+        iso3: str,
+        sibling_names: set[str],
+    ) -> tuple[float, str] | None:
         norm = cname.lower()
-        for pname, plat, plon, ppop in places_index:
-            if pname.lower() == norm or (math.hypot(plat - clat, plon - clon) < 0.55):
-                return ppop, places_tag
+        # Pass 1: exact normalized name match within 2.5 deg (prevents homonym collisions e.g. Tripoli LBY vs LBN)
+        exact_hits: list[tuple[int, float, float]] = []
+        for pname, pname_ascii, plat, plon, ppop, p_iso in places_index:
+            if pname.lower() == norm or pname_ascii.lower() == norm:
+                dist = math.hypot(plat - clat, plon - clon)
+                if dist <= 2.5:
+                    iso_mismatch = 0 if (p_iso is None or p_iso == iso3) else 1
+                    exact_hits.append((iso_mismatch, dist, ppop))
+        if exact_hits:
+            exact_hits.sort(key=lambda item: (item[0], item[1]))
+            return exact_hits[0][2], places_tag
+
+        # Pass 2: tight proximity (< 0.35 deg) only if place ISO matches iso3 (when present)
+        # and place does not already name a sibling canonical city/hub in the same country
+        other_siblings = sibling_names - {norm}
+        prox_hits: list[tuple[float, float]] = []
+        for pname, pname_ascii, plat, plon, ppop, p_iso in places_index:
+            if p_iso is not None and p_iso != iso3:
+                continue
+            if pname.lower() in other_siblings or pname_ascii.lower() in other_siblings:
+                continue
+            dist = math.hypot(plat - clat, plon - clon)
+            if dist < 0.35:
+                prox_hits.append((dist, ppop))
+        if prox_hits:
+            prox_hits.sort(key=lambda item: item[0])
+            return prox_hits[0][1], places_tag
         return None
 
     for iso3, meta in COUNTRIES.items():
@@ -771,6 +868,7 @@ def build_world_artifacts(
         for h_name, h_lat, h_lon in meta.hubs:
             if h_name.lower() != meta.capital.lower():
                 hub_entries.append((h_name, h_lat, h_lon, False))
+        sibling_names = {entry[0].lower() for entry in hub_entries}
 
         for cname, clat, clon, is_cap in hub_entries:
             key = (iso3, cname.lower())
@@ -781,7 +879,7 @@ def build_world_artifacts(
             cx, cy = equal_earth_km(clat, clon, lon0=LON0)
             target_hex = min(c_hexes, key=lambda h: math.hypot(h["x_km"] - cx, h["y_km"] - cy))
 
-            matched = _find_place_match(cname, clat, clon)
+            matched = _find_place_match(cname, clat, clon, iso3, sibling_names)
             if matched is not None:
                 c_pop, src_tag = matched
             else:
@@ -806,24 +904,34 @@ def build_world_artifacts(
                 target_hex["city_id"] = cid
                 target_hex["strategic_tag"] = "capital" if is_cap else "hub"
 
-    # Also attach top Natural Earth populated places inside playable hexes (up to 2 extra per country)
-    land_hexes = [h for h in kept_hexes if h["owner_iso3"] is not None and not h["water"]]
+    # Also attach top Natural Earth populated places inside their sovereign's playable hexes (up to 2 extra per country)
+    land_hexes_by_iso: dict[str, list[dict[str, Any]]] = {}
+    for h in kept_hexes:
+        owner = h["owner_iso3"]
+        if owner is not None and not h["water"]:
+            land_hexes_by_iso.setdefault(owner, []).append(h)
+
     extra_per_country: Counter[str] = Counter()
-    for pname, plat, plon, ppop in sorted(places_index, key=lambda r: r[3], reverse=True):
+    for pname, pname_ascii, plat, plon, ppop, p_iso in sorted(places_index, key=lambda r: r[4], reverse=True):
         if not (BOUNDS["lat_min"] <= plat <= BOUNDS["lat_max"] and BOUNDS["lon_min"] <= plon <= BOUNDS["lon_max"]):
             continue
+        if p_iso is None or p_iso not in COUNTRIES:
+            continue
+        iso3 = p_iso
+        if extra_per_country[iso3] >= 2:
+            continue
+        c_land_hexes = land_hexes_by_iso.get(iso3)
+        if not c_land_hexes:
+            continue
         px, py = equal_earth_km(plat, plon, lon0=LON0)
-        nearest = min(land_hexes, key=lambda h: math.hypot(h["x_km"] - px, h["y_km"] - py))
+        nearest = min(c_land_hexes, key=lambda h: math.hypot(h["x_km"] - px, h["y_km"] - py))
         if math.hypot(nearest["x_km"] - px, nearest["y_km"] - py) > radius_km * 1.4:
             continue
-        iso3 = nearest["owner_iso3"]
-        if iso3 is None or extra_per_country[iso3] >= 2:
+        if (iso3, pname.lower()) in seen_city_keys or (iso3, pname_ascii.lower()) in seen_city_keys:
             continue
-        if (iso3, pname.lower()) in seen_city_keys:
-            continue
-        # Skip if within 35 km of an existing city in the same country
+        # Skip if within ~35 km (0.35 deg) of ANY already-placed city globally (prevents cross-border dupes)
         too_close = any(
-            c["country_iso3"] == iso3 and math.hypot(c["lat"] - plat, c["lon"] - plon) < 0.35
+            math.hypot(c["lat"] - plat, c["lon"] - plon) < 0.35
             for c in cities_out
         )
         if too_close:

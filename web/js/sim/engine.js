@@ -2149,9 +2149,55 @@ export function attemptUnification(simState, worldState, targetIso3, path) {
 }
 
 /**
+ * Return true if `actorIso3` holds sovereign/littoral control of `cp` or has a ready naval_amphib unit nearby.
+ */
+export function canControlChokepoint(simState, worldState, cp, actorIso3) {
+  if (!cp || !actorIso3) return false;
+  if (cp.controllerIso3 === actorIso3) return true;
+  if (
+    (cp.controllers ?? []).some((cIso) =>
+      simState?.provinces?.[cIso] ? simState.provinces[cIso].ownerIso3 === actorIso3 : cIso === actorIso3
+    )
+  ) {
+    return true;
+  }
+
+  const grid = worldState?.grid;
+  const cpIdx = cp.hexId ?? -1;
+  if (worldState && cpIdx >= 0) {
+    if (worldState.ownerByHex?.[cpIdx] === actorIso3) return true;
+    for (let d = 0; d < 6; d++) {
+      const nb = grid?.neighbour?.(cpIdx, d) ?? -1;
+      if (nb >= 0 && !worldState.hexes?.[nb]?.water && worldState.ownerByHex?.[nb] === actorIso3) {
+        return true;
+      }
+    }
+  }
+
+  const endpointHexesAdjacent = new Set();
+  if (grid && cpIdx >= 0 && Array.isArray(worldState?.seaLanes)) {
+    for (const lane of worldState.seaLanes) {
+      if (lane.chokepoint !== cp.name) continue;
+      const fromIdx = resolveHexIdx(worldState, lane.from_hex);
+      const toIdx = resolveHexIdx(worldState, lane.to_hex);
+      if (fromIdx >= 0 && grid.distance(fromIdx, cpIdx) <= 2) endpointHexesAdjacent.add(fromIdx);
+      if (toIdx >= 0 && grid.distance(toIdx, cpIdx) <= 2) endpointHexesAdjacent.add(toIdx);
+    }
+  }
+
+  for (const u of simState?.units ?? []) {
+    if (u.ownerIso3 !== actorIso3 || u.type !== "naval_amphib" || (u.hp ?? 0) <= 10) continue;
+    if (cpIdx >= 0 && u.hexIdx === cpIdx) return true;
+    if (grid && cpIdx >= 0 && u.hexIdx >= 0 && grid.distance(u.hexIdx, cpIdx) <= 2) return true;
+    if (endpointHexesAdjacent.has(u.hexIdx)) return true;
+  }
+  return false;
+}
+
+/**
  * Toggle maritime blockade on one of the 8 strategic chokepoints.
  */
-export function setChokepointBlockade(simState, chokepointId, active, actorIso3 = null) {
+export function setChokepointBlockade(simState, chokepointId, active, actorIso3 = null, worldState = null) {
   const cp =
     simState.chokepoints?.[chokepointId] ??
     Object.values(simState.chokepoints ?? {}).find(
@@ -2160,7 +2206,13 @@ export function setChokepointBlockade(simState, chokepointId, active, actorIso3 
   if (!cp) return { ok: false, reason: `Unknown chokepoint: ${chokepointId}` };
 
   const actor = actorIso3 ?? simState.playerIso3;
-  cp.blockaded = Boolean(active);
+  const wantBlockade = Boolean(active);
+  const canLiftOwn = !wantBlockade && cp.blockaded && cp.blockadedBy === actor;
+  if (!canLiftOwn && !canControlChokepoint(simState, worldState, cp, actor)) {
+    return { ok: false, reason: "Requires chokepoint control or a Naval Amphibious unit nearby." };
+  }
+
+  cp.blockaded = wantBlockade;
   if (cp.blockaded) {
     cp.blockadedBy = actor;
     cp.tollActive = false;
@@ -2170,7 +2222,7 @@ export function setChokepointBlockade(simState, chokepointId, active, actorIso3 
     cp.tollActive = true;
     cp.tollRevenueB = round3((cp.tollBase / 35) * 0.14);
   }
-  updateChokepoints(simState, null, false);
+  updateChokepoints(simState, worldState, false);
   return { ok: true, chokepoint: cp };
 }
 

@@ -254,3 +254,164 @@ def test_microstate_hex_and_sealane_connectivity(tmp_path: Path):
     assert classify_biome(25.0, 300.0, 29.0, 40.0) == "arid_desert"
     assert classify_biome(1.0, 200.0, 27.0, 2200.0) == "tropical_rainforest"
     assert classify_biome(35.0, 2600.0, 4.0, 600.0) == "alpine"
+
+
+def test_city_exact_name_priority_and_cross_border_dedup(tmp_path: Path):
+    cache_dir = _make_synthetic_cache(tmp_path / "cache")
+
+    # Add ISR, PSE, ALB, MNE (outside 90), LBY, and LBN polygons to world-atlas TopoJSON
+    topo = json.loads((cache_dir / "countries-50m.json").read_text(encoding="utf-8"))
+    scale = topo["transform"]["scale"]
+    translate = topo["transform"]["translate"]
+
+    def encode_arc(coords: list[list[float]]) -> list[list[int]]:
+        pts: list[list[int]] = []
+        px, py = 0, 0
+        for lon, lat in coords:
+            qx = round((lon - translate[0]) / scale[0])
+            qy = round((lat - translate[1]) / scale[1])
+            pts.append([qx - px, qy - py])
+            px, py = qx, qy
+        return pts
+
+    extra_polys = [
+        ("376", "Israel", 31.2, 33.1, 34.6, 35.6),
+        ("275", "Palestine", 31.3, 32.5, 34.2, 35.4),
+        ("008", "Albania", 39.8, 42.3, 19.3, 21.0),
+        ("499", "Montenegro", 42.3, 43.4, 18.6, 20.1),
+        ("434", "Libya", 28.0, 33.2, 10.0, 22.0),
+        ("422", "Lebanon", 33.1, 34.7, 35.1, 36.5),
+    ]
+    for gid, name, lat0, lat1, lon0, lon1 in extra_polys:
+        arc_idx = len(topo["arcs"])
+        topo["arcs"].append(encode_arc(_box_ring_coords(lat0, lat1, lon0, lon1)))
+        topo["objects"]["countries"]["geometries"].append(
+            {"type": "Polygon", "arcs": [[arc_idx]], "id": gid, "properties": {"name": name}}
+        )
+    (cache_dir / "countries-50m.json").write_text(json.dumps(topo), encoding="utf-8")
+
+    # Put small Ramallah BEFORE Jerusalem & Tel Aviv, plus Podgorica (MNE), homonym Tripoli (LBN),
+    # and a foreign neighbor town near Tel Aviv / Ramallah to test exact-name & cross-border guards
+    places = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "Ramallah",
+                    "nameascii": "Ramallah",
+                    "adm0_a3": "PSX",
+                    "sov_a3": "IS1",
+                    "adm0name": "Palestine",
+                    "pop_max": 24599,
+                },
+                "geometry": {"type": "Point", "coordinates": [35.2062, 31.9029]},
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "Jerusalem",
+                    "nameascii": "Jerusalem",
+                    "adm0_a3": "ISR",
+                    "sov_a3": "IS1",
+                    "adm0name": "Israel",
+                    "pop_max": 1029300,
+                },
+                "geometry": {"type": "Point", "coordinates": [35.2066, 31.7784]},
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "Tel Aviv",
+                    "nameascii": "Tel Aviv-Yafo",
+                    "adm0_a3": "ISR",
+                    "sov_a3": "IS1",
+                    "adm0name": "Israel",
+                    "pop_max": 3112000,
+                },
+                "geometry": {"type": "Point", "coordinates": [34.7681, 32.0819]},
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "Gaza City",
+                    "nameascii": "Gaza",
+                    "adm0_a3": "PSX",
+                    "sov_a3": "IS1",
+                    "adm0name": "Palestine",
+                    "pop_max": 505700,
+                },
+                "geometry": {"type": "Point", "coordinates": [34.4450, 31.5300]},
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "Podgorica",
+                    "nameascii": "Podgorica",
+                    "adm0_a3": "MNE",
+                    "sov_a3": "MNE",
+                    "adm0name": "Montenegro",
+                    "pop_max": 145850,
+                },
+                "geometry": {"type": "Point", "coordinates": [19.2663, 42.4660]},
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "Tripoli",
+                    "nameascii": "Tripoli",
+                    "adm0_a3": "LBN",
+                    "sov_a3": "LBN",
+                    "adm0name": "Lebanon",
+                    "pop_max": 400000,
+                },
+                "geometry": {"type": "Point", "coordinates": [35.8400, 34.4400]},
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "Tripoli",
+                    "nameascii": "Tripoli",
+                    "adm0_a3": "LBY",
+                    "sov_a3": "LBY",
+                    "adm0name": "Libya",
+                    "pop_max": 2189000,
+                },
+                "geometry": {"type": "Point", "coordinates": [13.1800, 32.8925]},
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "BorderNearTelAviv",
+                    "nameascii": "BorderNearTelAviv",
+                    "adm0_a3": "PSE",
+                    "adm0name": "Palestine",
+                    "pop_max": 180000,
+                },
+                "geometry": {"type": "Point", "coordinates": [34.9000, 32.0800]},
+            },
+        ],
+    }
+    (cache_dir / "ne_50m_populated_places.geojson").write_text(json.dumps(places), encoding="utf-8")
+
+    out = build_world_artifacts(tmp_path / "data", cache_dir=cache_dir, use_live=False)
+    cities = out["cities"]
+    by_country_name = {(c["country_iso3"], c["name"]): c for c in cities}
+
+    # Exact name priority over proximity: Jerusalem & Tel Aviv must NOT get Ramallah's 24,599 pop
+    assert by_country_name[("ISR", "Jerusalem")]["pop"] == 1_029_300.0
+    assert by_country_name[("ISR", "Tel Aviv")]["pop"] == 3_112_000.0
+    assert by_country_name[("PSE", "Ramallah")]["pop"] == 24_599.0
+    assert by_country_name[("PSE", "Gaza")]["pop"] == 505_700.0
+    assert by_country_name[("PSE", "East Jerusalem")]["pop"] != 24_599.0
+    assert by_country_name[("PSE", "East Jerusalem")]["source_tag"] == "CURATED"
+
+    # Homonym guard: LBY Tripoli keeps Libya's 2.189M pop, not Lebanon's 400k
+    assert by_country_name[("LBY", "Tripoli")]["pop"] == 2_189_000.0
+
+    # Non-90 sovereign skipped & foreign neighbor cities not misassigned
+    assert all(c["name"] != "Podgorica" for c in cities)
+    assert ("PSE", "Tel Aviv") not in by_country_name
+    assert ("ISR", "Gaza City") not in by_country_name
+    # Global cross-border proximity (< 0.35 deg) prevents placing BorderNearTelAviv atop Tel Aviv
+    assert ("PSE", "BorderNearTelAviv") not in by_country_name
