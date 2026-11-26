@@ -6,6 +6,7 @@ import hashlib
 import json
 import time
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 
@@ -73,6 +74,29 @@ def _estimate_record_count(payload: bytes) -> int:
     return 1
 
 
+def _retry_delay_seconds(resp: httpx.Response, attempt: int) -> float:
+    if resp.status_code == 429:
+        retry_after = resp.headers.get("retry-after")
+        if retry_after:
+            try:
+                return max(1.0, min(65.0, float(retry_after) + 1.0))
+            except ValueError:
+                pass
+        reset_hdr = resp.headers.get("x-ratelimit-reset")
+        if reset_hdr:
+            try:
+                now_ts = time.time()
+                date_hdr = resp.headers.get("date")
+                if date_hdr:
+                    now_ts = parsedate_to_datetime(date_hdr).timestamp()
+                wait = float(reset_hdr) - now_ts + 1.5
+                return max(2.0, min(65.0, wait))
+            except Exception:
+                pass
+        return min(60.0, 15.0 * (attempt + 1))
+    return 0.5 * (attempt + 1)
+
+
 def fetch_with_manifest(
     url: str,
     cache_path: Path,
@@ -89,7 +113,8 @@ def fetch_with_manifest(
 
     if use_live:
         last_exc: Exception | None = None
-        for attempt in range(3):
+        max_attempts = 5
+        for attempt in range(max_attempts):
             try:
                 if client is not None:
                     resp = client.get(url, timeout=timeout, follow_redirects=True)
@@ -110,15 +135,15 @@ def fetch_with_manifest(
                         }
                     )
                     return payload, "LIVE"
-                if resp.status_code in (429, 500, 502, 503, 504) and attempt < 2:
-                    time.sleep(0.5 * (attempt + 1))
+                if resp.status_code in (429, 500, 502, 503, 504) and attempt < max_attempts - 1:
+                    time.sleep(_retry_delay_seconds(resp, attempt))
                     continue
                 if not cache_path.exists():
                     resp.raise_for_status()
                 break
             except httpx.HTTPError as exc:
                 last_exc = exc
-                if attempt < 2:
+                if attempt < max_attempts - 1:
                     time.sleep(0.5 * (attempt + 1))
                     continue
                 if not cache_path.exists():
@@ -158,27 +183,33 @@ def fetch_elevation_chunks(
     if not hex_coords:
         return elevations
 
-    for idx in range(0, len(hex_coords), chunk_size):
-        chunk = hex_coords[idx : idx + chunk_size]
-        lat_str = ",".join(f"{lat:.4f}" for lat, _ in chunk)
-        lon_str = ",".join(f"{lon:.4f}" for _, lon in chunk)
-        url = f"{OPEN_METEO_ELEVATION_URL}?latitude={lat_str}&longitude={lon_str}"
-        chunk_idx = idx // chunk_size
-        cache_path = cache_dir / f"elevation_chunk_{chunk_idx:04d}.json"
-        payload, _ = fetch_with_manifest(
-            url,
-            cache_path,
-            sources_log,
-            timeout=timeout,
-            use_live=use_live,
-            source_id=f"open_meteo_elevation_{chunk_idx:04d}",
-            client=client,
-        )
-        parsed = json.loads(payload)
-        vals = parsed.get("elevation", [])
-        for i in range(len(chunk)):
-            raw_v = vals[i] if i < len(vals) else 0.0
-            elevations.append(float(raw_v) if raw_v is not None else 0.0)
+    own_client = client is None
+    active_client = client if client is not None else httpx.Client(timeout=timeout, follow_redirects=True)
+    try:
+        for idx in range(0, len(hex_coords), chunk_size):
+            chunk = hex_coords[idx : idx + chunk_size]
+            lat_str = ",".join(f"{lat:.4f}" for lat, _ in chunk)
+            lon_str = ",".join(f"{lon:.4f}" for _, lon in chunk)
+            url = f"{OPEN_METEO_ELEVATION_URL}?latitude={lat_str}&longitude={lon_str}"
+            chunk_idx = idx // chunk_size
+            cache_path = cache_dir / f"elevation_chunk_{chunk_idx:04d}.json"
+            payload, _ = fetch_with_manifest(
+                url,
+                cache_path,
+                sources_log,
+                timeout=timeout,
+                use_live=use_live,
+                source_id=f"open_meteo_elevation_{chunk_idx:04d}",
+                client=active_client,
+            )
+            parsed = json.loads(payload)
+            vals = parsed.get("elevation", [])
+            for i in range(len(chunk)):
+                raw_v = vals[i] if i < len(vals) else 0.0
+                elevations.append(float(raw_v) if raw_v is not None else 0.0)
+    finally:
+        if own_client:
+            active_client.close()
 
     return elevations
 

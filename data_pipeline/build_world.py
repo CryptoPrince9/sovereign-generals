@@ -599,15 +599,20 @@ def build_world_artifacts(
         h["id"] = idx
         qr_to_id[(h["q"], h["r"])] = idx
 
-    # 6. Elevation lookup (Open-Meteo chunks if live or pre-cached; deterministic fallback otherwise)
+    # 6. Elevation lookup for land hexes (Open-Meteo chunks if live or pre-cached; deterministic fallback otherwise)
     has_elev_cache = (cache_dir / "elevation_chunk_0000.json").exists()
     if use_live or has_elev_cache:
-        elevations = fetch_elevation_chunks(
-            [(h["lat"], h["lon"]) for h in kept_hexes],
+        land_indices = [idx for idx, h in enumerate(kept_hexes) if not h["water"]]
+        land_coords = [(kept_hexes[idx]["lat"], kept_hexes[idx]["lon"]) for idx in land_indices]
+        land_elevations = fetch_elevation_chunks(
+            land_coords,
             cache_dir=cache_dir,
             sources_log=sources_log,
             use_live=use_live,
         )
+        elevations = [0.0] * len(kept_hexes)
+        for idx, elev_val in zip(land_indices, land_elevations):
+            elevations[idx] = elev_val
     else:
         elevations = []
         for h in kept_hexes:

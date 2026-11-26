@@ -1,0 +1,74 @@
+{
+  "status": "WARN",
+  "checked_at": "2026-11-26T14:03:52.562296Z",
+  "checks": [
+    {
+      "name": "country_count",
+      "level": "PASS",
+      "detail": "90/90 canonical countries present"
+    },
+    {
+      "name": "microstate_coverage",
+      "level": "PASS",
+      "detail": "All 90 countries own >= 1 land hex (min=1, max=404)"
+    },
+    {
+      "name": "territorial_merges",
+      "level": "PASS",
+      "detail": "W. Sahara (732)->MAR, Somaliland->SOM, N. Cyprus->CYP verified; excluded territories absent"
+    },
+    {
+      "name": "macro_bounds",
+      "level": "PASS",
+      "detail": "All 90 countries pass finite, positive GDP/pop, and indicator bounds"
+    },
+    {
+      "name": "imputation_audit",
+      "level": "WARN",
+      "detail": "75/1350 indicator cells used regional/global median fallback (e.g. ['LBY:SE.ADT.LITR.ZS', 'DZA:SE.ADT.LITR.ZS', 'MAR:SE.ADT.LITR.ZS', 'SDN:SE.ADT.LITR.ZS', 'SDN:IT.NET.USER.ZS', 'GIN:SE.ADT.LITR.ZS'])"
+    },
+    {
+      "name": "provenance_counts",
+      "level": "INFO",
+      "detail": "Indicators LIVE=1275 CACHED=0 IMPUTED=75; Manifest LIVE=83 CACHED=0 DERIVED=0"
+    },
+    {
+      "name": "cities_coverage",
+      "level": "PASS",
+      "detail": "262 cities validated; all 90 capitals mapped to valid hexes"
+    },
+    {
+      "name": "sea_lanes_chokepoints",
+      "level": "PASS",
+      "detail": "8 chokepoints and 85 sea lanes reference valid hex IDs"
+    },
+    {
+      "name": "sources_manifest",
+      "level": "PASS",
+      "detail": "83 provenance entries verified with valid URLs and SHA-256 hashes"
+    },
+    {
+      "name": "live_overlay_check",
+      "level": "INFO",
+      "detail": "live_overlay.json absent (optional for Task 3 baseline)"
+    }
+  ],
+  "summary": {
+    "PASS": 7,
+    "INFO": 2,
+    "WARN": 1,
+    "FAIL": 0,
+    "country_count": 90,
+    "hex_count": 8671,
+    "land_hex_count": 6497,
+    "water_hex_count": 2174,
+    "city_count": 262,
+    "chokepoint_count": 8,
+    "sea_lane_count": 85,
+    "imputed_indicator_cells": 75,
+    "live_indicator_cells": 1275,
+    "cached_indicator_cells": 0,
+    "sources_count": 83,
+    "cached_sources_count": 0
+  }
+}
