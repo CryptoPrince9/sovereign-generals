@@ -1,0 +1,25 @@
+# Secrets & Keys (Never commit)
+.env
+.env.*
+*.key
+*.pem
+*.secret
+
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Raw HTTP download cache (verified outputs stay in data/)
+data_pipeline/raw_cache/
+
+# Git worktrees & SDD scratch
+.worktrees/
+.superpowers/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log
