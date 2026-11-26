@@ -1,0 +1,2540 @@
+/**
+ * Realistic Command & Conquer: Generals Simulation Engine
+ * Pure headless ES module (zero DOM/window globals).
+ *
+ * Subsystems:
+ *  - Catalogs (Structures, Task Force Units, 3-Tier General Promotions)
+ *  - Localized Provincial Grids & Finite Cross-Border Interconnectors
+ *  - Logistics Supply BFS (cities, depot_ports, command_hqs, open sea lanes)
+ *  - Hex-by-Hex Tactical Movement, Terrain/Weather Attrition & Combat
+ *  - Active 8 Maritime Chokepoints (tolls & blockades)
+ *  - 4-Path Unification (Referendum, Confederation, Stabilization, War/Ceasefire) & Secession
+ *  - 89-Nation Autonomous AI & Multilateral Sanctions Coalitions
+ *  - Live Telemetry Overlay Ingestion, Event Dedup & Crisis Decision Cards
+ *  - Victory/Defeat, Endless Sandbox, Leadership Scorecard & Save/Load Hydration
+ */
+
+export const STRUCTURE_CATALOG = Object.freeze({
+  solar_wind: Object.freeze({
+    id: "solar_wind",
+    name: "Solar & Wind Park",
+    costB: 0.6,
+    buildWeeks: 1,
+    powerMw: 900,
+    demandDeltaMw: 0,
+    interconnectorMw: 0,
+    waterDelta: 0,
+    treasuryDelta: 0.08,
+    scienceDelta: 0.4,
+    forceCapDelta: 0,
+    infraBoost: 8,
+    description: "Renewable energy park scaled by hex irradiance/wind and live Open-Meteo weather.",
+  }),
+  power_plant: Object.freeze({
+    id: "power_plant",
+    name: "Combined-Cycle Power Plant",
+    costB: 1.2,
+    buildWeeks: 2,
+    powerMw: 2600,
+    demandDeltaMw: 0,
+    interconnectorMw: 0,
+    waterDelta: -1,
+    treasuryDelta: 0.14,
+    scienceDelta: 0.2,
+    forceCapDelta: 0,
+    infraBoost: 10,
+    description: "High-capacity baseload thermal/hydro station preventing provincial brownouts.",
+  }),
+  desalination: Object.freeze({
+    id: "desalination",
+    name: "Desalination & Water Hub",
+    costB: 0.9,
+    buildWeeks: 2,
+    powerMw: 0,
+    demandDeltaMw: 120,
+    interconnectorMw: 0,
+    waterDelta: 14,
+    treasuryDelta: 0.05,
+    scienceDelta: 0.2,
+    forceCapDelta: 0,
+    infraBoost: 7,
+    description: "Boosts provincial water & agricultural security at modest power load.",
+  }),
+  depot_port: Object.freeze({
+    id: "depot_port",
+    name: "Supply Depot & Port/Rail",
+    costB: 0.8,
+    buildWeeks: 1,
+    powerMw: 0,
+    demandDeltaMw: 40,
+    interconnectorMw: 0,
+    waterDelta: 0,
+    treasuryDelta: 0.22,
+    scienceDelta: 0.1,
+    forceCapDelta: 1,
+    infraBoost: 9,
+    description: "Anchors logistics supply BFS across land corridors and sea lanes.",
+  }),
+  interconnector: Object.freeze({
+    id: "interconnector",
+    name: "Grid Interconnector",
+    costB: 0.7,
+    buildWeeks: 2,
+    powerMw: 0,
+    demandDeltaMw: 0,
+    interconnectorMw: 2500,
+    waterDelta: 0,
+    treasuryDelta: 0.12,
+    scienceDelta: 0.2,
+    forceCapDelta: 0,
+    infraBoost: 8,
+    description: "Adds +2,500 MW cross-border transmission capacity and lifts neighbor affinity.",
+  }),
+  tech_campus: Object.freeze({
+    id: "tech_campus",
+    name: "Tech Campus & University",
+    costB: 1.1,
+    buildWeeks: 3,
+    powerMw: 0,
+    demandDeltaMw: 60,
+    interconnectorMw: 0,
+    waterDelta: 0,
+    treasuryDelta: 0.28,
+    scienceDelta: 2.5,
+    forceCapDelta: 0,
+    infraBoost: 12,
+    description: "Accelerates GDP growth, HDI gains, and Command Point generation.",
+  }),
+  command_hq: Object.freeze({
+    id: "command_hq",
+    name: "Regional Command HQ",
+    costB: 1.4,
+    buildWeeks: 2,
+    powerMw: 0,
+    demandDeltaMw: 80,
+    interconnectorMw: 0,
+    waterDelta: 0,
+    treasuryDelta: 0.04,
+    scienceDelta: 0.4,
+    forceCapDelta: 3,
+    infraBoost: 10,
+    description: "Expands force cap (+3), local defense, and regional military supply.",
+  }),
+});
+
+export const UNIT_CATALOG = Object.freeze({
+  infantry: Object.freeze({
+    id: "infantry",
+    name: "Mechanized Infantry",
+    costB: 0.45,
+    speed: 1.0,
+    strength: 24,
+    supplyConsumption: 1.0,
+    domain: "land",
+    description: "Resilient line force with low mountain/forest attrition.",
+  }),
+  armor: Object.freeze({
+    id: "armor",
+    name: "Armored Column",
+    costB: 0.85,
+    speed: 1.45,
+    strength: 42,
+    supplyConsumption: 1.8,
+    domain: "land",
+    description: "High-shock breakthrough force; slowed by alpine peaks, rainforests, and rivers.",
+  }),
+  air_wing: Object.freeze({
+    id: "air_wing",
+    name: "Tactical Air Wing",
+    costB: 1.25,
+    speed: 2.5,
+    strength: 38,
+    supplyConsumption: 2.0,
+    domain: "air",
+    description: "Rapid long-range strike wing bypassing terrain bottlenecks.",
+  }),
+  naval_amphib: Object.freeze({
+    id: "naval_amphib",
+    name: "Naval Amphibious Group",
+    costB: 0.95,
+    speed: 1.5,
+    strength: 34,
+    supplyConsumption: 1.5,
+    domain: "sea_amphib",
+    description: "Projects force across sea lanes and coastal landings; gated by chokepoint blockades.",
+  }),
+});
+
+export const PROMOTION_CATALOG = Object.freeze({
+  grid_blitz: Object.freeze({
+    id: "grid_blitz",
+    tier: 1,
+    costCp: 1,
+    name: "Sovereign Grid Blitz",
+    description: "+25% provincial power output across owned power infrastructure.",
+  }),
+  interconnector_pact: Object.freeze({
+    id: "interconnector_pact",
+    tier: 1,
+    costCp: 1,
+    name: "Cross-Border Interconnector Pact",
+    description: "+50% interconnector MW capacity and +1.5/wk diplomatic affinity with neighbors.",
+  }),
+  fx_shield: Object.freeze({
+    id: "fx_shield",
+    tier: 2,
+    costCp: 2,
+    name: "FX Liquidity Shield",
+    description: "Halves wartime/blockade FX stress and dampens inflation shocks.",
+  }),
+  humanitarian_airlift: Object.freeze({
+    id: "humanitarian_airlift",
+    tier: 2,
+    costCp: 2,
+    name: "Humanitarian Airlift",
+    description: "Reduces provincial resistance (-3/wk), raises stability, and widens stabilization.",
+  }),
+  union_charter: Object.freeze({
+    id: "union_charter",
+    tier: 3,
+    costCp: 3,
+    name: "Popular Union Charter",
+    description: "-15% affinity threshold for referendums/confederation and +2 legitimacy/wk.",
+  }),
+  precision_deterrence: Object.freeze({
+    id: "precision_deterrence",
+    tier: 3,
+    costCp: 3,
+    name: "Precision Deterrence",
+    description: "+30% unit combat strength and -40% collateral hex infrastructure damage.",
+  }),
+});
+
+const BIOME_MOVE_MULT = Object.freeze({
+  ocean: 1.0,
+  arid_desert: 0.78,
+  semi_arid_steppe: 0.88,
+  mediterranean: 1.0,
+  savanna: 0.92,
+  tropical_rainforest: 0.62,
+  monsoon_forest: 0.78,
+  temperate_grassland: 1.0,
+  highland: 0.72,
+  alpine: 0.55,
+});
+
+const WORLD_TOPOLOGIES = new WeakMap();
+
+function clamp(v, lo, hi) {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+function round1(v) {
+  return Math.round(v * 10) / 10;
+}
+
+function round2(v) {
+  return Math.round(v * 100) / 100;
+}
+
+function round3(v) {
+  return Math.round(v * 1000) / 1000;
+}
+
+function getCountriesMap(worldState, countriesData) {
+  return countriesData?.countries ?? countriesData ?? worldState?.countries ?? {};
+}
+
+function resolveHexIdx(worldState, hexIdOrIdx) {
+  if (hexIdOrIdx === null || hexIdOrIdx === undefined) return -1;
+  const byId = worldState?.grid?.byId;
+  if (byId && byId.has(hexIdOrIdx)) return byId.get(hexIdOrIdx);
+  if (typeof hexIdOrIdx === "number" && hexIdOrIdx >= 0 && hexIdOrIdx < (worldState?.hexes?.length ?? 0)) {
+    return hexIdOrIdx;
+  }
+  return -1;
+}
+
+function getTopology(worldState) {
+  if (!worldState) return null;
+  if (WORLD_TOPOLOGIES.has(worldState)) return WORLD_TOPOLOGIES.get(worldState);
+
+  const hexes = worldState.hexes ?? [];
+  const grid = worldState.grid;
+  const seaLanes = worldState.seaLanes ?? [];
+  const chokepoints = worldState.chokepoints ?? [];
+
+  const hexIndicesByOrig = new Map();
+  const landAdjProvs = new Map();
+  const seaAdjProvs = new Map();
+  const seaLanesByHex = new Map();
+  const coastalLandByOrig = new Map();
+  const capitalHexByOrig = new Map();
+  const cityHexesSet = new Set();
+
+  for (let i = 0; i < hexes.length; i++) {
+    const h = hexes[i];
+    const hasCity = Boolean(h.city_id) || Boolean(worldState.citiesByHex?.has(i));
+    if (hasCity) cityHexesSet.add(i);
+
+    if (h.water) continue;
+    const orig = h.original_iso3 ?? h.owner_iso3;
+    if (!orig) continue;
+
+    if (!hexIndicesByOrig.has(orig)) hexIndicesByOrig.set(orig, []);
+    hexIndicesByOrig.get(orig).push(i);
+
+    if (!landAdjProvs.has(orig)) landAdjProvs.set(orig, new Set());
+    if (!seaAdjProvs.has(orig)) seaAdjProvs.set(orig, []);
+
+    const cityArr = worldState.citiesByHex?.get(i);
+    if (h.strategic_tag === "capital" || cityArr?.some?.((c) => c.is_capital)) {
+      if (!capitalHexByOrig.has(orig)) capitalHexByOrig.set(orig, i);
+    }
+
+    let touchesWater = false;
+    for (let d = 0; d < 6; d++) {
+      const nb = grid.neighbour(i, d);
+      if (nb < 0) continue;
+      const nh = hexes[nb];
+      if (nh.water) {
+        touchesWater = true;
+      } else {
+        const nbOrig = nh.original_iso3 ?? nh.owner_iso3;
+        if (nbOrig && nbOrig !== orig) {
+          landAdjProvs.get(orig).add(nbOrig);
+        }
+      }
+    }
+    if (touchesWater) {
+      if (!coastalLandByOrig.has(orig)) coastalLandByOrig.set(orig, []);
+      coastalLandByOrig.get(orig).push(i);
+    }
+  }
+
+  for (const [orig, list] of hexIndicesByOrig.entries()) {
+    if (!capitalHexByOrig.has(orig) && list.length > 0) {
+      const cityHit = list.find((idx) => cityHexesSet.has(idx));
+      capitalHexByOrig.set(orig, cityHit ?? list[0]);
+    }
+  }
+
+  const chokepointDependents = new Map();
+  for (const cp of chokepoints) {
+    chokepointDependents.set(cp.name, new Set());
+  }
+
+  const addLane = (fromIdx, toIdx, cpName) => {
+    if (fromIdx < 0 || toIdx < 0) return;
+    if (!seaLanesByHex.has(fromIdx)) seaLanesByHex.set(fromIdx, []);
+    seaLanesByHex.get(fromIdx).push({ toIdx, chokepoint: cpName ?? null });
+  };
+
+  for (const lane of seaLanes) {
+    const fromIdx = resolveHexIdx(worldState, lane.from_hex);
+    const toIdx = resolveHexIdx(worldState, lane.to_hex);
+    const cpName = lane.chokepoint ?? null;
+    addLane(fromIdx, toIdx, cpName);
+    addLane(toIdx, fromIdx, cpName);
+
+    const a = lane.from_iso3 ?? hexes[fromIdx]?.original_iso3;
+    const b = lane.to_iso3 ?? hexes[toIdx]?.original_iso3;
+    if (a && b && a !== b) {
+      if (!seaAdjProvs.has(a)) seaAdjProvs.set(a, []);
+      if (!seaAdjProvs.has(b)) seaAdjProvs.set(b, []);
+      seaAdjProvs.get(a).push({ peer: b, chokepoint: cpName });
+      seaAdjProvs.get(b).push({ peer: a, chokepoint: cpName });
+    }
+    if (cpName) {
+      if (!chokepointDependents.has(cpName)) chokepointDependents.set(cpName, new Set());
+      if (a) chokepointDependents.get(cpName).add(a);
+      if (b) chokepointDependents.get(cpName).add(b);
+    }
+  }
+
+  // Regional basin dependencies for key strategic gates
+  const basinExtras = {
+    Hormuz: ["IRN", "OMN", "ARE", "QAT", "BHR", "KWT", "IRQ", "SAU", "PAK"],
+    Suez: ["EGY", "SDN", "SAU", "JOR", "ISR", "PSE", "ERI", "DJI", "YEM"],
+    BabElMandeb: ["DJI", "YEM", "ERI", "SOM", "SDN", "EGY", "SAU", "JOR"],
+    Malacca: ["MYS", "SGP", "IDN", "MMR", "BRN"],
+    Luzon: ["PHL", "BRN", "MYS", "IDN"],
+    Gibraltar: ["MAR", "DZA", "TUN"],
+    Bosphorus: ["TUR", "GRC"],
+    Otranto: ["ALB", "GRC", "BIH"],
+  };
+  for (const [cpName, extras] of Object.entries(basinExtras)) {
+    if (!chokepointDependents.has(cpName)) chokepointDependents.set(cpName, new Set());
+    for (const iso of extras) {
+      if (hexIndicesByOrig.has(iso)) chokepointDependents.get(cpName).add(iso);
+    }
+  }
+
+  const topo = {
+    hexIndicesByOrig,
+    landAdjProvs,
+    seaAdjProvs,
+    seaLanesByHex,
+    coastalLandByOrig,
+    capitalHexByOrig,
+    cityHexesSet,
+    chokepointDependents,
+  };
+  WORLD_TOPOLOGIES.set(worldState, topo);
+  return topo;
+}
+
+function getAllProvinceIsos(simState) {
+  return Object.keys(simState.provinces);
+}
+
+function buildDiplomacyRow(simState, isoA, countries, isoList) {
+  const docA = countries[isoA]?.doctrine_id;
+  if (!simState.diplomacy[isoA]) simState.diplomacy[isoA] = {};
+  const row = simState.diplomacy[isoA];
+  for (const isoB of isoList) {
+    if (isoA === isoB) continue;
+    if (!row[isoB]) {
+      const docB = countries[isoB]?.doctrine_id;
+      const baseAff = docA && docB && docA === docB ? 58 : 44;
+      row[isoB] = {
+        affinity: baseAff,
+        pact: "none",
+        ceasefireWeeks: 0,
+        warExhaustion: 0,
+      };
+    }
+  }
+}
+
+function isFriendlyPact(simState, isoA, isoB) {
+  if (!isoA || !isoB) return false;
+  if (isoA === isoB) return true;
+  const pact = simState.diplomacy?.[isoA]?.[isoB]?.pact;
+  return pact === "alliance" || pact === "confederation";
+}
+
+function isAtWar(simState, isoA, isoB) {
+  if (!isoA || !isoB || isoA === isoB) return false;
+  return (
+    simState.diplomacy?.[isoA]?.[isoB]?.pact === "war" ||
+    Boolean(simState.nations?.[isoA]?.atWarWith?.includes(isoB))
+  );
+}
+
+function canChokepointPass(simState, cpName, unitOwnerIso) {
+  if (!cpName) return true;
+  const cp = simState.chokepoints?.[cpName];
+  if (!cp || !cp.blockaded) return true;
+  const blockader = cp.blockadedBy ?? cp.controllerIso3;
+  if (!blockader) return true;
+  return blockader === unitOwnerIso || isFriendlyPact(simState, unitOwnerIso, blockader);
+}
+
+function createNationState(iso3, country, doctrineId, capitalHexIdx, forceCapBonus = 0) {
+  const gdp = Number(country?.total_gdp ?? 20e9);
+  const gdpB = gdp / 1e9;
+  const milPct = Number(country?.indicators?.["MS.MIL.XPND.GD.ZS"]?.value ?? 2.0);
+  const inflation = Number(country?.indicators?.["FP.CPI.TOTL.ZG"]?.value ?? 4.5);
+  const baseForceCap = clamp(Math.round(4 + Math.log10(Math.max(1e9, gdp)) * 1.4 + milPct * 0.6), 4, 24) + forceCapBonus;
+  return {
+    iso3,
+    doctrineId: doctrineId ?? country?.doctrine_id ?? "nile_levant",
+    capitalHexIdx,
+    treasuryB: round2(Math.max(2.5, gdpB * 0.14)),
+    fxStress: clamp(round1(Math.max(0, inflation - 3.5) * 0.6), 0, 35),
+    inflationPct: round2(clamp(inflation, 0.5, 80)),
+    initialInflationPct: round2(clamp(inflation, 0.5, 80)),
+    commandPoints: 1,
+    scienceProgress: 0,
+    unlockedPowers: [],
+    forceCap: baseForceCap,
+    atWarWith: [],
+    sanctionsAgainst: [],
+    tradePenaltyPct: 0,
+    warAnnexations: 0,
+  };
+}
+
+/**
+ * Initialize a full simulation state from worldState, countriesData, and liveOverlay.
+ */
+export function createSimulation(worldState, countriesData, liveOverlay, playerIso3 = "EGY", options = {}) {
+  const countries = getCountriesMap(worldState, countriesData);
+  const topo = getTopology(worldState);
+  const opts = { liveCrisisShocks: true, ...options };
+
+  const allIsos = [...new Set([...Object.keys(countries), ...(topo ? [...topo.hexIndicesByOrig.keys()] : [])])];
+  const resolvedPlayer = allIsos.includes(playerIso3) ? playerIso3 : (allIsos[0] ?? "EGY");
+
+  const provinces = {};
+  const nations = {};
+  const builtByHex = {};
+
+  for (const iso of allIsos) {
+    const c = countries[iso] ?? {};
+    const hexIndices = topo?.hexIndicesByOrig.get(iso) ?? [];
+    const capHex = topo?.capitalHexByOrig.get(iso) ?? hexIndices[0] ?? -1;
+
+    const gdp = Number(c.total_gdp ?? 20e9);
+    const pop = Number(c.total_pop ?? 5e6);
+    const basePowerMw = Number(c.base_power_mw ?? Math.max(250, gdp / 1e7));
+    const elecAccess = Number(c.indicators?.["EG.ELC.ACCS.ZS"]?.value ?? 85);
+    // Access >= 90% starts with healthy surplus; < 70% starts near/below capacity
+    const demandRatio = elecAccess >= 90 ? 0.86 : elecAccess >= 70 ? 0.96 : 1.08;
+    const baseDemandMw = round1(Math.max(100, basePowerMw * demandRatio));
+    const baseWater = Number(c.base_water_score ?? 50);
+    const baseHdi = Number(c.base_hdi ?? 0.65);
+
+    const stability = clamp(Math.round(45 + baseHdi * 45), 25, 92);
+    const legitimacy = clamp(Math.round(48 + baseHdi * 42), 25, 92);
+    const interconnectorCapMW = round1(Math.max(120, Math.min(600, baseDemandMw * 0.08)));
+
+    // Determine initial sovereign owner from hexes (usually === iso)
+    const ownerCounts = new Map();
+    for (const idx of hexIndices) {
+      const ow = worldState.ownerByHex?.[idx] ?? iso;
+      ownerCounts.set(ow, (ownerCounts.get(ow) ?? 0) + 1);
+      builtByHex[idx] = [];
+    }
+    let ownerIso3 = iso;
+    let bestCount = -1;
+    for (const [ow, cnt] of ownerCounts.entries()) {
+      if (cnt > bestCount) {
+        bestCount = cnt;
+        ownerIso3 = ow;
+      }
+    }
+
+    const buildings = {};
+    for (const idx of hexIndices) {
+      buildings[idx] = [];
+    }
+
+    provinces[iso] = {
+      iso3: iso,
+      ownerIso3,
+      integrationStage: ownerIso3 === iso ? "sovereign" : "occupied",
+      gdp,
+      initialGdp: gdp,
+      pop,
+      basePowerMw: round1(basePowerMw),
+      baseDemandMw,
+      powerMw: round1(basePowerMw),
+      demandMw: baseDemandMw,
+      localGeneratedMw: round1(basePowerMw),
+      transferredMw: 0,
+      exportedMw: 0,
+      interconnectorCapMW,
+      brownout: basePowerMw < baseDemandMw,
+      waterScore: round1(baseWater),
+      baseHdi,
+      stability,
+      legitimacy,
+      resistance: ownerIso3 === iso ? 4 : 35,
+      insurrectionTicks: 0,
+      gdpFlow: round3(gdp / 1e9 / 52),
+      scienceFlow: round2(1 + baseHdi * 2),
+      buildings,
+      hexIndices: [...hexIndices],
+      capitalHexIdx: capHex,
+      _lastPowerMw: round1(basePowerMw),
+      _lastDemandMw: baseDemandMw,
+    };
+  }
+
+  for (const iso of allIsos) {
+    if (provinces[iso].ownerIso3 === iso && provinces[iso].hexIndices.length > 0) {
+      nations[iso] = createNationState(iso, countries[iso], countries[iso]?.doctrine_id, provinces[iso].capitalHexIdx);
+    }
+  }
+
+  const chokepoints = {};
+  for (const cp of worldState?.chokepoints ?? []) {
+    const cpId = cp.id ?? cp.name;
+    const hexIdx = resolveHexIdx(worldState, cp.hex_id);
+    const primaryController = (cp.controllers ?? []).find((c) => nations[c]) ?? cp.controllers?.[0] ?? null;
+    const state = {
+      id: cpId,
+      name: cp.name,
+      label: cp.label ?? cp.name,
+      hexId: hexIdx,
+      controllers: [...(cp.controllers ?? [])],
+      controllerIso3: primaryController,
+      blockaded: false,
+      blockadedBy: null,
+      tollBase: Number(cp.toll_base ?? 20),
+      tollActive: true,
+      tollRevenueB: round3((Number(cp.toll_base ?? 20) / 35) * 0.14),
+    };
+    chokepoints[cp.name] = state;
+    chokepoints[cpId] = state;
+  }
+
+  const simState = {
+    tickWeek: 0,
+    speed: opts.speed ?? 1,
+    tickAccumulator: 0,
+    playerIso3: resolvedPlayer,
+    originalPlayerIso3: resolvedPlayer,
+    liveCrisisShocks: Boolean(opts.liveCrisisShocks),
+    provinces,
+    nations,
+    unions: nations, // alias for world.js fallback compatibility
+    builtByHex,
+    contestedHexes: new Set(),
+    warDamageByHex: {},
+    diplomacy: {},
+    chokepoints,
+    units: [],
+    nextUnitSeq: 1,
+    activeHazards: [],
+    newsFeed: [],
+    pendingCrises: [],
+    resolvedCrises: [],
+    seenEventHashes: new Set(),
+    crisisCooldowns: {},
+    secessionEvents: [],
+    peacefulUnions: 0,
+    history: [],
+    outcome: null,
+    sandboxMode: false,
+    bordersDirty: false,
+    liveOverlay: null,
+    weatherByIso3: {},
+    fxRates: { base: "USD", rates: {} },
+    metrics: {
+      playerInitialGdpB: round2((countries[resolvedPlayer]?.total_gdp ?? 20e9) / 1e9),
+      playerBaseHdi: Number(countries[resolvedPlayer]?.base_hdi ?? 0.65),
+      gridProvinceWeeks: 0,
+      brownoutProvinceWeeks: 0,
+      warsDeclared: 0,
+      warCaptures: 0,
+    },
+  };
+
+  for (const iso of allIsos) {
+    buildDiplomacyRow(simState, iso, countries, allIsos);
+  }
+
+  // Initial sync of live weather/FX/hazards without initial shock spam
+  if (liveOverlay) {
+    const savedShockFlag = simState.liveCrisisShocks;
+    simState.liveCrisisShocks = false;
+    ingestLiveOverlay(simState, worldState, liveOverlay, { queueInitialCrises: false });
+    simState.liveCrisisShocks = savedShockFlag;
+  }
+
+  // Initial power & chokepoint pass
+  updatePowerGrids(simState, worldState, false);
+  updateChokepoints(simState, worldState, false);
+
+  return simState;
+}
+
+function getWeatherSolarWindMultiplier(liveW, hex) {
+  if (!liveW) return 1.0;
+  // Open-Meteo solar_kw can be 0.0 at night; keep realistic daytime solar park floor >= 0.85x
+  const liveSolar = Number(liveW.solar_kw ?? 0.5);
+  const solarRatio = clamp(0.88 + liveSolar * 0.35, 0.85, 1.25);
+  const hexWind = Math.max(2.0, Number(hex?.wind_ms ?? 4.5));
+  const liveWind = Number(liveW.wind_ms ?? hexWind);
+  const windRatio = clamp(0.85 + (liveWind / hexWind) * 0.22, 0.85, 1.25);
+  return clamp(solarRatio * 0.65 + windRatio * 0.35, 0.85, 1.25);
+}
+
+function hasUnlock(nation, powerId) {
+  return Boolean(nation?.unlockedPowers?.includes(powerId));
+}
+
+function updatePowerGrids(simState, worldState, recordStats = true) {
+  const topo = getTopology(worldState);
+  const hexes = worldState?.hexes ?? [];
+  const countries = worldState?.countries ?? {};
+
+  // Step 1: Compute local generation & demand per province
+  for (const prov of Object.values(simState.provinces)) {
+    const ownerNation = simState.nations[prov.ownerIso3];
+    const gridBlitzMult = hasUnlock(ownerNation, "grid_blitz") ? 1.25 : 1.0;
+    const liveW = simState.weatherByIso3?.[prov.iso3];
+    const renewShare = clamp(Number(countries[prov.iso3]?.indicators?.["EG.FEC.RNEW.ZS"]?.value ?? 18) / 100, 0.05, 0.75);
+
+    let builtGenMw = 0;
+    let builtDemandMw = 0;
+    let damagedHexCount = 0;
+
+    for (const idx of prov.hexIndices) {
+      const h = hexes[idx];
+      const blds = simState.builtByHex[idx] ?? [];
+      if ((simState.warDamageByHex[idx] ?? 0) > 0) damagedHexCount++;
+
+      for (const kind of blds) {
+        const spec = STRUCTURE_CATALOG[kind];
+        if (!spec) continue;
+        if (kind === "solar_wind") {
+          const hexSolar = Number(h?.solar_kw ?? 5.5);
+          const hexWind = Number(h?.wind_ms ?? 4.5);
+          const siteQuality = clamp((hexSolar / 5.5) * 0.7 + (hexWind / 5.0) * 0.3, 0.75, 1.35);
+          const weatherMult = getWeatherSolarWindMultiplier(liveW, h);
+          builtGenMw += spec.powerMw * siteQuality * weatherMult * gridBlitzMult;
+        } else {
+          builtGenMw += spec.powerMw * gridBlitzMult;
+        }
+        builtDemandMw += spec.demandDeltaMw;
+      }
+    }
+
+    // Apply subtle renewable weather modulation to base grid only when live weather exists
+    const baseWeatherMult = liveW ? 1 + renewShare * (getWeatherSolarWindMultiplier(liveW, hexes[prov.capitalHexIdx]) - 1) * 0.25 : 1.0;
+    const warDmgFrac = prov.hexIndices.length > 0 ? damagedHexCount / prov.hexIndices.length : 0;
+    const infraIntegrity = clamp(1 - warDmgFrac * 0.35, 0.55, 1.0);
+    const baseEffMult = Math.max(0.1, baseWeatherMult * infraIntegrity);
+
+    // Respect manual test/external overrides on powerMw / demandMw
+    if (prov._lastPowerMw !== undefined && Math.abs(prov.powerMw - prov._lastPowerMw) > 1e-4) {
+      const delta = prov.powerMw - prov._lastPowerMw;
+      prov.basePowerMw = Math.max(0, prov.basePowerMw + delta / baseEffMult);
+    }
+    if (prov._lastDemandMw !== undefined && Math.abs(prov.demandMw - prov._lastDemandMw) > 1e-4) {
+      const delta = prov.demandMw - prov._lastDemandMw;
+      prov.baseDemandMw = Math.max(10, prov.baseDemandMw + delta);
+    }
+
+    const localGen = round1(prov.basePowerMw * baseEffMult + builtGenMw);
+    const localDemand = round1(prov.baseDemandMw + builtDemandMw);
+
+    prov.localGeneratedMw = localGen;
+    prov.demandMw = localDemand;
+    prov.transferredMw = 0;
+    prov.exportedMw = 0;
+  }
+
+  // Step 2: Finite cross-border interconnector transfers ONLY between directly connected provinces of the SAME sovereign
+  const provList = Object.values(simState.provinces);
+  for (const provB of provList) {
+    const deficit = provB.demandMw - provB.localGeneratedMw;
+    if (deficit <= 0) continue;
+
+    const ownerIso = provB.ownerIso3;
+    const ownerNation = simState.nations[ownerIso];
+    const pactMult = hasUnlock(ownerNation, "interconnector_pact") ? 1.5 : 1.0;
+    const maxCapB = Math.max(0, provB.interconnectorCapMW * pactMult);
+    if (maxCapB <= 0) continue;
+
+    // Collect directly adjacent same-sovereign surplus provinces
+    const neighborIsos = new Set();
+    for (const peer of topo?.landAdjProvs.get(provB.iso3) ?? []) {
+      neighborIsos.add(peer);
+    }
+    for (const edge of topo?.seaAdjProvs.get(provB.iso3) ?? []) {
+      if (canChokepointPass(simState, edge.chokepoint, ownerIso)) {
+        neighborIsos.add(edge.peer);
+      }
+    }
+
+    let needed = Math.min(deficit, maxCapB);
+    for (const peerIso of neighborIsos) {
+      if (needed <= 0) break;
+      const provA = simState.provinces[peerIso];
+      if (!provA || provA.ownerIso3 !== ownerIso) continue;
+      const availSurplus = provA.localGeneratedMw - provA.exportedMw - provA.demandMw;
+      if (availSurplus <= 0) continue;
+      const transfer = round1(Math.min(needed, availSurplus));
+      if (transfer > 0) {
+        provA.exportedMw = round1(provA.exportedMw + transfer);
+        provB.transferredMw = round1(provB.transferredMw + transfer);
+        needed = round1(needed - transfer);
+      }
+    }
+  }
+
+  // Step 3: Finalize powerMw and brownout flags
+  for (const prov of provList) {
+    prov.powerMw = round1(Math.max(0, prov.localGeneratedMw + prov.transferredMw - prov.exportedMw));
+    prov.brownout = prov.powerMw + 1e-4 < prov.demandMw;
+    prov._lastPowerMw = prov.powerMw;
+    prov._lastDemandMw = prov.demandMw;
+
+    if (recordStats && prov.ownerIso3 === simState.playerIso3) {
+      simState.metrics.gridProvinceWeeks += 1;
+      if (prov.brownout) simState.metrics.brownoutProvinceWeeks += 1;
+    }
+  }
+}
+
+function updateChokepoints(simState, worldState, applyShocks = true) {
+  const topo = getTopology(worldState);
+  const penaltyAccum = new Map();
+  const fxAccum = new Map();
+
+  const seenCp = new Set();
+  for (const cp of Object.values(simState.chokepoints)) {
+    if (seenCp.has(cp)) continue;
+    seenCp.add(cp);
+
+    // Update current controller based on ownership of controller provinces
+    for (const cIso of cp.controllers) {
+      const owner = simState.provinces[cIso]?.ownerIso3;
+      if (owner && simState.nations[owner]) {
+        cp.controllerIso3 = owner;
+        break;
+      }
+    }
+
+    if (cp.blockaded) {
+      cp.tollActive = false;
+      cp.tollRevenueB = 0;
+      const dependents = topo?.chokepointDependents.get(cp.name) ?? new Set();
+      for (const depOrig of dependents) {
+        const depOwner = simState.provinces[depOrig]?.ownerIso3 ?? depOrig;
+        if (!simState.nations[depOwner]) continue;
+        // Dependent nations (especially non-blockading or trade-reliant states) take trade & FX stress
+        const mult = depOwner === cp.blockadedBy ? 0.45 : 1.0;
+        penaltyAccum.set(depOwner, (penaltyAccum.get(depOwner) ?? 0) + 16 * mult);
+        fxAccum.set(depOwner, (fxAccum.get(depOwner) ?? 0) + 2.8 * mult);
+      }
+    } else {
+      cp.tollActive = true;
+      const ownerNat = simState.nations[cp.controllerIso3];
+      const docBonus = ownerNat?.doctrineId === "nile_levant" || ownerNat?.doctrineId === "horn_indian_ocean" ? 1.15 : 1.0;
+      cp.tollRevenueB = round3((cp.tollBase / 35) * 0.14 * docBonus);
+      if (applyShocks && ownerNat) {
+        ownerNat.treasuryB = round2(ownerNat.treasuryB + cp.tollRevenueB);
+      }
+    }
+  }
+
+  for (const [iso, nat] of Object.entries(simState.nations)) {
+    const sanctionCount = Object.values(simState.nations).filter((n) => n.sanctionsAgainst.includes(iso)).length;
+    const warPenalty = nat.atWarWith.length * 6;
+    const blockadePenalty = penaltyAccum.get(iso) ?? 0;
+    const sanctionPenalty = Math.min(45, sanctionCount * 4.5);
+    nat.tradePenaltyPct = round1(clamp(blockadePenalty + sanctionPenalty + warPenalty, 0, 75));
+
+    if (applyShocks) {
+      const fxShieldMult = hasUnlock(nat, "fx_shield") ? 0.5 : 1.0;
+      const fxAdd = (fxAccum.get(iso) ?? 0) * fxShieldMult;
+      if (fxAdd > 0) {
+        nat.fxStress = round1(clamp(nat.fxStress + fxAdd, 0, 100));
+        nat.inflationPct = round2(clamp(nat.inflationPct + fxAdd * 0.15, 0.5, 120));
+      }
+    }
+  }
+}
+
+function relocateOrPruneUnitsAfterSecession(simState, worldState, secededIso, secededHexSet) {
+  const hexes = worldState?.hexes ?? [];
+  const kept = [];
+
+  for (const u of simState.units) {
+    if (!simState.nations[u.ownerIso3]) continue;
+    if (!secededHexSet.has(u.hexIdx)) {
+      kept.push(u);
+      continue;
+    }
+
+    // Unit belonged to former occupier standing inside newly seceded province -> displace to nearest friendly hex
+    if (u.ownerIso3 !== secededIso) {
+      let bestHex = -1;
+      let bestDist = Infinity;
+      for (let i = 0; i < hexes.length; i++) {
+        if (hexes[i].water) continue;
+        if (worldState.ownerByHex[i] === u.ownerIso3) {
+          const d = worldState.grid.distance(u.hexIdx, i);
+          if (d < bestDist) {
+            bestDist = d;
+            bestHex = i;
+          }
+        }
+      }
+      if (bestHex >= 0) {
+        u.hexIdx = bestHex;
+        u.targetHexIdx = bestHex;
+        u.progress = 0;
+        u.pathQueue = [];
+        kept.push(u);
+      }
+      // If no friendly hex remains, unit is cleanly disbanded (zero orphans)
+    }
+  }
+  simState.units = kept;
+}
+
+function reinstateSecededProvince(simState, worldState, prov) {
+  const prevOwner = prov.ownerIso3;
+  const iso = prov.iso3;
+  const countries = worldState?.countries ?? {};
+  const secededSet = new Set(prov.hexIndices);
+
+  for (const idx of prov.hexIndices) {
+    worldState.ownerByHex[idx] = iso;
+    simState.contestedHexes.delete(idx);
+    // Sync builtByHex cleanly with province buildings
+    if (!prov.buildings[idx]) prov.buildings[idx] = [];
+    simState.builtByHex[idx] = prov.buildings[idx];
+  }
+
+  prov.ownerIso3 = iso;
+  prov.integrationStage = "sovereign";
+  prov.stability = 54;
+  prov.legitimacy = 55;
+  prov.resistance = 12;
+  prov.insurrectionTicks = 0;
+
+  let forceBonus = 0;
+  for (const idx of prov.hexIndices) {
+    for (const kind of simState.builtByHex[idx] ?? []) {
+      forceBonus += STRUCTURE_CATALOG[kind]?.forceCapDelta ?? 0;
+    }
+  }
+  simState.nations[iso] = createNationState(iso, countries[iso], countries[iso]?.doctrine_id, prov.capitalHexIdx, forceBonus);
+
+  // Restore diplomatic rows and enact brief post-secession ceasefire so state stabilizes cleanly
+  const allIsos = getAllProvinceIsos(simState);
+  buildDiplomacyRow(simState, iso, countries, allIsos);
+  for (const other of allIsos) {
+    if (other === iso) continue;
+    if (!simState.diplomacy[other]) simState.diplomacy[other] = {};
+    if (!simState.diplomacy[other][iso]) {
+      simState.diplomacy[other][iso] = { affinity: 44, pact: "none", ceasefireWeeks: 0, warExhaustion: 0 };
+    }
+  }
+  if (prevOwner && simState.diplomacy[iso]?.[prevOwner]) {
+    simState.diplomacy[iso][prevOwner] = { affinity: 18, pact: "ceasefire", ceasefireWeeks: 8, warExhaustion: 0 };
+    simState.diplomacy[prevOwner][iso] = { affinity: 18, pact: "ceasefire", ceasefireWeeks: 8, warExhaustion: 0 };
+    if (simState.nations[prevOwner]) {
+      simState.nations[prevOwner].atWarWith = simState.nations[prevOwner].atWarWith.filter((w) => w !== iso);
+    }
+  }
+
+  relocateOrPruneUnitsAfterSecession(simState, worldState, iso, secededSet);
+
+  simState.secessionEvents.push({
+    tickWeek: simState.tickWeek,
+    iso3: iso,
+    fromOwner: prevOwner,
+    hexCount: prov.hexIndices.length,
+  });
+  simState.history.push({
+    tickWeek: simState.tickWeek,
+    type: "secession",
+    iso3: iso,
+    fromOwner: prevOwner,
+    summary: `${countries[iso]?.name ?? iso} seceded from ${prevOwner} and reinstated sovereignty.`,
+  });
+
+  worldState?.recolorWorld?.(worldState.ownerByHex);
+  simState.bordersDirty = true;
+}
+
+function updateProvincesAndEconomy(simState, worldState) {
+  const hexes = worldState?.hexes ?? [];
+  const countries = worldState?.countries ?? {};
+  const nationWeeklyIncome = new Map();
+  const nationWeeklyScience = new Map();
+
+  for (const prov of Object.values(simState.provinces)) {
+    const ownerNat = simState.nations[prov.ownerIso3];
+    const isAnnexed = prov.ownerIso3 !== prov.iso3;
+
+    // Count provincial infrastructure & water/science bonuses
+    let structTreasury = 0;
+    let structScience = 0;
+    let desalCount = 0;
+    let riverSum = 0;
+    for (const idx of prov.hexIndices) {
+      riverSum += hexes[idx]?.river_rank ?? 0;
+      for (const kind of simState.builtByHex[idx] ?? []) {
+        const spec = STRUCTURE_CATALOG[kind];
+        if (!spec) continue;
+        structTreasury += spec.treasuryDelta;
+        structScience += spec.scienceDelta;
+        if (kind === "desalination") desalCount++;
+      }
+    }
+
+    // Water score evolution
+    const liveW = simState.weatherByIso3?.[prov.iso3];
+    const droughtStress = liveW && liveW.temp_c >= 38 && (liveW.precip_mm ?? 0) < 0.2 ? -0.35 : 0;
+    const waterDrift = desalCount * 0.9 + (riverSum > 0 ? 0.15 : 0) + droughtStress - (prov.brownout ? 0.4 : 0);
+    prov.waterScore = round1(clamp(prov.waterScore + waterDrift * 0.5, 5, 100));
+
+    // Base weekly flows
+    const tradeFactor = clamp(1 - (ownerNat?.tradePenaltyPct ?? 0) / 140, 0.4, 1.0);
+    let gdpFlow = ((prov.gdp / 1e9) / 52) * tradeFactor + structTreasury;
+    let scienceFlow = (1.0 + prov.baseHdi * 2.0 + structScience) * (prov.waterScore >= 40 ? 1.0 : 0.85);
+
+    // Localized brownout halves THIS province's GDP & Science yield and degrades Legitimacy
+    if (prov.brownout) {
+      gdpFlow *= 0.5;
+      scienceFlow *= 0.5;
+      prov.legitimacy = round1(clamp(prov.legitimacy - 1.5, 0, 100));
+      prov.stability = round1(clamp(prov.stability - 1.1, 0, 100));
+      if (isAnnexed) prov.resistance = round1(clamp(prov.resistance + 1.5, 0, 100));
+    } else {
+      const stabRecovery = prov.waterScore >= 45 ? 0.35 : 0.05;
+      prov.stability = round1(clamp(prov.stability + stabRecovery, 0, 100));
+      if (prov.legitimacy > 0) {
+        prov.legitimacy = round1(clamp(prov.legitimacy + 0.25, 0, 100));
+      }
+      if (isAnnexed && prov.integrationStage === "full_union") {
+        prov.resistance = round1(clamp(prov.resistance - 0.8, 0, 100));
+      }
+    }
+
+    // Promotion effects on owned provinces
+    if (hasUnlock(ownerNat, "humanitarian_airlift")) {
+      prov.stability = round1(clamp(prov.stability + 1.2, 0, 100));
+      prov.resistance = round1(clamp(prov.resistance - 3.0, 0, 100));
+    }
+    if (hasUnlock(ownerNat, "union_charter")) {
+      prov.legitimacy = round1(clamp(prov.legitimacy + 2.0, 0, 100));
+    }
+
+    // Gentle peaceful GDP growth when powered & stable
+    if (!prov.brownout && prov.stability >= 55 && (!ownerNat || ownerNat.atWarWith.length === 0)) {
+      const growthRate = 0.0005 + structScience * 0.0002;
+      prov.gdp = Math.round(prov.gdp * (1 + growthRate));
+    }
+
+    // Occupied reconstruction/insurgency burden
+    if (isAnnexed && prov.integrationStage === "occupied") {
+      if (prov.stability < 45) prov.resistance = round1(clamp(prov.resistance + 1.0, 0, 100));
+      gdpFlow *= 0.72;
+    }
+
+    prov.gdpFlow = round3(gdpFlow);
+    prov.scienceFlow = round2(scienceFlow);
+
+    if (prov.ownerIso3 && simState.nations[prov.ownerIso3]) {
+      nationWeeklyIncome.set(prov.ownerIso3, (nationWeeklyIncome.get(prov.ownerIso3) ?? 0) + gdpFlow * 0.14);
+      nationWeeklyScience.set(prov.ownerIso3, (nationWeeklyScience.get(prov.ownerIso3) ?? 0) + scienceFlow);
+    }
+
+    // Secession check: neglected/destabilized annexed province reinstates original_iso3 sovereignty
+    if (isAnnexed && prov.resistance >= 75 && (prov.stability < 20 || prov.legitimacy < 20)) {
+      reinstateSecededProvince(simState, worldState, prov);
+    }
+  }
+
+  // Update sovereign nation treasuries, upkeep, war costs, FX, and Command Points
+  const unitCounts = new Map();
+  for (const u of simState.units) {
+    unitCounts.set(u.ownerIso3, (unitCounts.get(u.ownerIso3) ?? 0) + (UNIT_CATALOG[u.type]?.supplyConsumption ?? 1));
+  }
+
+  for (const [iso, nat] of Object.entries(simState.nations)) {
+    const rev = nationWeeklyIncome.get(iso) ?? 0.08;
+    const sci = nationWeeklyScience.get(iso) ?? 1.5;
+    const upkeep = (unitCounts.get(iso) ?? 0) * 0.06;
+    const warBurn = nat.atWarWith.length * 0.35;
+    nat.treasuryB = round2(Math.max(0, nat.treasuryB + Math.max(-0.5, rev - upkeep - warBurn)));
+
+    const fxShieldMult = hasUnlock(nat, "fx_shield") ? 0.5 : 1.0;
+    if (nat.atWarWith.length > 0) {
+      nat.fxStress = round1(clamp(nat.fxStress + 1.4 * fxShieldMult, 0, 100));
+      nat.inflationPct = round2(clamp(nat.inflationPct + 0.35 * fxShieldMult, 0.5, 120));
+    } else {
+      nat.fxStress = round1(clamp(nat.fxStress - 0.65, 0, 100));
+      if (nat.inflationPct > nat.initialInflationPct) {
+        nat.inflationPct = round2(Math.max(nat.initialInflationPct, nat.inflationPct - 0.18));
+      }
+    }
+
+    nat.scienceProgress = round2(nat.scienceProgress + sci);
+    while (nat.scienceProgress >= 14) {
+      nat.scienceProgress = round2(nat.scienceProgress - 14);
+      nat.commandPoints += 1;
+    }
+
+    // Keep countries cache reference harmlessly synced if needed
+    void countries;
+  }
+}
+
+function updateUnitSupply(simState, worldState) {
+  if (simState.units.length === 0) return;
+
+  const topo = getTopology(worldState);
+  const hexes = worldState?.hexes ?? [];
+  const grid = worldState?.grid;
+
+  const unitsByOwner = new Map();
+  for (const u of simState.units) {
+    if (!unitsByOwner.has(u.ownerIso3)) unitsByOwner.set(u.ownerIso3, []);
+    unitsByOwner.get(u.ownerIso3).push(u);
+  }
+
+  for (const [iso, units] of unitsByOwner.entries()) {
+    const domesticHexCount = simState.provinces[iso]?.hexIndices?.length ?? 0;
+    const visited = new Map(); // hexIdx -> hop distance
+    const queue = [];
+
+    for (let i = 0; i < hexes.length; i++) {
+      if (hexes[i].water) continue;
+      if (worldState.ownerByHex[i] !== iso) continue;
+      const blds = simState.builtByHex[i] ?? [];
+      const isSource =
+        Boolean(hexes[i].city_id) ||
+        Boolean(worldState.citiesByHex?.has(i)) ||
+        blds.includes("depot_port") ||
+        blds.includes("command_hq");
+      if (isSource) {
+        visited.set(i, 0);
+        queue.push(i);
+      }
+    }
+
+    let head = 0;
+    while (head < queue.length) {
+      const cur = queue[head++];
+      const dCur = visited.get(cur);
+      if (dCur >= 26) continue;
+
+      for (let d = 0; d < 6; d++) {
+        const nb = grid.neighbour(cur, d);
+        if (nb < 0 || visited.has(nb) || hexes[nb].water) continue;
+        const nbOwner = worldState.ownerByHex[nb];
+        if (nbOwner === iso || isFriendlyPact(simState, iso, nbOwner)) {
+          visited.set(nb, dCur + 1);
+          queue.push(nb);
+        }
+      }
+
+      // Sea-lane supply transfer from friendly ports/cities/coastal hubs
+      const lanes = topo?.seaLanesByHex.get(cur) ?? [];
+      for (const lane of lanes) {
+        if (!canChokepointPass(simState, lane.chokepoint, iso)) continue;
+        const toOwner = worldState.ownerByHex[lane.toIdx];
+        if (!visited.has(lane.toIdx) && (toOwner === iso || isFriendlyPact(simState, iso, toOwner))) {
+          visited.set(lane.toIdx, dCur + 1);
+          queue.push(lane.toIdx);
+        }
+      }
+
+      // Domestic archipelago ferrying (e.g., Indonesia/India islands) when large homeland is undisturbed
+      if (domesticHexCount >= 8) {
+        const curOrig = hexes[cur]?.original_iso3 ?? worldState.ownerByHex[cur];
+        if (curOrig === iso && worldState.ownerByHex[cur] === iso) {
+          const ring2 = grid.ring(cur, 2);
+          for (const nb of ring2) {
+            if (visited.has(nb) || hexes[nb].water) continue;
+            const nbOrig = hexes[nb]?.original_iso3 ?? worldState.ownerByHex[nb];
+            if (nbOrig === iso && worldState.ownerByHex[nb] === iso) {
+              visited.set(nb, dCur + 2);
+              queue.push(nb);
+            }
+          }
+        }
+      }
+    }
+
+    for (const u of units) {
+      let ok = visited.has(u.hexIdx);
+      if (!ok && u.type === "air_wing") {
+        // Air wings can ferry supplies within 2 hexes of a friendly supply network
+        for (const sHex of visited.keys()) {
+          if (grid.distance(u.hexIdx, sHex) <= 2) {
+            ok = true;
+            break;
+          }
+        }
+      }
+      u.supplied = ok;
+      if (ok) {
+        const provOrig = hexes[u.hexIdx]?.original_iso3 ?? worldState.ownerByHex[u.hexIdx];
+        const brownout = simState.provinces[provOrig]?.brownout;
+        u.readiness = round3(clamp(u.readiness + (brownout ? 0.04 : 0.09), 0.05, 1.0));
+        u.hp = round1(clamp(u.hp + 3, 1, 100));
+      } else {
+        u.readiness = round3(clamp(u.readiness - 0.14, 0.05, 1.0));
+        if (u.readiness < 0.25) {
+          u.hp = round1(Math.max(10, u.hp - 4));
+        }
+      }
+    }
+  }
+}
+
+function getEdgePassability(simState, worldState, unitOwner, unitType, curIdx, nextIdx, laneChokepoint = null) {
+  const hexes = worldState.hexes;
+  const nh = hexes[nextIdx];
+  if (!nh) return { ok: false, reason: "Invalid hex" };
+
+  // Chokepoint blockade check on explicit sea-lane OR chokepoint water hex
+  if (laneChokepoint && !canChokepointPass(simState, laneChokepoint, unitOwner)) {
+    return { ok: false, reason: `Route blocked by maritime chokepoint blockade (${laneChokepoint})` };
+  }
+  if (typeof nh.strategic_tag === "string" && nh.strategic_tag.startsWith("chokepoint:")) {
+    const cpName = nh.strategic_tag.slice("chokepoint:".length);
+    if (!canChokepointPass(simState, cpName, unitOwner)) {
+      return { ok: false, reason: `Route blocked by maritime chokepoint blockade (${cpName})` };
+    }
+  }
+
+  if (nh.water) {
+    if (unitType === "naval_amphib" || unitType === "air_wing") {
+      return { ok: true, cost: 1.0 };
+    }
+    return { ok: false, reason: "Ground units require Naval Amphibious or sea-lane transit" };
+  }
+
+  const nextOwner = worldState.ownerByHex[nextIdx];
+  const allowed = !nextOwner || nextOwner === unitOwner || isFriendlyPact(simState, unitOwner, nextOwner) || isAtWar(simState, unitOwner, nextOwner);
+  if (!allowed) {
+    return { ok: false, reason: `Cannot enter neutral territory (${nextOwner})` };
+  }
+
+  if (unitType === "air_wing") {
+    return { ok: true, cost: 1.0 };
+  }
+
+  const biomeMult = BIOME_MOVE_MULT[nh.biome] ?? 1.0;
+  const elevPenalty = (nh.elev_m ?? 0) >= 1600 ? 1.45 : (nh.elev_m ?? 0) >= 900 ? 1.2 : 1.0;
+  const riverPenalty = (nh.river_rank ?? 0) > 0 && !hexes[curIdx]?.water ? 1.22 : 1.0;
+  return { ok: true, cost: (1 / Math.max(0.4, biomeMult)) * elevPenalty * riverPenalty };
+}
+
+function findUnitPath(simState, worldState, unit, startIdx, goalIdx) {
+  const hexes = worldState.hexes;
+  const grid = worldState.grid;
+  const topo = getTopology(worldState);
+  if (startIdx === goalIdx) return { ok: true, path: [] };
+
+  const dist = new Map([[startIdx, 0]]);
+  const prev = new Map();
+  const pq = [[0, 0, startIdx]];
+  let blockedReason = null;
+
+  while (pq.length > 0) {
+    // Simple min-pop by f = g + h
+    let bestPos = 0;
+    for (let i = 1; i < pq.length; i++) {
+      if (pq[i][0] < pq[bestPos][0]) bestPos = i;
+    }
+    const [, gCur, cur] = pq.splice(bestPos, 1)[0];
+    if (cur === goalIdx) {
+      const path = [];
+      let trace = goalIdx;
+      while (trace !== startIdx) {
+        path.push(trace);
+        trace = prev.get(trace);
+      }
+      path.reverse();
+      return { ok: true, path };
+    }
+    if (gCur > (dist.get(cur) ?? Infinity)) continue;
+
+    // 1. Axial neighbors
+    for (let d = 0; d < 6; d++) {
+      const nb = grid.neighbour(cur, d);
+      if (nb < 0) continue;
+      const check = getEdgePassability(simState, worldState, unit.ownerIso3, unit.type, cur, nb, null);
+      if (!check.ok) {
+        if (check.reason?.includes("blockade")) blockedReason = check.reason;
+        continue;
+      }
+      const nd = gCur + check.cost;
+      if (nd < (dist.get(nb) ?? Infinity)) {
+        dist.set(nb, nd);
+        prev.set(nb, cur);
+        const hEst = grid.distance(nb, goalIdx) * 0.8;
+        pq.push([nd + hEst, nd, nb]);
+      }
+    }
+
+    // 2. Navigable sea-lanes (available to naval_amphib and air_wing)
+    if (unit.type === "naval_amphib" || unit.type === "air_wing") {
+      for (const lane of topo?.seaLanesByHex.get(cur) ?? []) {
+        const check = getEdgePassability(simState, worldState, unit.ownerIso3, unit.type, cur, lane.toIdx, lane.chokepoint);
+        if (!check.ok) {
+          if (check.reason?.includes("blockade")) blockedReason = check.reason;
+          continue;
+        }
+        const nd = gCur + 1.1;
+        if (nd < (dist.get(lane.toIdx) ?? Infinity)) {
+          dist.set(lane.toIdx, nd);
+          prev.set(lane.toIdx, cur);
+          pq.push([nd + grid.distance(lane.toIdx, goalIdx) * 0.5, nd, lane.toIdx]);
+        }
+      }
+    }
+  }
+
+  return {
+    ok: false,
+    reason: blockedReason ?? `No passable route from hex ${startIdx} to ${goalIdx}`,
+  };
+}
+
+function handleTotalCapitulation(simState, worldState, loserIso, winnerIso) {
+  const countries = worldState?.countries ?? {};
+  const prov = simState.provinces[loserIso];
+  if (!prov) return;
+
+  for (const idx of prov.hexIndices) {
+    worldState.ownerByHex[idx] = winnerIso;
+    simState.contestedHexes.delete(idx);
+  }
+  prov.ownerIso3 = winnerIso;
+  prov.integrationStage = "occupied";
+  prov.stability = 34;
+  prov.legitimacy = 32;
+  prov.resistance = 42;
+
+  if (simState.nations[winnerIso]) {
+    simState.nations[winnerIso].warAnnexations += 1;
+  }
+
+  // Clear diplomacy war flags & remove loser from active sovereign nations
+  if (simState.nations[loserIso]) {
+    for (const foe of simState.nations[loserIso].atWarWith) {
+      if (simState.nations[foe]) {
+        simState.nations[foe].atWarWith = simState.nations[foe].atWarWith.filter((w) => w !== loserIso);
+      }
+      if (simState.diplomacy[foe]?.[loserIso]) {
+        simState.diplomacy[foe][loserIso].pact = "none";
+      }
+    }
+    delete simState.nations[loserIso];
+  }
+
+  // Remove defeated units belonging to loserIso
+  simState.units = simState.units.filter((u) => u.ownerIso3 !== loserIso);
+
+  simState.history.push({
+    tickWeek: simState.tickWeek,
+    type: "capitulation",
+    iso3: loserIso,
+    winnerIso3: winnerIso,
+    summary: `${countries[loserIso]?.name ?? loserIso} capitulated to ${countries[winnerIso]?.name ?? winnerIso}.`,
+  });
+
+  worldState?.recolorWorld?.(worldState.ownerByHex);
+  simState.bordersDirty = true;
+}
+
+function resolveHexCombat(simState, worldState, attacker, targetHexIdx) {
+  const hexes = worldState.hexes;
+  const targetHex = hexes[targetHexIdx];
+  const defenderIso = worldState.ownerByHex[targetHexIdx];
+  const attackerNat = simState.nations[attacker.ownerIso3];
+  const defenderNat = simState.nations[defenderIso];
+
+  simState.contestedHexes.add(attacker.hexIdx);
+  simState.contestedHexes.add(targetHexIdx);
+
+  const attSpec = UNIT_CATALOG[attacker.type] ?? UNIT_CATALOG.infantry;
+  const precMult = hasUnlock(attackerNat, "precision_deterrence") ? 1.3 : 1.0;
+  const attPower = attSpec.strength * (0.25 + 0.75 * attacker.readiness) * (attacker.hp / 100) * precMult;
+
+  // Defender strength: stationed enemy units + terrain/city garrison
+  const defenders = simState.units.filter((u) => u.hexIdx === targetHexIdx && u.ownerIso3 === defenderIso);
+  let defUnitPower = 0;
+  for (const d of defenders) {
+    const ds = UNIT_CATALOG[d.type] ?? UNIT_CATALOG.infantry;
+    defUnitPower += ds.strength * (0.25 + 0.75 * d.readiness) * (d.hp / 100);
+  }
+  const blds = simState.builtByHex[targetHexIdx] ?? [];
+  const isCap = targetHex?.strategic_tag === "capital";
+  const isCity = Boolean(targetHex?.city_id) || Boolean(worldState.citiesByHex?.has(targetHexIdx));
+  const terrainDefMult =
+    (targetHex?.biome === "alpine" || targetHex?.biome === "highland" ? 1.3 : 1.0) *
+    ((targetHex?.river_rank ?? 0) > 0 ? 1.18 : 1.0);
+  const garrisonPower =
+    (11 + (isCity ? 8 : 0) + (isCap ? 10 : 0) + (blds.includes("command_hq") ? 10 : 0)) * terrainDefMult;
+  const totalDefPower = defUnitPower + garrisonPower;
+
+  // Apply realistic 25-45% infrastructure damage to contested hex (clamped cumulatively per battle)
+  const dmgReduction = hasUnlock(attackerNat, "precision_deterrence") ? 0.6 : 1.0;
+  const prevDmg = simState.warDamageByHex[targetHexIdx] ?? 0;
+  if (prevDmg < 0.25) {
+    const desiredTotalDmg = clamp(0.32 * dmgReduction + 0.06, 0.25, 0.45);
+    if (targetHex && typeof targetHex.infra_score === "number") {
+      const origScore = targetHex.infra_score / (1 - prevDmg || 1);
+      targetHex.infra_score = round1(Math.max(5, origScore * (1 - desiredTotalDmg)));
+    }
+    simState.warDamageByHex[targetHexIdx] = desiredTotalDmg;
+
+    // Degrade local province stability & power slightly from infrastructure destruction
+    const origProv = simState.provinces[targetHex?.original_iso3 ?? defenderIso];
+    if (origProv) {
+      origProv.stability = round1(clamp(origProv.stability - 4, 0, 100));
+      origProv.basePowerMw = round1(Math.max(50, origProv.basePowerMw * 0.96));
+    }
+  }
+
+  // Mutual unit attrition
+  const ratio = attPower / Math.max(1, totalDefPower);
+  const attLoss = clamp(Math.round(16 / Math.max(0.5, ratio)), 5, 32);
+  const defLoss = clamp(Math.round(22 * ratio), 8, 45);
+  attacker.hp = round1(Math.max(1, attacker.hp - attLoss));
+  attacker.readiness = round3(clamp(attacker.readiness - 0.08, 0.05, 1.0));
+
+  for (const d of defenders) {
+    d.hp = round1(d.hp - defLoss);
+    d.readiness = round3(clamp(d.readiness - 0.12, 0.05, 1.0));
+  }
+  simState.units = simState.units.filter((u) => u.hp > 0);
+
+  const remainingDefenders = simState.units.some((u) => u.hexIdx === targetHexIdx && u.ownerIso3 === defenderIso);
+  if (ratio >= 0.85 && !remainingDefenders) {
+    // Capture hex!
+    worldState.ownerByHex[targetHexIdx] = attacker.ownerIso3;
+    attacker.hexIdx = targetHexIdx;
+    attacker.progress = 0;
+    attacker.pathQueue.shift();
+    attacker.targetHexIdx = attacker.pathQueue[0] ?? targetHexIdx;
+
+    simState.metrics.warCaptures += 1;
+    if (attackerNat) {
+      const fxShieldMult = hasUnlock(attackerNat, "fx_shield") ? 0.5 : 1.0;
+      attackerNat.fxStress = round1(clamp(attackerNat.fxStress + 3.5 * fxShieldMult, 0, 100));
+      attackerNat.inflationPct = round2(clamp(attackerNat.inflationPct + 0.8 * fxShieldMult, 0.5, 120));
+    }
+    const origProv = simState.provinces[targetHex?.original_iso3 ?? defenderIso];
+    if (origProv) {
+      origProv.resistance = round1(clamp(origProv.resistance + 12, 0, 100));
+    }
+
+    worldState?.recolorWorld?.(worldState.ownerByHex);
+    simState.bordersDirty = true;
+
+    // Check total capitulation for defenderIso
+    if (defenderIso && simState.provinces[defenderIso]) {
+      const defProv = simState.provinces[defenderIso];
+      let remainingCount = 0;
+      for (const idx of defProv.hexIndices) {
+        if (worldState.ownerByHex[idx] === defenderIso) remainingCount++;
+      }
+      const capFell = worldState.ownerByHex[defProv.capitalHexIdx] !== defenderIso;
+      if (remainingCount === 0 || (capFell && remainingCount <= Math.floor(defProv.hexIndices.length * 0.2))) {
+        handleTotalCapitulation(simState, worldState, defenderIso, attacker.ownerIso3);
+      }
+    }
+  } else {
+    attacker.progress = 0.65; // Stalled in frontline battle
+  }
+}
+
+function updateUnitsAndCombat(simState, worldState) {
+  const hexes = worldState?.hexes ?? [];
+  const topo = getTopology(worldState);
+  simState.contestedHexes.clear();
+
+  for (const u of [...simState.units]) {
+    if (!simState.units.includes(u)) continue; // may have been destroyed during same tick
+    if (!Array.isArray(u.pathQueue) || u.pathQueue.length === 0) {
+      u.targetHexIdx = u.hexIdx;
+      u.progress = 0;
+      continue;
+    }
+
+    const nextIdx = u.pathQueue[0];
+    u.targetHexIdx = nextIdx;
+    const nh = hexes[nextIdx];
+    if (!nh) {
+      u.pathQueue = [];
+      u.progress = 0;
+      continue;
+    }
+
+    // Re-validate chokepoint or ceasefire/peace state mid-transit
+    const laneHit = (topo?.seaLanesByHex.get(u.hexIdx) ?? []).find((l) => l.toIdx === nextIdx);
+    if (laneHit?.chokepoint && !canChokepointPass(simState, laneHit.chokepoint, u.ownerIso3)) {
+      u.pathQueue = [];
+      u.targetHexIdx = u.hexIdx;
+      u.progress = 0;
+      continue;
+    }
+    if (typeof nh.strategic_tag === "string" && nh.strategic_tag.startsWith("chokepoint:")) {
+      const cpName = nh.strategic_tag.slice("chokepoint:".length);
+      if (!canChokepointPass(simState, cpName, u.ownerIso3)) {
+        u.pathQueue = [];
+        u.targetHexIdx = u.hexIdx;
+        u.progress = 0;
+        continue;
+      }
+    }
+    const nextOwner = worldState.ownerByHex[nextIdx];
+    if (!nh.water && nextOwner && nextOwner !== u.ownerIso3 && !isFriendlyPact(simState, u.ownerIso3, nextOwner) && !isAtWar(simState, u.ownerIso3, nextOwner)) {
+      u.pathQueue = [];
+      u.targetHexIdx = u.hexIdx;
+      u.progress = 0;
+      continue;
+    }
+
+    const spec = UNIT_CATALOG[u.type] ?? UNIT_CATALOG.infantry;
+    let speed = spec.speed;
+
+    if (u.type !== "air_wing" && !nh.water) {
+      let biomeMult = BIOME_MOVE_MULT[nh.biome] ?? 1.0;
+      if (u.type === "armor" && (nh.biome === "alpine" || nh.biome === "tropical_rainforest")) {
+        biomeMult *= 0.8;
+      }
+      const elevMult = (nh.elev_m ?? 0) >= 1600 ? 0.68 : (nh.elev_m ?? 0) >= 900 ? 0.84 : 1.0;
+      const riverMult = (nh.river_rank ?? 0) > 0 && !hexes[u.hexIdx]?.water ? 0.82 : 1.0;
+      speed *= biomeMult * elevMult * riverMult;
+    }
+
+    // Live Open-Meteo weather speed & attrition modifier
+    const origIso = nh.original_iso3 ?? nextOwner ?? hexes[u.hexIdx]?.original_iso3;
+    const liveW = simState.weatherByIso3?.[origIso];
+    const tempC = liveW?.temp_c ?? nh.temp_c ?? 22;
+    const precipMm = liveW?.precip_mm ?? 0;
+    if (tempC >= 40) {
+      speed *= 0.85;
+      u.hp = round1(Math.max(10, u.hp - 2.5));
+    }
+    if (precipMm >= 12) {
+      speed *= 0.8;
+      u.hp = round1(Math.max(10, u.hp - 1.5));
+    }
+
+    if (!u.supplied) speed *= 0.5;
+
+    u.progress = round3((u.progress ?? 0) + clamp(speed, 0.2, 2.5));
+    if (u.progress >= 1.0) {
+      if (!nh.water && nextOwner && nextOwner !== u.ownerIso3 && isAtWar(simState, u.ownerIso3, nextOwner)) {
+        resolveHexCombat(simState, worldState, u, nextIdx);
+      } else {
+        u.hexIdx = nextIdx;
+        u.progress = 0;
+        u.pathQueue.shift();
+        u.targetHexIdx = u.pathQueue[0] ?? nextIdx;
+      }
+    }
+  }
+}
+
+function updateAIAndDiplomacy(simState, worldState) {
+  const nationsList = Object.values(simState.nations);
+  const topo = getTopology(worldState);
+
+  // 1. Ceasefire countdown & affinity drift
+  for (const [isoA, row] of Object.entries(simState.diplomacy)) {
+    const natA = simState.nations[isoA];
+    const hasInterconnectPact = hasUnlock(natA, "interconnector_pact");
+    for (const [isoB, rel] of Object.entries(row)) {
+      if (rel.pact === "ceasefire" && rel.ceasefireWeeks > 0) {
+        rel.ceasefireWeeks -= 1;
+        if (rel.ceasefireWeeks <= 0) {
+          rel.pact = "none";
+        }
+      }
+      if (rel.pact === "trade") {
+        rel.affinity = round1(clamp(rel.affinity + 0.5, 0, 100));
+      } else if (rel.pact === "confederation") {
+        rel.affinity = round1(clamp(rel.affinity + 0.8, 0, 100));
+      } else if (rel.pact === "war") {
+        rel.warExhaustion = round1(rel.warExhaustion + 1.5);
+        rel.affinity = round1(clamp(rel.affinity - 2.0, 0, 100));
+      }
+      if (hasInterconnectPact && (topo?.landAdjProvs.get(isoA)?.has(isoB) || rel.pact === "trade")) {
+        rel.affinity = round1(clamp(rel.affinity + 1.5, 0, 100));
+      }
+    }
+  }
+
+  // 2. Multilateral sanctions coalitions against active aggressors
+  const activeAggressors = nationsList.filter((n) => n.atWarWith.length > 0 || n.warAnnexations > 0);
+  for (const aggr of activeAggressors) {
+    for (const nat of nationsList) {
+      if (nat.iso3 === aggr.iso3 || aggr.atWarWith.includes(nat.iso3)) continue;
+      const rel = simState.diplomacy[nat.iso3]?.[aggr.iso3];
+      const isAllyOfAggressor = rel && (rel.pact === "alliance" || rel.pact === "confederation" || rel.affinity >= 78);
+      if (!isAllyOfAggressor && !nat.sanctionsAgainst.includes(aggr.iso3)) {
+        if ((rel?.affinity ?? 50) < 62 || nat.doctrineId !== aggr.doctrineId) {
+          nat.sanctionsAgainst.push(aggr.iso3);
+        }
+      }
+    }
+  }
+
+  // 3. Staggered 89-nation AI infrastructure & defense decisions
+  const phase = simState.tickWeek % 4;
+  for (let i = 0; i < nationsList.length; i++) {
+    const nat = nationsList[i];
+    if (nat.iso3 === simState.playerIso3) continue;
+    if (i % 4 !== phase) continue;
+
+    const prov = simState.provinces[nat.iso3];
+    if (!prov || prov.hexIndices.length === 0) continue;
+
+    // AI invests in local power / water when stressed and treasury allows
+    if (prov.brownout && nat.treasuryB >= STRUCTURE_CATALOG.solar_wind.costB + 0.5) {
+      const targetHex = prov.hexIndices.find((idx) => worldState.ownerByHex[idx] === nat.iso3) ?? -1;
+      if (targetHex >= 0) {
+        buildStructureInternal(simState, worldState, nat.iso3, targetHex, "solar_wind");
+      }
+    } else if (prov.waterScore < 42 && nat.treasuryB >= STRUCTURE_CATALOG.desalination.costB + 0.8) {
+      const targetHex = prov.hexIndices.find((idx) => worldState.ownerByHex[idx] === nat.iso3) ?? -1;
+      if (targetHex >= 0) {
+        buildStructureInternal(simState, worldState, nat.iso3, targetHex, "desalination");
+      }
+    }
+
+    // If AI is at war, deploy defensive/counter-offensive force and advance idle units
+    if (nat.atWarWith.length > 0) {
+      const myUnits = simState.units.filter((u) => u.ownerIso3 === nat.iso3);
+      if (myUnits.length < Math.min(3, nat.forceCap) && nat.treasuryB >= UNIT_CATALOG.infantry.costB + 0.4) {
+        const spawnHex = prov.capitalHexIdx >= 0 && worldState.ownerByHex[prov.capitalHexIdx] === nat.iso3
+          ? prov.capitalHexIdx
+          : prov.hexIndices.find((idx) => worldState.ownerByHex[idx] === nat.iso3);
+        if (spawnHex !== undefined && spawnHex >= 0) {
+          deployTaskForce(simState, worldState, spawnHex, "infantry", { ownerIso3: nat.iso3 });
+        }
+      }
+      for (const u of myUnits) {
+        if (u.pathQueue.length === 0 && u.readiness >= 0.45) {
+          for (let d = 0; d < 6; d++) {
+            const nb = worldState.grid.neighbour(u.hexIdx, d);
+            if (nb >= 0 && !worldState.hexes[nb].water && nat.atWarWith.includes(worldState.ownerByHex[nb])) {
+              orderMoveUnit(simState, worldState, u.id, nb);
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+function checkVictoryDefeat(simState, worldState) {
+  if (simState.outcome && simState.outcome.sandboxContinued) return;
+
+  const playerIso = simState.playerIso3;
+  const origIso = simState.originalPlayerIso3;
+  const origProv = simState.provinces[origIso];
+  const playerNat = simState.nations[playerIso];
+
+  // Defeat checks
+  const capHex = origProv?.capitalHexIdx ?? -1;
+  const capLost = capHex >= 0 && worldState?.ownerByHex?.[capHex] !== playerIso;
+  let playerHexCount = 0;
+  const ownedProvs = [];
+  for (const prov of Object.values(simState.provinces)) {
+    if (prov.ownerIso3 === playerIso) ownedProvs.push(prov);
+    for (const idx of prov.hexIndices) {
+      if (worldState?.ownerByHex?.[idx] === playerIso) playerHexCount++;
+    }
+  }
+
+  const playerLegitimacy = origProv?.legitimacy ?? 0;
+  if (capLost || playerHexCount === 0 || !playerNat || playerLegitimacy <= 0) {
+    simState.outcome = {
+      status: "defeat",
+      reason: capLost
+        ? "Your original national capital has fallen."
+        : "National public legitimacy collapsed to 0%.",
+      tickWeek: simState.tickWeek,
+      sandboxContinued: false,
+    };
+    return;
+  }
+
+  if (simState.outcome) return;
+
+  // Victory checks
+  const totalLandHexes = (worldState?.hexes ?? []).filter((h) => !h.water && h.original_iso3).length || 1;
+  const allPowered = ownedProvs.length > 0 && ownedProvs.every((p) => !p.brownout && p.waterScore >= 55);
+  const avgLegit = ownedProvs.reduce((s, p) => s + p.legitimacy, 0) / Math.max(1, ownedProvs.length);
+  const gdpGrowth = (ownedProvs.reduce((s, p) => s + p.gdp, 0) / 1e9) / Math.max(0.1, simState.metrics.playerInitialGdpB) - 1;
+
+  if (ownedProvs.length >= 5 && avgLegit >= 60) {
+    simState.outcome = {
+      status: "victory",
+      milestone: "Regional Federation",
+      reason: `Unified ${ownedProvs.length} constituent provinces under sovereign constitutional legitimacy (${Math.round(avgLegit)}%).`,
+      tickWeek: simState.tickWeek,
+      sandboxContinued: false,
+    };
+  } else if (simState.tickWeek >= 52 && allPowered && avgLegit >= 80 && gdpGrowth >= 0.15) {
+    simState.outcome = {
+      status: "victory",
+      milestone: "Grid & HDI Mastery",
+      reason: "Achieved sustained 100% grid reliability, water security, and prosperity growth.",
+      tickWeek: simState.tickWeek,
+      sandboxContinued: false,
+    };
+  } else if ((ownedProvs.length >= 5 && playerHexCount / totalLandHexes >= 0.35) || ownedProvs.length >= 12) {
+    simState.outcome = {
+      status: "victory",
+      milestone: "Strategic Hegemony",
+      reason: "Established commanding continental and maritime strategic leadership.",
+      tickWeek: simState.tickWeek,
+      sandboxContinued: false,
+    };
+  }
+}
+
+function advanceOneWeek(simState, worldState) {
+  simState.tickWeek += 1;
+  updatePowerGrids(simState, worldState, true);
+  updateChokepoints(simState, worldState, true);
+  updateUnitSupply(simState, worldState);
+  updateUnitsAndCombat(simState, worldState);
+  updateProvincesAndEconomy(simState, worldState);
+  updateAIAndDiplomacy(simState, worldState);
+  checkVictoryDefeat(simState, worldState);
+}
+
+/**
+ * Advance simulation by dtSeconds scaled by simState.speed (0 = paused; 1x/2x/4x).
+ */
+export function stepSimulation(simState, worldState, dtSeconds = 1.0) {
+  if (!simState || simState.speed === 0) return simState;
+  if (simState.outcome && !simState.outcome.sandboxContinued) return simState;
+
+  const dt = Math.max(0, Number(dtSeconds) || 0);
+  simState.tickAccumulator += dt * simState.speed;
+
+  let steps = 0;
+  const maxStepsPerCall = 52;
+  while (simState.tickAccumulator >= 1.0 - 1e-9 && steps < maxStepsPerCall) {
+    simState.tickAccumulator = Math.max(0, simState.tickAccumulator - 1.0);
+    advanceOneWeek(simState, worldState);
+    steps++;
+    if (simState.outcome && !simState.outcome.sandboxContinued) {
+      simState.tickAccumulator = 0;
+      break;
+    }
+  }
+  return simState;
+}
+
+function buildStructureInternal(simState, worldState, actorIso, hexIdx, kind) {
+  const spec = STRUCTURE_CATALOG[kind];
+  if (!spec) return { ok: false, reason: `Unknown structure kind: ${kind}` };
+
+  const nation = simState.nations[actorIso];
+  if (!nation) return { ok: false, reason: `Nation ${actorIso} is not sovereign` };
+  if (hexIdx < 0 || hexIdx >= (worldState?.hexes?.length ?? 0)) {
+    return { ok: false, reason: `Invalid hex index: ${hexIdx}` };
+  }
+
+  const hex = worldState.hexes[hexIdx];
+  if (hex.water) return { ok: false, reason: "Cannot construct land structure on water hex" };
+  if (worldState.ownerByHex[hexIdx] !== actorIso) {
+    return { ok: false, reason: `Hex ${hexIdx} is owned by ${worldState.ownerByHex[hexIdx]}, not ${actorIso}` };
+  }
+  if (nation.treasuryB < spec.costB) {
+    return { ok: false, reason: `Insufficient Treasury ($${nation.treasuryB.toFixed(2)}B < $${spec.costB.toFixed(2)}B)` };
+  }
+
+  nation.treasuryB = round2(nation.treasuryB - spec.costB);
+  if (!simState.builtByHex[hexIdx]) simState.builtByHex[hexIdx] = [];
+  simState.builtByHex[hexIdx].push(kind);
+
+  const origIso = hex.original_iso3 ?? actorIso;
+  const prov = simState.provinces[origIso];
+  if (prov) {
+    prov.buildings[hexIdx] = simState.builtByHex[hexIdx];
+    if (spec.interconnectorMw > 0) {
+      prov.interconnectorCapMW = round1(prov.interconnectorCapMW + spec.interconnectorMw);
+      // Boost affinity with adjacent/sea-linked neighbors when building cross-border grid ties
+      const topo = getTopology(worldState);
+      for (const peer of topo?.landAdjProvs.get(origIso) ?? []) {
+        if (simState.diplomacy[actorIso]?.[peer]) {
+          simState.diplomacy[actorIso][peer].affinity = round1(clamp(simState.diplomacy[actorIso][peer].affinity + 8, 0, 100));
+        }
+      }
+      for (const edge of topo?.seaAdjProvs.get(origIso) ?? []) {
+        if (simState.diplomacy[actorIso]?.[edge.peer]) {
+          simState.diplomacy[actorIso][edge.peer].affinity = round1(clamp(simState.diplomacy[actorIso][edge.peer].affinity + 6, 0, 100));
+        }
+      }
+    }
+    if (spec.waterDelta !== 0) {
+      prov.waterScore = round1(clamp(prov.waterScore + spec.waterDelta, 0, 100));
+    }
+  }
+
+  if (spec.forceCapDelta > 0) {
+    nation.forceCap += spec.forceCapDelta;
+  }
+  if (typeof hex.infra_score === "number") {
+    hex.infra_score = round1(clamp(hex.infra_score + spec.infraBoost, 0, 100));
+  }
+  simState.bordersDirty = true;
+
+  return { ok: true, kind, hexIdx };
+}
+
+/**
+ * Construct a structure on an owned hex.
+ */
+export function buildStructure(simState, worldState, hexIdx, kind) {
+  return buildStructureInternal(simState, worldState, simState.playerIso3, hexIdx, kind);
+}
+
+/**
+ * Deploy a military Task Force onto an owned hex.
+ */
+export function deployTaskForce(simState, worldState, hexIdx, unitType, options = {}) {
+  const spec = UNIT_CATALOG[unitType];
+  if (!spec) return { ok: false, reason: `Unknown unit type: ${unitType}` };
+
+  const ownerIso = options.ownerIso3 ?? simState.playerIso3;
+  const nation = simState.nations[ownerIso];
+  if (!nation) return { ok: false, reason: `Nation ${ownerIso} is not sovereign` };
+  if (hexIdx < 0 || hexIdx >= (worldState?.hexes?.length ?? 0)) {
+    return { ok: false, reason: `Invalid hex index: ${hexIdx}` };
+  }
+
+  const hex = worldState.hexes[hexIdx];
+  if (hex.water) return { ok: false, reason: "Task forces must deploy on an owned land/port hex" };
+  if (worldState.ownerByHex[hexIdx] !== ownerIso) {
+    return { ok: false, reason: `Hex ${hexIdx} is not controlled by ${ownerIso}` };
+  }
+
+  const activeCount = simState.units.filter((u) => u.ownerIso3 === ownerIso).length;
+  if (activeCount >= nation.forceCap) {
+    return { ok: false, reason: `Force cap reached (${activeCount}/${nation.forceCap}); build Command HQ or Depot` };
+  }
+  if (nation.treasuryB < spec.costB) {
+    return { ok: false, reason: `Insufficient Treasury ($${nation.treasuryB.toFixed(2)}B < $${spec.costB.toFixed(2)}B)` };
+  }
+
+  nation.treasuryB = round2(nation.treasuryB - spec.costB);
+  const unit = {
+    id: `tf_${ownerIso}_${simState.nextUnitSeq++}`,
+    ownerIso3: ownerIso,
+    type: unitType,
+    hexIdx,
+    targetHexIdx: hexIdx,
+    progress: 0,
+    readiness: 1.0,
+    hp: 100,
+    supplied: true,
+    pathQueue: [],
+  };
+  simState.units.push(unit);
+  return { ok: true, unit };
+}
+
+/**
+ * Order a deployed unit to route hex-by-hex toward targetHexIdx.
+ */
+export function orderMoveUnit(simState, worldState, unitId, targetHexIdx) {
+  const unit = simState.units.find((u) => u.id === unitId);
+  if (!unit) return { ok: false, reason: `Unit ${unitId} not found` };
+  if (targetHexIdx < 0 || targetHexIdx >= (worldState?.hexes?.length ?? 0)) {
+    return { ok: false, reason: `Invalid target hex ${targetHexIdx}` };
+  }
+  if (unit.hexIdx === targetHexIdx) {
+    unit.pathQueue = [];
+    unit.targetHexIdx = targetHexIdx;
+    unit.progress = 0;
+    return { ok: true, path: [] };
+  }
+
+  const route = findUnitPath(simState, worldState, unit, unit.hexIdx, targetHexIdx);
+  if (!route.ok) return { ok: false, reason: route.reason };
+
+  unit.pathQueue = route.path;
+  unit.targetHexIdx = route.path[0] ?? unit.hexIdx;
+  unit.progress = 0;
+  return { ok: true, path: route.path };
+}
+
+function transferProvincePeacefully(simState, worldState, targetIso, buyerIso, stage) {
+  const prov = simState.provinces[targetIso];
+  if (!prov) return;
+
+  for (const idx of prov.hexIndices) {
+    worldState.ownerByHex[idx] = buyerIso;
+    simState.contestedHexes.delete(idx);
+  }
+  prov.ownerIso3 = buyerIso;
+  prov.integrationStage = stage;
+  prov.resistance = Math.min(prov.resistance, 5);
+  prov.stability = Math.max(prov.stability, stage === "stabilization" ? 62 : 76);
+  prov.legitimacy = Math.max(prov.legitimacy, stage === "stabilization" ? 64 : 76);
+
+  const buyerNat = simState.nations[buyerIso];
+  const targetNat = simState.nations[targetIso];
+  if (buyerNat && targetNat) {
+    buyerNat.treasuryB = round2(buyerNat.treasuryB + targetNat.treasuryB * 0.5);
+    buyerNat.forceCap += Math.max(1, Math.floor(targetNat.forceCap * 0.4));
+    buyerNat.commandPoints += 1;
+  }
+
+  for (const u of simState.units) {
+    if (u.ownerIso3 === targetIso) {
+      u.ownerIso3 = buyerIso;
+      u.pathQueue = [];
+    }
+  }
+
+  delete simState.nations[targetIso];
+  simState.peacefulUnions += 1;
+
+  if (simState.provinces[buyerIso]) {
+    simState.provinces[buyerIso].legitimacy = round1(clamp(simState.provinces[buyerIso].legitimacy + 6, 0, 100));
+  }
+
+  simState.history.push({
+    tickWeek: simState.tickWeek,
+    type: stage,
+    iso3: targetIso,
+    byIso3: buyerIso,
+    summary: `${targetIso} joined ${buyerIso} via ${stage} (0% infrastructure damage).`,
+  });
+
+  worldState?.recolorWorld?.(worldState.ownerByHex);
+  simState.bordersDirty = true;
+}
+
+/**
+ * Execute one of the 4 unification / conflict pathways against targetIso3:
+ * "referendum" | "confederation" | "stabilize" | "war" | "ceasefire"
+ */
+export function attemptUnification(simState, worldState, targetIso3, path) {
+  const playerIso = simState.playerIso3;
+  if (!targetIso3 || targetIso3 === playerIso) {
+    return { ok: false, reason: "Invalid target country" };
+  }
+
+  const targetProv = simState.provinces[targetIso3];
+  const playerProv = simState.provinces[playerIso];
+  const playerNat = simState.nations[playerIso];
+  const targetNat = simState.nations[targetIso3];
+
+  if (!targetProv || !playerProv || !playerNat) {
+    return { ok: false, reason: "Unknown province or sovereign state" };
+  }
+
+  const rel = simState.diplomacy[playerIso]?.[targetIso3];
+  const revRel = simState.diplomacy[targetIso3]?.[playerIso];
+  if (!rel || !revRel) return { ok: false, reason: "No diplomatic channel" };
+
+  const affDiscount = hasUnlock(playerNat, "union_charter") ? 15 : 0;
+
+  if (path === "referendum") {
+    if (!targetNat || targetProv.ownerIso3 !== targetIso3) {
+      return { ok: false, reason: `${targetIso3} is no longer independent` };
+    }
+    if (rel.pact === "war") return { ok: false, reason: "Cannot hold Popular Referendum while at war" };
+    const reqAff = 70 - affDiscount;
+    const reqLegit = 55;
+    if (rel.affinity < reqAff || playerProv.legitimacy < reqLegit) {
+      return {
+        ok: false,
+        reason: `Requires Affinity >= ${reqAff}% (currently ${Math.round(rel.affinity)}%) and Legitimacy >= ${reqLegit}%`,
+      };
+    }
+    rel.pact = "alliance";
+    revRel.pact = "alliance";
+    transferProvincePeacefully(simState, worldState, targetIso3, playerIso, "full_union");
+    return { ok: true, stage: "full_union", damagePct: 0 };
+  }
+
+  if (path === "confederation") {
+    if (!targetNat || targetProv.ownerIso3 !== targetIso3) {
+      return { ok: false, reason: `${targetIso3} is no longer independent` };
+    }
+    if (rel.pact === "war") return { ok: false, reason: "Cannot confederate while at war" };
+
+    // Check if player or target has built an interconnector
+    const hasInterconnector =
+      playerProv.hexIndices.some((idx) => (simState.builtByHex[idx] ?? []).includes("interconnector")) ||
+      targetProv.hexIndices.some((idx) => (simState.builtByHex[idx] ?? []).includes("interconnector"));
+
+    if (rel.pact === "none" || rel.pact === "ceasefire") {
+      const req = 40 - affDiscount;
+      if (rel.affinity < req) {
+        return { ok: false, reason: `Requires Affinity >= ${req}% for Trade Pact` };
+      }
+      rel.pact = "trade";
+      revRel.pact = "trade";
+      rel.ceasefireWeeks = 0;
+      revRel.ceasefireWeeks = 0;
+      rel.affinity = round1(clamp(rel.affinity + 10, 0, 100));
+      revRel.affinity = rel.affinity;
+      return { ok: true, stage: "trade" };
+    }
+
+    if (rel.pact === "trade" || rel.pact === "alliance") {
+      const req = (hasInterconnector ? 48 : 58) - affDiscount;
+      if (rel.affinity < req) {
+        return { ok: false, reason: `Requires Affinity >= ${req}% (or Grid Interconnector) for Confederation` };
+      }
+      rel.pact = "confederation";
+      revRel.pact = "confederation";
+      targetProv.integrationStage = "confederation";
+      rel.affinity = round1(clamp(rel.affinity + 12, 0, 100));
+      revRel.affinity = rel.affinity;
+      return { ok: true, stage: "confederation" };
+    }
+
+    if (rel.pact === "confederation") {
+      const req = (hasInterconnector ? 64 : 74) - affDiscount;
+      if (rel.affinity < req) {
+        return { ok: false, reason: `Requires Affinity >= ${req}% to finalize Full Union` };
+      }
+      transferProvincePeacefully(simState, worldState, targetIso3, playerIso, "full_union");
+      return { ok: true, stage: "full_union", damagePct: 0 };
+    }
+  }
+
+  if (path === "stabilize") {
+    if (!targetNat || targetProv.ownerIso3 !== targetIso3) {
+      return { ok: false, reason: `${targetIso3} is no longer independent` };
+    }
+    const airliftBonus = hasUnlock(playerNat, "humanitarian_airlift") ? 15 : 0;
+    const isFragile =
+      targetProv.stability < 50 + airliftBonus ||
+      targetProv.brownout ||
+      targetProv.waterScore < 45 ||
+      simState.activeHazards.some((hz) => hz.iso3 === targetIso3);
+    if (!isFragile) {
+      return { ok: false, reason: `${targetIso3} is stable and does not qualify for Crisis Stabilization` };
+    }
+    const aidCostB = round2(clamp((targetProv.gdp / 1e9) * 0.03, 0.5, 4.0));
+    if (playerNat.treasuryB < aidCostB) {
+      return { ok: false, reason: `Insufficient Treasury ($${aidCostB}B needed for stabilization package)` };
+    }
+
+    playerNat.treasuryB = round2(playerNat.treasuryB - aidCostB);
+    targetProv.stability = round1(clamp(targetProv.stability + 22, 0, 100));
+    targetProv.legitimacy = round1(clamp(targetProv.legitimacy + 16, 0, 100));
+    targetProv.resistance = round1(clamp(targetProv.resistance - 20, 0, 100));
+    rel.affinity = round1(clamp(rel.affinity + 18, 0, 100));
+    revRel.affinity = rel.affinity;
+
+    if (rel.affinity >= 62 || targetProv.stability - 22 < 38) {
+      rel.pact = "confederation";
+      revRel.pact = "confederation";
+      transferProvincePeacefully(simState, worldState, targetIso3, playerIso, "stabilization");
+      return { ok: true, stage: "stabilization", damagePct: 0 };
+    }
+    rel.pact = "alliance";
+    revRel.pact = "alliance";
+    return { ok: true, stage: "aid_compact" };
+  }
+
+  if (path === "war") {
+    if (!targetNat || targetProv.ownerIso3 !== targetIso3) {
+      return { ok: false, reason: `${targetIso3} cannot be targeted directly` };
+    }
+    if (rel.pact === "war") return { ok: false, reason: `Already at war with ${targetIso3}` };
+
+    rel.pact = "war";
+    revRel.pact = "war";
+    rel.ceasefireWeeks = 0;
+    revRel.ceasefireWeeks = 0;
+    rel.affinity = 0;
+    revRel.affinity = 0;
+
+    if (!playerNat.atWarWith.includes(targetIso3)) playerNat.atWarWith.push(targetIso3);
+    if (!targetNat.atWarWith.includes(playerIso)) targetNat.atWarWith.push(playerIso);
+
+    const fxShieldMult = hasUnlock(playerNat, "fx_shield") ? 0.5 : 1.0;
+    playerNat.fxStress = round1(clamp(playerNat.fxStress + 8 * fxShieldMult, 0, 100));
+    playerNat.inflationPct = round2(clamp(playerNat.inflationPct + 1.6 * fxShieldMult, 0.5, 120));
+    playerProv.legitimacy = round1(clamp(playerProv.legitimacy - 6, 0, 100));
+    simState.metrics.warsDeclared += 1;
+
+    // Regional diplomatic backlash & immediate sanctions coalitions
+    for (const nat of Object.values(simState.nations)) {
+      if (nat.iso3 === playerIso || nat.iso3 === targetIso3) continue;
+      const nRel = simState.diplomacy[nat.iso3]?.[playerIso];
+      if (nRel) {
+        nRel.affinity = round1(clamp(nRel.affinity - 12, 0, 100));
+        if (nRel.affinity < 65 && !nat.sanctionsAgainst.includes(playerIso)) {
+          nat.sanctionsAgainst.push(playerIso);
+        }
+      }
+    }
+    updateChokepoints(simState, worldState, false);
+
+    simState.history.push({
+      tickWeek: simState.tickWeek,
+      type: "war",
+      iso3: targetIso3,
+      byIso3: playerIso,
+      summary: `${playerIso} declared military campaign against ${targetIso3}.`,
+    });
+    return { ok: true, stage: "war" };
+  }
+
+  if (path === "ceasefire") {
+    if (rel.pact !== "war" && !playerNat.atWarWith.includes(targetIso3)) {
+      return { ok: false, reason: `Not currently at war with ${targetIso3}` };
+    }
+    rel.pact = "ceasefire";
+    revRel.pact = "ceasefire";
+    rel.ceasefireWeeks = 12;
+    revRel.ceasefireWeeks = 12;
+
+    playerNat.atWarWith = playerNat.atWarWith.filter((w) => w !== targetIso3);
+    if (targetNat) targetNat.atWarWith = targetNat.atWarWith.filter((w) => w !== playerIso);
+
+    // Halt active combat queues targeting each other's hexes while preserving partial border gains
+    for (const u of simState.units) {
+      if ((u.ownerIso3 === playerIso || u.ownerIso3 === targetIso3) && u.pathQueue.length > 0) {
+        const dest = u.pathQueue[u.pathQueue.length - 1];
+        const destOwner = worldState?.ownerByHex?.[dest];
+        if (destOwner === playerIso || destOwner === targetIso3) {
+          u.pathQueue = [];
+          u.targetHexIdx = u.hexIdx;
+          u.progress = 0;
+        }
+      }
+    }
+    simState.contestedHexes.clear();
+    updateChokepoints(simState, worldState, false);
+
+    simState.history.push({
+      tickWeek: simState.tickWeek,
+      type: "ceasefire",
+      iso3: targetIso3,
+      byIso3: playerIso,
+      summary: `Negotiated 12-week ceasefire between ${playerIso} and ${targetIso3}, preserving frontline borders.`,
+    });
+    return { ok: true, stage: "ceasefire" };
+  }
+
+  return { ok: false, reason: `Unknown unification path: ${path}` };
+}
+
+/**
+ * Toggle maritime blockade on one of the 8 strategic chokepoints.
+ */
+export function setChokepointBlockade(simState, chokepointId, active, actorIso3 = null) {
+  const cp =
+    simState.chokepoints?.[chokepointId] ??
+    Object.values(simState.chokepoints ?? {}).find(
+      (c) => c.name?.toLowerCase() === String(chokepointId).toLowerCase() || c.id === chokepointId
+    );
+  if (!cp) return { ok: false, reason: `Unknown chokepoint: ${chokepointId}` };
+
+  const actor = actorIso3 ?? simState.playerIso3;
+  cp.blockaded = Boolean(active);
+  if (cp.blockaded) {
+    cp.blockadedBy = actor;
+    cp.tollActive = false;
+    cp.tollRevenueB = 0;
+  } else {
+    cp.blockadedBy = null;
+    cp.tollActive = true;
+    cp.tollRevenueB = round3((cp.tollBase / 35) * 0.14);
+  }
+  updateChokepoints(simState, null, false);
+  return { ok: true, chokepoint: cp };
+}
+
+/**
+ * Unlock a 3-tier General Doctrine Promotion using Command Points.
+ */
+export function unlockPromotion(simState, powerId) {
+  const spec = PROMOTION_CATALOG[powerId];
+  if (!spec) return { ok: false, reason: `Unknown promotion: ${powerId}` };
+
+  const nation = simState.nations[simState.playerIso3];
+  if (!nation) return { ok: false, reason: "Player nation not sovereign" };
+  if (nation.unlockedPowers.includes(powerId)) {
+    return { ok: false, reason: `${spec.name} already unlocked` };
+  }
+
+  if (spec.tier > 1) {
+    const hasPrevTier = nation.unlockedPowers.some((id) => PROMOTION_CATALOG[id]?.tier === spec.tier - 1);
+    if (!hasPrevTier) {
+      return { ok: false, reason: `Requires at least one Tier ${spec.tier - 1} promotion first` };
+    }
+  }
+
+  if (nation.commandPoints < spec.costCp) {
+    return { ok: false, reason: `Requires ${spec.costCp} Command Points (have ${nation.commandPoints})` };
+  }
+
+  nation.commandPoints -= spec.costCp;
+  nation.unlockedPowers.push(powerId);
+  return { ok: true, powerId, tier: spec.tier };
+}
+
+/**
+ * Resolve a queued Crisis Decision Card with policy option `choiceIdx`.
+ */
+export function resolveCrisis(simState, crisisId, choiceIdx = 0) {
+  const idx = simState.pendingCrises.findIndex((c) => c.id === crisisId);
+  if (idx < 0) return { ok: false, summary: `Crisis ${crisisId} not found` };
+
+  const crisis = simState.pendingCrises[idx];
+  const choice = crisis.choices[choiceIdx] ?? crisis.choices[0];
+  if (!choice) return { ok: false, summary: "Invalid crisis choice" };
+
+  const targetIso = crisis.iso3 ?? simState.playerIso3;
+  const prov = simState.provinces[targetIso];
+  const playerNat = simState.nations[simState.playerIso3];
+  const ownerNat = simState.nations[prov?.ownerIso3 ?? targetIso] ?? playerNat;
+
+  if (choice.costB && playerNat && playerNat.treasuryB < choice.costB) {
+    return { ok: false, summary: `Insufficient Treasury ($${choice.costB}B needed)` };
+  }
+  if (choice.costB && playerNat) {
+    playerNat.treasuryB = round2(playerNat.treasuryB - choice.costB);
+  }
+  if (prov) {
+    prov.stability = round1(clamp(prov.stability + (choice.stabilityDelta ?? 0), 0, 100));
+    prov.legitimacy = round1(clamp(prov.legitimacy + (choice.legitimacyDelta ?? 0), 0, 100));
+    prov.waterScore = round1(clamp(prov.waterScore + (choice.waterDelta ?? 0), 0, 100));
+  }
+  if (ownerNat && choice.fxDelta) {
+    ownerNat.fxStress = round1(clamp(ownerNat.fxStress + choice.fxDelta, 0, 100));
+  }
+  if (choice.affinityDelta && targetIso !== simState.playerIso3 && simState.diplomacy[simState.playerIso3]?.[targetIso]) {
+    simState.diplomacy[simState.playerIso3][targetIso].affinity = round1(
+      clamp(simState.diplomacy[simState.playerIso3][targetIso].affinity + choice.affinityDelta, 0, 100)
+    );
+  }
+
+  simState.pendingCrises.splice(idx, 1);
+  simState.resolvedCrises.push({ id: crisis.id, title: crisis.title, choiceLabel: choice.label, tickWeek: simState.tickWeek });
+  simState.history.push({
+    tickWeek: simState.tickWeek,
+    type: "crisis_resolved",
+    iso3: targetIso,
+    summary: `${crisis.title}: ${choice.label}`,
+  });
+
+  return { ok: true, summary: `${choice.label} executed for ${targetIso}` };
+}
+
+function makeCrisisCard(simState, idHash, title, iso3, source, topic, severity, url = null) {
+  const isPlayer = simState.provinces[iso3]?.ownerIso3 === simState.playerIso3 || iso3 === simState.playerIso3;
+  return {
+    id: `crisis_${idHash}`,
+    idHash,
+    title,
+    iso3,
+    source,
+    topic,
+    severity,
+    url,
+    tickWeek: simState.tickWeek,
+    choices: isPlayer
+      ? [
+          { label: "Emergency Stabilization & Grid Diversion ($0.4B)", costB: 0.4, stabilityDelta: 6, legitimacyDelta: 4, fxDelta: -2 },
+          { label: "Central Bank FX Buffer Intervention ($0.3B)", costB: 0.3, stabilityDelta: 2, fxDelta: -6 },
+          { label: "Local Municipal Containment (No Spend)", costB: 0, stabilityDelta: -2, legitimacyDelta: -2, fxDelta: 2 },
+        ]
+      : [
+          { label: "Dispatch Humanitarian Aid Corridor ($0.3B)", costB: 0.3, stabilityDelta: 7, affinityDelta: 10 },
+          { label: "Issue Diplomatic Briefing Only", costB: 0, stabilityDelta: 0, affinityDelta: 2 },
+        ],
+  };
+}
+
+/**
+ * Ingest live telemetry overlay safely without mutating Treasury, builtByHex, or borders.
+ * Deduplicates EONET/USGS/RSS items by id_hash/id and enforces per-country cooldowns.
+ */
+export function ingestLiveOverlay(simState, worldState, overlay, opts = {}) {
+  if (!overlay) return simState;
+  const queueCrises = opts.queueInitialCrises !== false;
+
+  worldState?.updateLiveOverlay?.(overlay);
+  simState.liveOverlay = overlay;
+  if (overlay.weather_by_iso3) {
+    simState.weatherByIso3 = { ...overlay.weather_by_iso3 };
+  }
+  if (overlay.fx_rates) {
+    simState.fxRates = {
+      base: overlay.fx_rates.base ?? "USD",
+      updated_at: overlay.fx_rates.updated_at ?? overlay.synced_at ?? null,
+      rates: { ...(overlay.fx_rates.rates ?? {}) },
+    };
+  }
+
+  // Replace current visual hazards snapshot cleanly (never duplicates on re-sync)
+  simState.activeHazards = (overlay.hazards ?? []).map((hz) => ({
+    id: hz.id ?? hz.id_hash ?? `${hz.source}:${hz.title}`,
+    title: hz.title,
+    lat: hz.lat,
+    lon: hz.lon,
+    iso3: hz.matched_iso3 ?? hz.iso3 ?? null,
+    source: hz.source ?? "Hazard",
+    magnitude: hz.magnitude ?? hz.severity ?? 4.5,
+    severity: hz.magnitude ?? hz.severity ?? 4.5,
+    url: hz.url ?? null,
+  }));
+
+  simState.newsFeed = (overlay.news ?? []).slice(0, 60);
+
+  if (!queueCrises) {
+    // Seed hashes only on initial baseline load if queueInitialCrises === false
+    for (const hz of overlay.hazards ?? []) {
+      const h = String(hz.id_hash ?? hz.id ?? `${hz.source}:${hz.title}`);
+      simState.seenEventHashes.add(h);
+    }
+    for (const item of overlay.news ?? []) {
+      const h = String(item.id_hash ?? item.id ?? `${item.outlet}:${item.title}`);
+      simState.seenEventHashes.add(h);
+    }
+    return simState;
+  }
+
+  const candidates = [];
+  for (const hz of overlay.hazards ?? []) {
+    const hash = String(hz.id_hash ?? hz.id ?? `${hz.source}:${hz.title}`);
+    const iso = hz.matched_iso3 ?? hz.iso3 ?? null;
+    const mag = Number(hz.magnitude ?? hz.severity ?? 4.5);
+    if (iso && simState.provinces[iso] && (mag >= 4.8 || hz.source === "EONET")) {
+      candidates.push({ hash, title: hz.title, iso3: iso, source: hz.source ?? "USGS/EONET", topic: hz.category ?? "hazard", severity: mag, url: hz.url ?? null });
+    }
+  }
+  for (const item of overlay.news ?? []) {
+    const hash = String(item.id_hash ?? item.id ?? `${item.outlet}:${item.title}`);
+    const sev = Number(item.severity ?? 1);
+    const matched = Array.isArray(item.matched_iso3) ? item.matched_iso3 : (item.matched_iso3 ? [item.matched_iso3] : []);
+    const iso = matched.includes(simState.playerIso3) ? simState.playerIso3 : matched.find((x) => simState.provinces[x]);
+    if (iso && sev >= 2) {
+      candidates.push({ hash, title: item.title, iso3: iso, source: item.outlet ?? "RSS", topic: item.topic ?? "news", severity: sev, url: item.url ?? null });
+    }
+  }
+
+  for (const ev of candidates) {
+    if (simState.seenEventHashes.has(ev.hash)) continue;
+    simState.seenEventHashes.add(ev.hash);
+
+    const cooldownUntil = simState.crisisCooldowns[ev.iso3] ?? -1;
+    if (simState.tickWeek < cooldownUntil) continue;
+
+    simState.crisisCooldowns[ev.iso3] = simState.tickWeek + 4;
+    if (simState.pendingCrises.length < 8) {
+      simState.pendingCrises.push(makeCrisisCard(simState, ev.hash, ev.title, ev.iso3, ev.source, ev.topic, ev.severity, ev.url));
+    }
+
+    // Apply at most one bounded stability shock when Live Crisis Shocks are enabled
+    if (simState.liveCrisisShocks) {
+      const prov = simState.provinces[ev.iso3];
+      if (prov) {
+        prov.stability = round1(clamp(prov.stability - 2, 0, 100));
+      }
+    }
+  }
+
+  return simState;
+}
+
+/**
+ * Continue playing in Endless Sandbox after Victory or Defeat banner.
+ */
+export function continueSandbox(simState) {
+  if (simState.outcome) {
+    simState.outcome.sandboxContinued = true;
+    if (simState.outcome.status === "defeat") {
+      const origProv = simState.provinces[simState.originalPlayerIso3];
+      if (origProv && origProv.legitimacy <= 0) origProv.legitimacy = 15;
+    }
+  }
+  simState.sandboxMode = true;
+  return simState;
+}
+
+/**
+ * Compute Leadership Debrief Scorecard across fiscal, power grid, diplomatic, and HDI metrics.
+ */
+export function computeLeadershipScorecard(simState) {
+  const playerIso = simState.playerIso3;
+  const playerNat = simState.nations[playerIso];
+  const ownedProvs = Object.values(simState.provinces).filter((p) => p.ownerIso3 === playerIso);
+
+  const totalGdpB = ownedProvs.reduce((s, p) => s + p.gdp, 0) / 1e9;
+  const initGdpB = Math.max(0.1, simState.metrics.playerInitialGdpB);
+  const gdpGrowthPct = round1(((totalGdpB - initGdpB) / initGdpB) * 100);
+
+  const totalGridWeeks = Math.max(1, simState.metrics.gridProvinceWeeks);
+  const gridUptimePct = round1(
+    simState.metrics.gridProvinceWeeks === 0
+      ? (ownedProvs.some((p) => p.brownout) ? 50 : 100)
+      : ((totalGridWeeks - simState.metrics.brownoutProvinceWeeks) / totalGridWeeks) * 100
+  );
+
+  const peacefulUnions = simState.peacefulUnions ?? 0;
+  const warAnnexations = playerNat?.warAnnexations ?? 0;
+
+  const avgStab = ownedProvs.reduce((s, p) => s + p.stability, 0) / Math.max(1, ownedProvs.length);
+  const avgWater = ownedProvs.reduce((s, p) => s + p.waterScore, 0) / Math.max(1, ownedProvs.length);
+  const avgLegit = ownedProvs.reduce((s, p) => s + p.legitimacy, 0) / Math.max(1, ownedProvs.length);
+  const hdiDelta = round3(
+    clamp(((avgStab - 65) * 0.0012 + (avgWater - 50) * 0.0008 + (gridUptimePct - 85) * 0.001) - warAnnexations * 0.015, -0.25, 0.25)
+  );
+
+  const fxStress = playerNat?.fxStress ?? 40;
+  const infExcess = playerNat ? Math.max(0, playerNat.inflationPct - playerNat.initialInflationPct) : 10;
+  const fxStability = round1(clamp(100 - fxStress * 1.3 - infExcess * 2.5, 0, 100));
+
+  const score =
+    gridUptimePct * 0.26 +
+    fxStability * 0.22 +
+    avgLegit * 0.22 +
+    clamp(50 + gdpGrowthPct * 0.5, 0, 100) * 0.15 +
+    clamp(peacefulUnions * 18, 0, 100) * 0.15 -
+    warAnnexations * 8 -
+    (simState.secessionEvents?.length ?? 0) * 10;
+
+  let overallGrade = "C";
+  if (simState.outcome?.status === "defeat" && !simState.outcome.sandboxContinued) overallGrade = "F";
+  else if (score >= 88) overallGrade = "S";
+  else if (score >= 76) overallGrade = "A";
+  else if (score >= 62) overallGrade = "B";
+  else if (score >= 48) overallGrade = "C";
+  else overallGrade = "D";
+
+  const lessonsLearned = [];
+  if (gridUptimePct < 90) {
+    lessonsLearned.push("Provincial power deficits halted local GDP/science yields; expand interconnectors alongside generation.");
+  } else {
+    lessonsLearned.push("Sustained provincial power surplus preserved economic growth and public legitimacy.");
+  }
+  if (peacefulUnions > warAnnexations) {
+    lessonsLearned.push("Peaceful referendums and confederations scaled union territory with 0% infrastructure loss.");
+  }
+  if (simState.metrics.warsDeclared > 0 || warAnnexations > 0) {
+    lessonsLearned.push("Military campaigns triggered 25-45% hex damage, FX/inflation spikes, and multilateral sanctions.");
+  }
+  if ((simState.secessionEvents?.length ?? 0) > 0) {
+    lessonsLearned.push("Neglected annexed provinces with low stability and high resistance seceded back to sovereign rule.");
+  }
+  if (fxStability < 70) {
+    lessonsLearned.push("Chokepoint disruptions and war spending pressured currency stability; consider FX Liquidity Shield.");
+  }
+
+  return {
+    overallGrade,
+    gdpGrowthPct,
+    gridUptimePct,
+    peacefulUnions,
+    warAnnexations,
+    hdiDelta,
+    fxStability,
+    lessonsLearned,
+  };
+}
+
+/**
+ * Serialize simState + ownerByHex into a plain JSON-safe snapshot for localStorage.
+ */
+export function exportSaveState(simState, worldState = null) {
+  const dedupChokepoints = {};
+  const seen = new Set();
+  for (const cp of Object.values(simState.chokepoints ?? {})) {
+    if (seen.has(cp)) continue;
+    seen.add(cp);
+    dedupChokepoints[cp.name] = { ...cp };
+  }
+
+  return {
+    version: 1,
+    tickWeek: simState.tickWeek,
+    speed: simState.speed,
+    tickAccumulator: simState.tickAccumulator,
+    playerIso3: simState.playerIso3,
+    originalPlayerIso3: simState.originalPlayerIso3,
+    liveCrisisShocks: simState.liveCrisisShocks,
+    provinces: structuredClone(simState.provinces),
+    nations: structuredClone(simState.nations),
+    builtByHex: structuredClone(simState.builtByHex),
+    contestedHexes: [...simState.contestedHexes],
+    warDamageByHex: { ...simState.warDamageByHex },
+    diplomacy: structuredClone(simState.diplomacy),
+    chokepoints: dedupChokepoints,
+    units: structuredClone(simState.units),
+    nextUnitSeq: simState.nextUnitSeq,
+    activeHazards: structuredClone(simState.activeHazards),
+    newsFeed: structuredClone(simState.newsFeed),
+    pendingCrises: structuredClone(simState.pendingCrises),
+    resolvedCrises: structuredClone(simState.resolvedCrises),
+    seenEventHashes: [...simState.seenEventHashes],
+    crisisCooldowns: { ...simState.crisisCooldowns },
+    secessionEvents: structuredClone(simState.secessionEvents),
+    peacefulUnions: simState.peacefulUnions,
+    history: structuredClone(simState.history),
+    outcome: structuredClone(simState.outcome),
+    sandboxMode: simState.sandboxMode,
+    weatherByIso3: structuredClone(simState.weatherByIso3),
+    fxRates: structuredClone(simState.fxRates),
+    metrics: structuredClone(simState.metrics),
+    ownerByHex: worldState?.ownerByHex ? [...worldState.ownerByHex] : null,
+  };
+}
+
+/**
+ * Hydrate a saved snapshot back into a live simState and synchronize worldState ownership & borders.
+ */
+export function hydrateSaveState(raw, worldState) {
+  const data = typeof raw === "string" ? JSON.parse(raw) : raw;
+  const provinces = structuredClone(data.provinces ?? {});
+  const nations = structuredClone(data.nations ?? {});
+  const builtByHex = structuredClone(data.builtByHex ?? {});
+
+  for (const prov of Object.values(provinces)) {
+    for (const idx of prov.hexIndices ?? []) {
+      if (!builtByHex[idx]) builtByHex[idx] = [];
+      prov.buildings[idx] = builtByHex[idx];
+      if (!data.ownerByHex && worldState?.ownerByHex && !worldState.hexes[idx]?.water) {
+        worldState.ownerByHex[idx] = prov.ownerIso3;
+      }
+    }
+  }
+
+  if (Array.isArray(data.ownerByHex) && worldState?.ownerByHex) {
+    const len = Math.min(data.ownerByHex.length, worldState.ownerByHex.length);
+    for (let i = 0; i < len; i++) {
+      worldState.ownerByHex[i] = data.ownerByHex[i];
+    }
+  }
+  worldState?.recolorWorld?.(worldState.ownerByHex);
+
+  const chokepoints = {};
+  for (const cp of Object.values(data.chokepoints ?? {})) {
+    const copy = { ...cp };
+    chokepoints[copy.name] = copy;
+    if (copy.id) chokepoints[copy.id] = copy;
+  }
+
+  return {
+    tickWeek: data.tickWeek ?? 0,
+    speed: data.speed ?? 1,
+    tickAccumulator: data.tickAccumulator ?? 0,
+    playerIso3: data.playerIso3 ?? "EGY",
+    originalPlayerIso3: data.originalPlayerIso3 ?? data.playerIso3 ?? "EGY",
+    liveCrisisShocks: Boolean(data.liveCrisisShocks ?? true),
+    provinces,
+    nations,
+    unions: nations,
+    builtByHex,
+    contestedHexes: new Set(data.contestedHexes ?? []),
+    warDamageByHex: { ...(data.warDamageByHex ?? {}) },
+    diplomacy: structuredClone(data.diplomacy ?? {}),
+    chokepoints,
+    units: structuredClone(data.units ?? []),
+    nextUnitSeq: data.nextUnitSeq ?? 1,
+    activeHazards: structuredClone(data.activeHazards ?? []),
+    newsFeed: structuredClone(data.newsFeed ?? []),
+    pendingCrises: structuredClone(data.pendingCrises ?? []),
+    resolvedCrises: structuredClone(data.resolvedCrises ?? []),
+    seenEventHashes: new Set(data.seenEventHashes ?? []),
+    crisisCooldowns: { ...(data.crisisCooldowns ?? {}) },
+    secessionEvents: structuredClone(data.secessionEvents ?? []),
+    peacefulUnions: data.peacefulUnions ?? 0,
+    history: structuredClone(data.history ?? []),
+    outcome: structuredClone(data.outcome ?? null),
+    sandboxMode: Boolean(data.sandboxMode),
+    bordersDirty: true,
+    liveOverlay: worldState?.liveOverlay ?? null,
+    weatherByIso3: structuredClone(data.weatherByIso3 ?? {}),
+    fxRates: structuredClone(data.fxRates ?? { base: "USD", rates: {} }),
+    metrics: structuredClone(data.metrics ?? {
+      playerInitialGdpB: 20,
+      playerBaseHdi: 0.65,
+      gridProvinceWeeks: 0,
+      brownoutProvinceWeeks: 0,
+      warsDeclared: 0,
+      warCaptures: 0,
+    }),
+  };
+}
