@@ -15,9 +15,10 @@ __pycache__/
 # Raw HTTP download cache (verified outputs stay in data/)
 data_pipeline/raw_cache/
 
-# Git worktrees & SDD scratch
+# Git worktrees & SDD scratch & Pages build
 .worktrees/
 .superpowers/
+_site/
 
 # OS & Editor
 .DS_Store

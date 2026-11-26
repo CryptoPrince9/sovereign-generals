@@ -23,8 +23,11 @@ import {
   hydrateSaveState,
 } from "./sim/engine.js";
 import { createAudioController } from "./audio.js";
+import { syncLiveDataWithFallback } from "./live_sync_browser.js";
 import { initPanels } from "./ui/panels.js";
 import { initAlmanac } from "./ui/almanac.js";
+import { initTutorial } from "./ui/tutorial.js";
+import { initCertificate, loadStoredPlayerName, saveStoredPlayerName } from "./ui/certificate.js";
 
 const SAVE_STORAGE_KEY = "sovereign_generals_save_v1";
 
@@ -83,13 +86,13 @@ async function bootstrap() {
 
   const [rawHexWorld, countriesData, citiesData, almanacData, sourcesData, checkReport, liveOverlay] =
     await Promise.all([
-      fetchJson("/data/hex_world.json"),
-      fetchJson("/data/countries.json"),
-      fetchJson("/data/cities.json"),
-      fetchJson("/data/almanac.json"),
-      fetchJson("/data/sources.json"),
-      fetchJson("/data/check_report.json"),
-      fetchJson("/data/live_overlay.json"),
+      fetchJson("./data/hex_world.json"),
+      fetchJson("./data/countries.json"),
+      fetchJson("./data/cities.json"),
+      fetchJson("./data/almanac.json"),
+      fetchJson("./data/sources.json"),
+      fetchJson("./data/check_report.json"),
+      fetchJson("./data/live_overlay.json"),
     ]);
 
   if (bootStatus) bootStatus.textContent = "Initializing cartographic projection & tactical canvas...";
@@ -132,6 +135,7 @@ async function bootstrap() {
     simState: null,
     showRoutes: true,
     liveCrisisShocks: true,
+    playerName: loadStoredPlayerName() || "Commander",
     minimapDirty: true,
     uiState: {
       lensId: "political",
@@ -144,6 +148,17 @@ async function bootstrap() {
     },
     panels: null,
     almanac: null,
+    tutorial: null,
+    certificate: null,
+
+    setPlayerName(rawName) {
+      const saved = saveStoredPlayerName(rawName);
+      app.playerName = saved || "Commander";
+      if (app.simState) {
+        app.simState.commanderName = app.playerName;
+      }
+      return app.playerName;
+    },
 
     markStaticDirty() {
       staticDirty = true;
@@ -192,9 +207,13 @@ async function bootstrap() {
 
     startNewCampaign(iso3, opts = {}) {
       app.liveCrisisShocks = opts.liveCrisisShocks ?? app.liveCrisisShocks;
+      if (typeof opts.playerName === "string") {
+        app.setPlayerName(opts.playerName);
+      }
       app.worldState = prepareWorld(cloneHexWorld(rawHexWorld), app.countriesData, citiesData, app.liveOverlay);
       app.simState = createSimulation(app.worldState, app.countriesData, app.liveOverlay, iso3, {
         liveCrisisShocks: app.liveCrisisShocks,
+        commanderName: app.playerName,
         speed: 1,
       });
       lastNonZeroSpeed = 1;
@@ -215,6 +234,9 @@ async function bootstrap() {
         `Command assumed: ${app.countriesData.countries?.[iso3]?.name ?? iso3} (${iso3})`,
         "ok"
       );
+      if (!opts.skipAutoTutorial) {
+        app.tutorial?.maybeAutoStartForNewPlayer();
+      }
     },
 
     resumeSavedCampaign() {
@@ -224,6 +246,12 @@ async function bootstrap() {
         const parsed = JSON.parse(raw);
         app.worldState = prepareWorld(cloneHexWorld(rawHexWorld), app.countriesData, citiesData, app.liveOverlay);
         app.simState = hydrateSaveState(parsed, app.worldState);
+        if (app.simState.commanderName && app.simState.commanderName !== "Commander") {
+          app.playerName = app.simState.commanderName;
+          saveStoredPlayerName(app.playerName);
+        } else {
+          app.simState.commanderName = app.playerName;
+        }
         lastNonZeroSpeed = app.simState.speed > 0 ? app.simState.speed : 1;
         lastPlayerBrownout = false;
         const iso3 = app.simState.playerIso3;
@@ -435,9 +463,11 @@ async function bootstrap() {
         btn.textContent = "Syncing...";
       }
       try {
-        const res = await fetch("/api/sync-live", { method: "POST" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const payload = await res.json();
+        const payload = await syncLiveDataWithFallback({
+          apiUrl: "./api/sync-live",
+          baseOverlay: app.liveOverlay,
+          countriesData: app.countriesData,
+        });
         if (payload.overlay) {
           app.liveOverlay = payload.overlay;
           if (app.simState) {
@@ -456,7 +486,12 @@ async function bootstrap() {
         app.markStaticDirty();
         app.saveAutosave();
         app.panels?.renderAll();
-        app.panels?.showToast("Live Open-Meteo, FX, USGS, EONET & 11 RSS feeds synced.", "ok");
+        app.panels?.showToast(
+          payload.mode === "backend"
+            ? "Live Open-Meteo, FX, USGS, EONET & 11 RSS feeds synced."
+            : "Static Web Sync: Live Open-Meteo, FX, USGS & EONET updated (scheduled RSS kept).",
+          "ok"
+        );
       } catch (err) {
         app.panels?.showToast(`Live sync failed: ${err.message}`, "danger");
       } finally {
@@ -468,20 +503,33 @@ async function bootstrap() {
     },
 
     async rebuildBaseline() {
-      const res = await fetch("/api/rebuild-baseline", { method: "POST" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      let rebuiltViaApi = false;
+      try {
+        const res = await fetch("./api/rebuild-baseline", { method: "POST" });
+        if (res.ok) {
+          await res.json();
+          rebuiltViaApi = true;
+        }
+      } catch {
+        // Static hosting has no local FastAPI rebuild endpoint; reload published data artifacts cleanly.
+      }
       const [newAlmanac, newSources, newReport, newCountries] = await Promise.all([
-        fetchJson("/data/almanac.json"),
-        fetchJson("/data/sources.json"),
-        fetchJson("/data/check_report.json"),
-        fetchJson("/data/countries.json"),
+        fetchJson("./data/almanac.json"),
+        fetchJson("./data/sources.json"),
+        fetchJson("./data/check_report.json"),
+        fetchJson("./data/countries.json"),
       ]);
       dataStore.almanac = newAlmanac;
       dataStore.sources = newSources;
       dataStore.checkReport = newReport;
       dataStore.countriesData = newCountries;
       app.countriesData = newCountries;
-      app.panels?.showToast(`Baseline rebuilt (${newReport.status})`, "ok");
+      app.panels?.showToast(
+        rebuiltViaApi
+          ? `Baseline rebuilt (${newReport.status})`
+          : `Static hosting: reloaded latest verified baseline (${newReport.status})`,
+        "ok"
+      );
     },
   };
 
@@ -506,6 +554,8 @@ async function bootstrap() {
   // Initialize UI modules
   app.panels = initPanels(app);
   app.almanac = initAlmanac(dataStore, app);
+  app.tutorial = initTutorial(app);
+  app.certificate = initCertificate(app);
 
   // Canvas resize management
   function syncCanvasSize() {
@@ -627,10 +677,12 @@ async function bootstrap() {
         return;
       }
       const crisisOpen = !document.getElementById("crisis-modal")?.classList.contains("hidden");
+      const certOpen = !document.getElementById("certificate-modal")?.classList.contains("hidden");
       const almanacOpen = !document.getElementById("almanac-modal")?.classList.contains("hidden");
       const debriefOpen = !document.getElementById("debrief-modal")?.classList.contains("hidden");
       const launcherOpen = !document.getElementById("launcher-modal")?.classList.contains("hidden");
       if (crisisOpen) app.panels?.closeCrisisModal();
+      else if (certOpen) app.certificate?.close();
       else if (almanacOpen) app.almanac?.closeAlmanac();
       else if (debriefOpen) app.almanac?.closeDebrief();
       else if (launcherOpen && app.simState) app.panels?.closeLauncher();

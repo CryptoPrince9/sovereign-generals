@@ -1195,3 +1195,361 @@ a:focus-visible {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Commander Name Input & Launcher Controls */
+.commander-name-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.input-name {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  min-width: 190px;
+}
+
+.input-name:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+/* Interactive Spotlight Tutorial Overlay */
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+
+.tutorial-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 8, 16, 0.56);
+  pointer-events: none;
+}
+
+.tutorial-spotlight {
+  position: fixed;
+  border-radius: 8px;
+  border: 2px solid var(--gold-bright);
+  box-shadow: 0 0 0 9999px rgba(4, 8, 16, 0.54), 0 0 24px rgba(234, 185, 92, 0.45);
+  pointer-events: none;
+  transition: left 180ms ease, top 180ms ease, width 180ms ease, height 180ms ease;
+}
+
+.tutorial-target-highlight {
+  position: relative;
+  z-index: 81 !important;
+  box-shadow: 0 0 0 2px var(--gold-bright) !important;
+}
+
+.tutorial-card {
+  position: fixed;
+  width: min(410px, calc(100vw - 28px));
+  background: rgba(13, 21, 32, 0.98);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+  z-index: 85;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tutorial-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tutorial-title {
+  margin: 0;
+  font-size: 15px;
+  color: var(--gold-bright);
+}
+
+.tutorial-summary {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.tutorial-bullets {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.tutorial-lesson {
+  background: rgba(201, 164, 92, 0.12);
+  border-left: 3px solid var(--gold);
+  padding: 7px 10px;
+  border-radius: 0 6px 6px 0;
+  font-size: 11.5px;
+  color: #f4e2b8;
+}
+
+.tutorial-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Victory Certificate Modal & Diploma Sheet */
+.cert-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 18px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.cert-locked-banner {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  border-radius: 10px;
+  background: rgba(201, 164, 92, 0.08);
+  border: 1px dashed var(--gold);
+}
+
+.cert-seal-mini {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: rgba(201, 164, 92, 0.16);
+  border: 2px solid var(--gold);
+  color: var(--gold-bright);
+  flex-shrink: 0;
+}
+
+.cert-diploma {
+  background: linear-gradient(135deg, #07101f, #0f1d32);
+  padding: 16px;
+  border-radius: 10px;
+}
+
+.cert-diploma-inner {
+  background: #fbf8ef;
+  color: #0f172a;
+  border: 3px solid #c9a45c;
+  outline: 1px dashed #9e762a;
+  outline-offset: -10px;
+  border-radius: 8px;
+  padding: 24px 28px;
+}
+
+.cert-kicker {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #8b6920;
+  font-weight: 700;
+}
+
+.cert-main-title {
+  text-align: center;
+  margin: 6px 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  color: #0f172a;
+  letter-spacing: 0.03em;
+}
+
+.cert-presented-to {
+  text-align: center;
+  margin: 0;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 14px;
+  color: #475569;
+}
+
+.cert-recipient-name {
+  text-align: center;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  font-weight: 800;
+  color: #0d1b2a;
+  margin: 8px auto 6px;
+  padding-bottom: 6px;
+  max-width: 620px;
+  border-bottom: 2px solid #c9a45c;
+}
+
+.cert-citation {
+  text-align: center;
+  font-size: 13.5px;
+  color: #1e293b;
+  margin-bottom: 14px;
+}
+
+.cert-summary-box {
+  background: #f1ead8;
+  border: 1px solid #d9c698;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.cert-summary-box p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.cert-section-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b6920;
+}
+
+.cert-comp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.cert-comp-card {
+  background: #ffffff;
+  border: 1px solid #d6c59c;
+  border-left: 4px solid #c9a45c;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.cert-comp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  color: #0f172a;
+}
+
+.cert-comp-metric {
+  font-size: 11px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.cert-comp-desc {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+.cert-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #d6c59c;
+}
+
+.cert-stats-row {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.cert-serial-row {
+  font-size: 10.5px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.cert-seal {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: #0d1b2a;
+  border: 3px solid #eab95c;
+  outline: 1px dashed #c9a45c;
+  outline-offset: -6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cert-seal-sub {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #eab95c;
+}
+
+.cert-seal-grade {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: #f8d88a;
+  line-height: 1;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+  body > * {
+    display: none !important;
+  }
+  body #certificate-modal {
+    display: block !important;
+    position: static !important;
+    background: none !important;
+    padding: 0 !important;
+  }
+  #certificate-modal .modal-card {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: none !important;
+    max-height: none !important;
+    width: 100% !important;
+    background: transparent !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  #certificate-sheet {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+}

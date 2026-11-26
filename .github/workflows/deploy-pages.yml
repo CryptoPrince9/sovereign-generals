@@ -1,0 +1,76 @@
+name: CI & Deploy Sovereign Generals to GitHub Pages
+
+on:
+  push:
+    branches: ["master", "main"]
+  schedule:
+    # Refresh live Open-Meteo, FX, USGS, EONET & 11 EN/AR RSS feeds every 6 hours for static visitors
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-verify-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python via uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Run Python test suite
+        run: uv run pytest -v
+
+      - name: Refresh live telemetry overlay (with cached fallback)
+        run: uv run python -m data_pipeline.live_sync
+
+      - name: Verify data integrity gates (check.py)
+        run: uv run python -m data_pipeline.check
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax-check & run JS test suite
+        run: |
+          for f in $(find web/js -name '*.js'); do node --check "$f"; done
+          node --test tests/js/*.mjs
+
+      - name: Assemble static GitHub Pages bundle
+        run: |
+          rm -rf _site
+          mkdir -p _site/data
+          cp -r web/* _site/
+          cp data/*.json _site/data/
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

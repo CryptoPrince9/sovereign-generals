@@ -599,6 +599,10 @@ export function createSimulation(worldState, countriesData, liveOverlay, playerI
     tickAccumulator: 0,
     playerIso3: resolvedPlayer,
     originalPlayerIso3: resolvedPlayer,
+    commanderName:
+      typeof opts.commanderName === "string" && opts.commanderName.trim()
+        ? opts.commanderName.trim().slice(0, 80)
+        : "Commander",
     liveCrisisShocks: Boolean(opts.liveCrisisShocks),
     provinces,
     nations,
@@ -2533,6 +2537,7 @@ export function exportSaveState(simState, worldState = null) {
     tickAccumulator: simState.tickAccumulator,
     playerIso3: simState.playerIso3,
     originalPlayerIso3: simState.originalPlayerIso3,
+    commanderName: simState.commanderName ?? "Commander",
     liveCrisisShocks: simState.liveCrisisShocks,
     provinces: structuredClone(simState.provinces),
     nations: structuredClone(simState.nations),
@@ -2601,6 +2606,10 @@ export function hydrateSaveState(raw, worldState) {
     tickAccumulator: data.tickAccumulator ?? 0,
     playerIso3: data.playerIso3 ?? "EGY",
     originalPlayerIso3: data.originalPlayerIso3 ?? data.playerIso3 ?? "EGY",
+    commanderName:
+      typeof data.commanderName === "string" && data.commanderName.trim()
+        ? data.commanderName.trim().slice(0, 80)
+        : "Commander",
     liveCrisisShocks: Boolean(data.liveCrisisShocks ?? true),
     provinces,
     nations,

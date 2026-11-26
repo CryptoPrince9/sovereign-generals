@@ -4,6 +4,7 @@
  */
 
 import { esc, safeHttpUrl } from "./panels.js";
+import { deriveLeadershipCompetencies } from "./certificate.js";
 import {
   STRUCTURE_CATALOG,
   UNIT_CATALOG,
@@ -502,6 +503,9 @@ export function initAlmanac(dataStore, app) {
     const card = computeLeadershipScorecard(sim);
     const outcome = sim.outcome;
     const countryName = app.worldState?.countries?.[sim.playerIso3]?.name ?? sim.playerIso3;
+    const recipientName = app.playerName || sim.commanderName || "Commander";
+    const competencies = deriveLeadershipCompetencies({ simState: sim, scorecard: card });
+    const isVictory = outcome?.status === "victory";
 
     let bannerHtml = `<span class="prov-badge tag-curated">ACTIVE CAMPAIGN &middot; WK ${sim.tickWeek}</span>`;
     if (outcome?.status === "victory") {
@@ -517,11 +521,14 @@ export function initAlmanac(dataStore, app) {
         <div class="grade-plaque">${esc(card.overallGrade)}</div>
         <div style="flex:1;">
           <div style="margin-bottom:4px;">${bannerHtml}</div>
-          <h3 style="margin:0 0 3px;">${esc(countryName)} (${esc(sim.playerIso3)})</h3>
+          <h3 style="margin:0 0 3px;">${esc(countryName)} (${esc(sim.playerIso3)}) &mdash; ${esc(recipientName)}</h3>
           <p class="muted" style="margin:0;font-size:12px;">
             ${esc(outcome?.reason ?? "Ongoing sovereign evaluation across power reliability, fiscal FX resilience, HDI, and peaceful vs. military statecraft.")}
           </p>
         </div>
+        <button id="btn-open-certificate" class="btn ${isVictory ? "btn-gold" : "btn-accent"}" type="button">
+          ${isVictory ? "★ Claim Victory Certificate" : "Certificate Progress"}
+        </button>
       </div>
 
       <div class="score-metrics">
@@ -534,6 +541,22 @@ export function initAlmanac(dataStore, app) {
       </div>
 
       <div class="panel-card" style="margin-bottom:14px;">
+        <h3>Leadership Competencies Tracked (${competencies.length})</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;">
+          ${competencies
+            .map(
+              (c) => `
+            <div class="kv-box">
+              <span class="kv-label">${esc(c.title)} &middot; <strong style="color:var(--gold);">${esc(c.mastery)}</strong></span>
+              <span class="kv-val mono" style="font-size:11px;">${esc(c.metric)}</span>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:14px;">
         <h3>Strategic Lessons Learned</h3>
         <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:12px;">
           ${card.lessonsLearned.map((l) => `<li>${esc(l)}</li>`).join("")}
@@ -541,11 +564,22 @@ export function initAlmanac(dataStore, app) {
       </div>
 
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button id="btn-debrief-certificate-foot" class="btn ${isVictory ? "btn-gold" : ""}" type="button">
+          ${isVictory ? "Open &amp; Download Certificate" : "Certificate Status"}
+        </button>
         ${showContinueSandbox ? `<button id="btn-continue-sandbox" class="btn btn-gold" type="button">Continue in Endless Sandbox</button>` : ""}
         <button id="btn-debrief-new-campaign" class="btn btn-accent" type="button">New Campaign</button>
         <button id="btn-debrief-close-action" class="btn" type="button">Return to Command</button>
       </div>
     `;
+
+    const handleOpenCert = () => {
+      app.audio?.playClick();
+      closeDebrief();
+      app.certificate?.open();
+    };
+    document.getElementById("btn-open-certificate")?.addEventListener("click", handleOpenCert);
+    document.getElementById("btn-debrief-certificate-foot")?.addEventListener("click", handleOpenCert);
 
     document.getElementById("btn-continue-sandbox")?.addEventListener("click", () => {
       app.audio?.playClick();

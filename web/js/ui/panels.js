@@ -168,6 +168,7 @@ export function initPanels(app) {
     launcherModal: document.getElementById("launcher-modal"),
     btnCloseLauncher: document.getElementById("btn-close-launcher"),
     launcherResumeSlot: document.getElementById("launcher-resume-slot"),
+    launcherPlayerName: document.getElementById("launcher-player-name"),
     launcherSearch: document.getElementById("launcher-search"),
     launcherDoctrineFilter: document.getElementById("launcher-doctrine-filter"),
     launcherShocksToggle: document.getElementById("launcher-shocks-toggle"),
@@ -220,6 +221,9 @@ export function initPanels(app) {
 
   function renderLauncher() {
     if (!el.launcherCountryGrid) return;
+    if (el.launcherPlayerName && document.activeElement !== el.launcherPlayerName) {
+      el.launcherPlayerName.value = app.playerName ?? "Commander";
+    }
     const countries = Object.values(app.countriesData?.countries ?? {});
     const doctrines = app.countriesData?.doctrines ?? {};
     const query = (el.launcherSearch?.value ?? "").trim().toLowerCase();
@@ -1104,6 +1108,9 @@ export function initPanels(app) {
     app.audio?.playClick();
     closeLauncher();
   });
+  el.launcherPlayerName?.addEventListener("input", (ev) => {
+    app.setPlayerName?.(ev.target.value);
+  });
   el.launcherSearch?.addEventListener("input", renderLauncher);
   el.launcherDoctrineFilter?.addEventListener("change", renderLauncher);
   el.launcherShocksToggle?.addEventListener("change", (ev) => {
@@ -1116,6 +1123,7 @@ export function initPanels(app) {
     app.audio?.playClick();
     app.startNewCampaign(card.dataset.launchIso, {
       liveCrisisShocks: Boolean(el.launcherShocksToggle?.checked ?? true),
+      playerName: el.launcherPlayerName?.value ?? app.playerName,
     });
   });
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sovereign Generals — Afro-Eurasia &amp; Maritime Live Command</title>
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="app-shell">
@@ -67,8 +67,9 @@
           <button id="btn-speed-4" class="btn btn-speed" data-speed="4" type="button" title="4x Speed (4)">4x</button>
         </div>
         <button id="btn-sync-live" class="btn btn-accent" type="button" title="Refresh Open-Meteo, FX, EONET, USGS &amp; 11 RSS Feeds without resetting campaign">Sync Live</button>
+        <button id="btn-tutorial" class="btn btn-gold" type="button" title="Start Interactive 7-Step Leadership Tutorial">Tutorial</button>
         <button id="btn-almanac" class="btn" type="button" title="Open Almanac, Formulas, 90-Country Explorer &amp; Pipeline Audit">Almanac</button>
-        <button id="btn-debrief" class="btn" type="button" title="Open Leadership Scorecard &amp; Debrief">Debrief</button>
+        <button id="btn-debrief" class="btn" type="button" title="Open Leadership Scorecard, Certificate &amp; Debrief">Debrief</button>
         <button id="btn-routes" class="btn active" type="button" title="Toggle Sea Lanes &amp; Resource Routes (R)">Routes</button>
         <button id="btn-mute" class="btn btn-icon" type="button" title="Toggle Web Audio SFX (M)" aria-label="Toggle Sound">🔊</button>
       </div>
@@ -205,6 +206,10 @@
       <div id="launcher-resume-slot" class="resume-slot hidden"></div>
 
       <div class="launcher-toolbar">
+        <label class="commander-name-field" title="Your name appears on your Sovereign Leadership Certificate upon victory">
+          <span>Commander Name</span>
+          <input id="launcher-player-name" type="text" class="input-name" maxlength="80" placeholder="Enter your name for Victory Certificate..." autocomplete="name" />
+        </label>
         <input id="launcher-search" type="search" class="input-search" placeholder="Search 90 countries by name, Arabic name, ISO3, capital, or hub (/)..." autocomplete="off" />
         <select id="launcher-doctrine-filter" class="select-sm" aria-label="Filter by Doctrine">
           <option value="all">All 9 Regional Doctrines</option>
@@ -213,6 +218,7 @@
           <input id="launcher-shocks-toggle" type="checkbox" checked />
           <span>Live Hazard Shocks</span>
         </label>
+        <button id="btn-launcher-tutorial" class="btn btn-gold" type="button" title="Launch interactive guided leadership tutorial">Interactive Tutorial</button>
       </div>
 
       <div id="launcher-country-grid" class="launcher-grid"></div>
@@ -268,6 +274,57 @@
     </div>
   </div>
 
-  <script type="module" src="/js/main.js"></script>
+  <!-- Personalized Victory Leadership Certificate Modal -->
+  <div id="certificate-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="certificate-modal-title">
+    <div class="modal-card modal-xl">
+      <div class="modal-head no-print">
+        <div>
+          <h2 id="certificate-modal-title">Sovereign Leadership Certificate</h2>
+          <p class="muted">Verified competencies and campaign summary earned upon victory. Customize your name and download SVG, PNG, or PDF.</p>
+        </div>
+        <button id="btn-close-certificate" class="btn btn-icon" type="button" aria-label="Close Certificate">✕</button>
+      </div>
+
+      <div class="cert-toolbar no-print">
+        <label class="commander-name-field">
+          <span>Recipient Full Name</span>
+          <input id="cert-player-name-input" type="text" class="input-name" maxlength="80" placeholder="Enter your full name..." />
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button id="btn-cert-download-svg" class="btn btn-gold" type="button">Download SVG</button>
+          <button id="btn-cert-download-png" class="btn btn-accent" type="button">Download PNG</button>
+          <button id="btn-cert-print" class="btn" type="button">Print / Save PDF</button>
+          <button id="btn-cert-close-action" class="btn" type="button">Close</button>
+        </div>
+      </div>
+
+      <div id="certificate-sheet" class="modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- Interactive 7-Step Spotlight Tutorial Overlay -->
+  <div id="tutorial-overlay" class="tutorial-overlay hidden" role="dialog" aria-modal="false" aria-labelledby="tutorial-title">
+    <div id="tutorial-spotlight" class="tutorial-spotlight hidden"></div>
+    <div id="tutorial-card" class="tutorial-card">
+      <div class="tutorial-card-head">
+        <span id="tutorial-badge" class="prov-badge tag-live">Lesson 1 / 7</span>
+        <button id="btn-tutorial-close" class="btn btn-icon btn-xs" type="button" aria-label="Close Tutorial">✕</button>
+      </div>
+      <h3 id="tutorial-title" class="tutorial-title"></h3>
+      <p id="tutorial-summary" class="tutorial-summary"></p>
+      <ul id="tutorial-bullets" class="tutorial-bullets"></ul>
+      <div id="tutorial-lesson" class="tutorial-lesson"></div>
+      <div class="tutorial-card-foot">
+        <span id="tutorial-progress" class="mono muted" style="font-size:11px;">Step 1 of 7</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btn-tutorial-skip" class="btn btn-xs" type="button">Skip</button>
+          <button id="btn-tutorial-prev" class="btn btn-xs" type="button">← Back</button>
+          <button id="btn-tutorial-next" class="btn btn-gold btn-xs" type="button">Next Step →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
