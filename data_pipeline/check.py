@@ -427,7 +427,8 @@ def run_checks(data_dir: Path, sources_path: Path | None = None) -> dict[str, An
             _add_check(checks, "live_overlay_check", "FAIL", ov_err or "Invalid live_overlay.json payload")
         else:
             ts_raw = (
-                overlay_data.get("generated_at")
+                overlay_data.get("synced_at")
+                or overlay_data.get("generated_at")
                 or overlay_data.get("updated_at")
                 or overlay_data.get("fetched_at")
                 or overlay_data.get("timestamp")
@@ -440,7 +441,7 @@ def run_checks(data_dir: Path, sources_path: Path | None = None) -> dict[str, An
                 except ValueError:
                     ts_ok = False
             fx_obj = overlay_data.get("fx") if isinstance(overlay_data.get("fx"), dict) else overlay_data.get("fx_rates")
-            wx_obj = overlay_data.get("weather")
+            wx_obj = overlay_data.get("weather") or overlay_data.get("weather_by_iso3")
             fx_ok = isinstance(fx_obj, dict) and len(fx_obj) > 0
             wx_ok = isinstance(wx_obj, dict) and len(wx_obj) > 0
             if ts_ok and fx_ok and wx_ok:

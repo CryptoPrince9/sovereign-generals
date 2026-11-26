@@ -1,6 +1,6 @@
 {
   "status": "WARN",
-  "checked_at": "2026-11-26T14:03:52.562296Z",
+  "checked_at": "2026-11-26T14:13:21.187511Z",
   "checks": [
     {
       "name": "country_count",
@@ -49,13 +49,13 @@
     },
     {
       "name": "live_overlay_check",
-      "level": "INFO",
-      "detail": "live_overlay.json absent (optional for Task 3 baseline)"
+      "level": "PASS",
+      "detail": "live_overlay.json valid (fx=4, weather=90)"
     }
   ],
   "summary": {
-    "PASS": 7,
-    "INFO": 2,
+    "PASS": 8,
+    "INFO": 1,
     "WARN": 1,
     "FAIL": 0,
     "country_count": 90,
