@@ -54,7 +54,7 @@ def test_exact_90_countries_and_doctrines():
     assert "Indian Ocean Ter." in EXCLUDED_TERRITORIES
     assert "Br. Indian Ocean Ter." in EXCLUDED_TERRITORIES
 
-    # Doctrines partition all 90 nations cleanly
+    # Doctrines partition all 90 nations cleanly and match meta.doctrine_id bijectively
     assigned = []
     for did, doc in DOCTRINES.items():
         assert doc["id"] == did
@@ -62,6 +62,8 @@ def test_exact_90_countries_and_doctrines():
         assigned.extend(doc["members"])
     assert len(assigned) == 90
     assert set(assigned) == set(COUNTRIES.keys())
+    for iso3, meta in COUNTRIES.items():
+        assert iso3 in DOCTRINES[meta.doctrine_id]["members"]
 
 
 def test_chokepoints_and_sea_lanes():
@@ -85,20 +87,37 @@ def test_chokepoints_and_sea_lanes():
 
     assert len(SEA_LANES) >= 20
     lane_tags = set()
-    connected_nodes = set()
+    adj: dict[str, set[str]] = {}
+    unordered_edges: set[frozenset[str]] = set()
     for src, dst, tag in SEA_LANES:
         assert src in COUNTRIES and dst in COUNTRIES
         assert src != dst
         assert tag in chokepoint_names or tag == "OpenSea"
+        edge = frozenset((src, dst))
+        assert edge not in unordered_edges, f"Duplicate unordered sea lane: {src}-{dst}"
+        unordered_edges.add(edge)
         lane_tags.add(tag)
-        connected_nodes.add(src)
-        connected_nodes.add(dst)
+        adj.setdefault(src, set()).add(dst)
+        adj.setdefault(dst, set()).add(src)
 
     # All 8 chokepoints must appear in sea lanes
     assert chokepoint_names.issubset(lane_tags)
     # Island & maritime micro-states must be connected
+    connected_nodes = set(adj.keys())
     for island in ("CPV", "STP", "COM", "MDG", "MUS", "SYC", "MDV", "LKA", "MLT", "CYP", "BHR", "SGP", "IDN", "BRN", "PHL"):
         assert island in connected_nodes
+
+    # Entire SEA_LANES maritime graph must form a single connected component
+    start = next(iter(connected_nodes))
+    visited = {start}
+    stack = [start]
+    while stack:
+        cur = stack.pop()
+        for nb in adj[cur]:
+            if nb not in visited:
+                visited.add(nb)
+                stack.append(nb)
+    assert visited == connected_nodes, f"Disconnected maritime nodes: {connected_nodes - visited}"
 
 
 def test_equal_earth_roundtrip_and_hex_grid():
