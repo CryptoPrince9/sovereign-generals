@@ -215,6 +215,7 @@ async function bootstrap() {
       app.worldState = prepareWorld(cloneHexWorld(rawHexWorld), app.countriesData, citiesData, app.liveOverlay);
       app.simState = createSimulation(app.worldState, app.countriesData, app.liveOverlay, iso3, {
         liveCrisisShocks: app.liveCrisisShocks,
+        queueInitialCrises: Boolean(app.liveCrisisShocks),
         commanderName: app.playerName,
         speed: 1,
       });
@@ -383,6 +384,9 @@ async function bootstrap() {
       app.panels?.renderAll();
       const siteStr = res.siteTag ? ` (${Number(res.siteMult ?? 1).toFixed(2)}x ${res.siteTag})` : "";
       const parts = [`${res.name || kind}${siteStr}`];
+      if (res.treasuryDelta) {
+        parts.push(`${res.treasuryDelta >= 0 ? "+" : "-"}$${Math.abs(res.treasuryDelta).toFixed(2)}B/wk`);
+      }
       if (res.capitalBoostB > 0) parts.push(`+$${res.capitalBoostB.toFixed(1)}B GDP`);
       if (res.soldForeignMw > 0) parts.push(`Exports ${Math.round(res.soldForeignMw)} MW (+$${(res.powerExportRevB ?? 0).toFixed(2)}B/wk)`);
       else if (res.brownout) parts.push("Grid BROWNOUT");

@@ -89,8 +89,10 @@ export function safeHttpUrl(rawUrl) {
 function fmtCompactMoneyB(val) {
   const n = Number(val ?? 0);
   if (!Number.isFinite(n)) return "--";
-  if (n >= 1000) return `$${(n / 1000).toFixed(2)}T`;
-  return `$${n.toFixed(2)}B`;
+  const sign = n < 0 ? "-" : "";
+  const abs = Math.abs(n);
+  if (abs >= 1000) return `${sign}$${(abs / 1000).toFixed(2)}T`;
+  return `${sign}$${abs.toFixed(2)}B`;
 }
 
 function fmtMw(val) {
@@ -425,14 +427,23 @@ export function initPanels(app) {
 
     if (el.hudCountryIso) el.hudCountryIso.textContent = playerIso;
     if (el.hudCountryName) el.hudCountryName.textContent = c?.name ?? playerIso;
-    if (el.hudWeek) el.hudWeek.textContent = `Wk ${sim.tickWeek}`;
+    if (el.hudWeek) {
+      const stateSuffix = sim.outcome && !sim.outcome.sandboxContinued ? " · ENDED" : sim.speed === 0 ? " · PAUSED" : "";
+      el.hudWeek.textContent = `Wk ${sim.tickWeek}${stateSuffix}`;
+    }
     if (el.hudTreasury) el.hudTreasury.textContent = fmtCompactMoneyB(nat?.treasuryB ?? 0);
 
     const exec = computeExecutiveStatus(sim, world);
-    const netB = Number(exec?.budget?.netB ?? 0);
+    const bgt = exec?.budget ?? {};
+    const netB = Number(bgt.netB ?? 0);
     if (el.hudTreasuryDelta) {
-      el.hudTreasuryDelta.textContent = `${netB >= 0 ? "+" : ""}${netB.toFixed(2)}/wk`;
-      el.hudTreasuryDelta.className = `status-pill ${netB >= 0 ? "ok" : "danger"}`;
+      const netStr = `${netB >= 0 ? "+" : ""}${netB.toFixed(2)}/wk`;
+      el.hudTreasuryDelta.textContent = sim.speed === 0 ? `❚❚ ${netStr}` : netStr;
+      el.hudTreasuryDelta.className = `status-pill ${sim.speed === 0 ? "warn" : netB >= 0 ? "ok" : "danger"}`;
+      const fmtS = (v) => `${Number(v ?? 0) >= 0 ? "+" : "-"}$${Math.abs(Number(v ?? 0)).toFixed(2)}B`;
+      el.hudTreasuryDelta.title =
+        `Base Tax ${fmtS(bgt.baseTaxB)} · Built ${fmtS(bgt.buildingB)} · PESTEL ${fmtS(bgt.pestelB)} · ` +
+        `PwrExp ${fmtS(bgt.powerExportB)} · Tolls ${fmtS(bgt.tollB)} · Upkeep/War -$${(Number(bgt.upkeepB ?? 0) + Number(bgt.warBurnB ?? 0)).toFixed(2)}B`;
     }
     if (el.hudGrade && exec?.scorecard) {
       const g = exec.scorecard.overallGrade;
@@ -646,15 +657,30 @@ export function initPanels(app) {
           ${(() => {
             const caps = prov.liveEffects?.caps ?? evaluateCountryCapabilities(country);
             const tags = prov.liveEffects?.tags ?? [];
+            const pestel = prov.pestel;
+            const bldWk = Number(prov.structFiscalWk ?? 0);
             const tagBadges = tags.length
               ? tags.map((t) => `<span class="prov-badge ${t.mood === "positive" ? "tag-live" : "tag-warn"}" style="font-size:10px;">${t.mood === "positive" ? "▲" : "▼"} ${esc(t.label)}</span>`).join(" ")
               : `<span class="prov-badge tag-curated" style="font-size:10px;">Balanced Live Baseline</span>`;
+            const pestelRow = pestel?.factors
+              ? `<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;">
+                  ${pestel.factors
+                    .map((f) => {
+                      const cls = f.mood === "positive" ? "tag-live" : f.mood === "negative" ? "tag-warn" : "tag-cached";
+                      const sign = f.treasuryWk >= 0 ? "+" : "-";
+                      return `<span class="prov-badge ${cls}" style="font-size:9.5px;" title="${esc(f.name)}: ${esc(f.driver)} (${sign}$${Math.abs(f.treasuryWk).toFixed(2)}B/wk)">${esc(f.key)} ${sign}$${Math.abs(f.treasuryWk).toFixed(2)}B</span>`;
+                    })
+                    .join("")}
+                </div>`
+              : "";
             return `
               <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border-subtle);font-size:10.5px;">
                 <div class="muted" style="margin-bottom:4px;">
                   <strong>Capabilities:</strong> Agri ${caps.arablePct}% · Trade ${caps.tradePct}% · Tech ${caps.techReadiness}x · H2O Stress ${caps.waterStressPct}%
+                  &middot; <strong>Built:</strong> ${bldWk >= 0 ? "+" : "-"}$${Math.abs(bldWk).toFixed(2)}B/wk
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:4px;">${tagBadges}</div>
+                ${pestelRow}
               </div>
             `;
           })()}
@@ -722,14 +748,16 @@ export function initPanels(app) {
       const affordMask = Object.values(STRUCTURE_CATALOG)
         .map((s) => ((nat?.treasuryB ?? 0) >= s.costB ? "1" : "0"))
         .join("");
+      const powerHeadroomMw = Math.round((prov?.powerMw ?? 0) - (prov?.demandMw ?? 0));
+      const brownoutBucket = Math.floor(powerHeadroomMw / 50);
       const wxKey = app.liveOverlay?.synced_at ?? "0";
-      const buildSig = `${sim.playerIso3}:${hex?.id ?? "none"}:${canBuildOnHex ? "1" : "0"}:${affordMask}:${wxKey}`;
+      const buildSig = `${sim.playerIso3}:${hex?.id ?? "none"}:${canBuildOnHex ? "1" : "0"}:${affordMask}:${brownoutBucket}:${wxKey}`;
       if (el.inspectorBuildCard.dataset.buildSig !== buildSig) {
         el.inspectorBuildCard.dataset.buildSig = buildSig;
         el.inspectorBuildCard.innerHTML = `
         <div class="card-head">
           <h3>Construct Infrastructure</h3>
-          <span class="muted" style="font-size:10.5px;">${canBuildOnHex ? `Target: Hex #${hex.id}` : "Select owned land hex"}</span>
+          <span class="muted" style="font-size:10.5px;">${canBuildOnHex ? `Target: Hex #${hex.id} (${powerHeadroomMw >= 0 ? `+${powerHeadroomMw}` : powerHeadroomMw} MW margin)` : "Select owned land hex"}</span>
         </div>
         <div class="build-grid">
           ${Object.values(STRUCTURE_CATALOG)
@@ -737,9 +765,16 @@ export function initPanels(app) {
               const afford = (nat?.treasuryB ?? 0) >= s.costB;
               const disabled = !canBuildOnHex || !afford;
               const site = evaluateBuildSite(sim, world, sim.playerIso3, hex?.id, s.id);
+              const tripsBrownout = canBuildOnHex && s.demandDeltaMw > 0 && powerHeadroomMw - s.demandDeltaMw < 0;
               const parts = [];
               if (site.capitalBoostB) parts.push(`+$${site.capitalBoostB}B GDP`);
-              if (site.treasuryDelta) parts.push(`+$${site.treasuryDelta.toFixed(2)}B/wk`);
+              if (site.treasuryDelta) {
+                parts.push(
+                  site.treasuryDelta > 0
+                    ? `+$${site.treasuryDelta.toFixed(2)}B/wk`
+                    : `-$${Math.abs(site.treasuryDelta).toFixed(2)}B/wk upkeep`
+                );
+              }
               if (site.powerMw) parts.push(`+${site.powerMw} MW`);
               if (s.interconnectorMw) parts.push(`+${s.interconnectorMw} MW Grid Tie`);
               if (s.demandDeltaMw) parts.push(`-${s.demandDeltaMw} MW`);
@@ -751,7 +786,7 @@ export function initPanels(app) {
               return `
                 <div class="action-row">
                   <div class="action-info">
-                    <div class="action-title">${esc(s.name)} <span class="mono" style="color:var(--gold)">$${s.costB}B</span> <span class="prov-badge tag-${esc(site.tier)}" style="font-size:9.5px;">${site.mult.toFixed(2)}x ${esc(site.tag)}</span></div>
+                    <div class="action-title">${esc(s.name)} <span class="mono" style="color:var(--gold)">$${s.costB}B</span> <span class="prov-badge tag-${esc(site.tier)}" style="font-size:9.5px;">${site.mult.toFixed(2)}x ${esc(site.tag)}</span>${tripsBrownout ? ` <span class="prov-badge tag-fail" style="font-size:9px;">⚡ Brownout Risk</span>` : ""}</div>
                     <div class="action-sub">${esc(effect)} &middot; ${esc(s.description)}</div>
                   </div>
                   <button class="btn btn-xs btn-gold" type="button" data-build-kind="${esc(s.id)}" ${disabled ? "disabled" : ""}>Build</button>
@@ -880,13 +915,19 @@ export function initPanels(app) {
           : b.netB < 0
             ? `<span class="prov-badge tag-fail">FISCAL DEFICIT</span>`
             : `<span class="prov-badge tag-curated">STEADY BASELINE</span>`;
+      const fmtSignedB = (v) => `${Number(v ?? 0) >= 0 ? "+" : "-"}$${Math.abs(Number(v ?? 0)).toFixed(2)}B/wk`;
+      const bldB = Number(b.buildingB ?? 0);
+      const pesB = Number(b.pestelB ?? 0);
+      const pestelFactors = exec.pestel?.factors ?? [];
       el.briefingEconomyCard.innerHTML = `
         <div class="card-head">
           <h3>National Economic Pulse</h3>
           ${economyVerdict}
         </div>
         <div class="kv-grid">
-          <div class="kv-box"><span class="kv-label">Weekly Tax &amp; Power Rev</span><span class="kv-val mono" style="color:var(--emerald);">+${fmtCompactMoneyB(b.revenueB)}${b.powerExportB > 0 ? ` (${fmtCompactMoneyB(b.powerExportB)} pwr)` : ""}</span></div>
+          <div class="kv-box"><span class="kv-label">Base GDP Tax &amp; Tolls</span><span class="kv-val mono" style="color:var(--emerald);">+${fmtCompactMoneyB((b.baseTaxB ?? b.revenueB ?? 0) + (b.tollB ?? 0))}${b.powerExportB > 0 ? ` (+${fmtCompactMoneyB(b.powerExportB)} pwr)` : ""}</span></div>
+          <div class="kv-box"><span class="kv-label">Built Infrastructure Net</span><span class="kv-val mono" style="color:${bldB >= 0 ? "var(--emerald)" : "var(--amber)"};">${fmtSignedB(bldB)}</span></div>
+          <div class="kv-box"><span class="kv-label">PESTEL Live Events Net</span><span class="kv-val mono" style="color:${pesB >= 0 ? "var(--emerald)" : "var(--danger)"};">${fmtSignedB(pesB)}</span></div>
           <div class="kv-box"><span class="kv-label">Force Upkeep &amp; War Burn</span><span class="kv-val mono" style="color:${b.upkeepB + b.warBurnB > 0 ? "var(--amber)" : "var(--text-primary)"};">-${fmtCompactMoneyB(b.upkeepB + b.warBurnB)}</span></div>
           <div class="kv-box"><span class="kv-label">Net Weekly Cashflow</span><span class="kv-val mono" style="color:${b.netB >= 0 ? "var(--emerald)" : "var(--danger)"};">${b.netB >= 0 ? "+" : ""}${b.netB.toFixed(2)}B/wk</span></div>
           <div class="kv-box"><span class="kv-label">GDP Output &amp; Science</span><span class="kv-val mono">${fmtCompactMoneyB(b.gdpFlowWk)}/wk · +${Number(b.scienceWk ?? 0).toFixed(1)} Sci</span></div>
@@ -904,6 +945,28 @@ export function initPanels(app) {
             `;
           })()}
         </div>
+        ${
+          pestelFactors.length
+            ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11px;">
+                  <strong>6-Pillar Live PESTEL Fiscal Telemetry</strong>
+                  <span class="mono" style="color:${pesB >= 0 ? "var(--emerald)" : "var(--danger)"};">${fmtSignedB(pesB)}</span>
+                </div>
+                <div class="kv-grid">
+                  ${pestelFactors
+                    .map(
+                      (f) => `
+                    <div class="kv-box">
+                      <span class="kv-label">[${esc(f.key)}] ${esc(f.name)}</span>
+                      <span class="kv-val mono" style="color:${f.mood === "positive" ? "var(--emerald)" : f.mood === "negative" ? "var(--danger)" : "var(--text-primary)"};">${f.treasuryWk >= 0 ? "+" : "-"}$${Math.abs(f.treasuryWk).toFixed(2)}B · <span class="muted">${esc(f.driver)}</span></span>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : ""
+        }
         <div class="sparkline-grid">
           <div class="sparkline-box">
             <div class="sparkline-head"><span>GDP Trend (${series.length}w)</span><strong class="mono">${sc.gdpGrowthPct >= 0 ? "+" : ""}${sc.gdpGrowthPct}%</strong></div>

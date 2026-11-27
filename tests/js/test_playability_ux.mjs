@@ -318,3 +318,85 @@ test("live weather, positive opportunity news, and real disaster hazards trigger
   assert.equal(resFlood.ok, true);
   assert.ok(sim.provinces.EGY.waterScore > waterBeforeResolve + 5, "Reservoir flood solution must sharply recharge water reserves");
 });
+
+test("Treasury reflects building cashflows up & down immediately and tracks all 6 PESTEL live pillars without stalling small nations", async () => {
+  const { rawWorld, countries, cities } = makeMiniWarWorld();
+  countries.countries.EGY.base_power_mw = 9500;
+  countries.countries.EGY.indicators["EG.ELC.ACCS.ZS"].value = 100;
+  countries.countries.EGY.currency = "EGP";
+  // Give SDN tiny $3.5B GDP to verify round4 prevents zero-quantization treasury stall
+  countries.countries.SDN.total_gdp = 3.5e9;
+  countries.countries.SDN.base_power_mw = 2000;
+  countries.countries.SDN.indicators["EG.ELC.ACCS.ZS"].value = 95;
+
+  const world = prepareWorld(structuredClone(rawWorld), countries, cities, null);
+  const sim = createSimulation(world, countries, {
+    fx_rates: { base: "USD", rates: { USD: 1.0, EGP: 50.0 } },
+    weather_by_iso3: {
+      EGY: { temp_c: 22.0, wind_ms: 8.0, precip_mm: 3.0, solar_kw: 0.8 },
+    },
+  }, "EGY", { speed: 1, liveCrisisShocks: true });
+
+  const net0 = sim.lastBudget.netB;
+  assert.equal(sim.provinces.EGY.pestel.factors.length, 6, "Province must expose all 6 PESTEL pillars");
+  assert.ok(sim.lastBudget.pestelB > 0, `Positive climate PESTEL should give positive weekly fiscal impact, got ${sim.lastBudget.pestelB}`);
+
+  // 1) Build positive-yield Factory Zone -> buildingB & netB must immediately jump cleanly and hold at Wk 1+
+  const facRes = buildStructure(sim, world, 0, "factory_zone");
+  assert.equal(facRes.ok, true);
+  assert.ok(facRes.treasuryDelta >= 0.35, `Expected strong positive factory fiscal return, got ${facRes.treasuryDelta}`);
+  const netAfterFactory = sim.lastBudget.netB;
+  const bldAfterFactory = sim.lastBudget.buildingB;
+  assert.ok(bldAfterFactory >= 0.35, `lastBudget.buildingB (${bldAfterFactory}) must reflect factory 1:1`);
+  assert.ok(netAfterFactory >= net0 + bldAfterFactory - 0.02, "Immediate netB must include full factory fiscal delta");
+
+  stepSimulation(sim, world, 1.0);
+  assert.ok(sim.lastBudget.netB >= netAfterFactory - 0.03, `Wk 1 netB (${sim.lastBudget.netB}) must not collapse below post-build rate (${netAfterFactory})`);
+
+  // 2) Build negative-upkeep structures (Command HQ + Desalination) -> buildingB & netB must visibly go DOWN
+  const hqRes = buildStructure(sim, world, 0, "command_hq");
+  const desalRes = buildStructure(sim, world, 0, "desalination");
+  assert.equal(hqRes.ok, true);
+  assert.equal(desalRes.ok, true);
+  assert.ok(hqRes.treasuryDelta < 0, "Command HQ must charge negative weekly upkeep");
+  assert.ok(desalRes.treasuryDelta < 0, "Desalination must charge negative weekly RO upkeep");
+  assert.ok(sim.lastBudget.buildingB < bldAfterFactory, "Building upkeep structures must lower net building cashflow");
+
+  // 3) Negative PESTEL live shock (FX crash + severe earthquake + conflict news) pulls pestelB negative & reduces treasury growth
+  const treasBeforeSync = sim.nations.EGY.treasuryB;
+  sim.crisisCooldowns = {};
+  ingestLiveOverlay(sim, world, {
+    weather_by_iso3: {
+      EGY: { temp_c: 42.0, wind_ms: 19.0, precip_mm: 22.0, solar_kw: 0.2 },
+    },
+    fx_rates: { base: "USD", rates: { USD: 1.0, EGP: 58.0 } },
+    hazards: [
+      { id: "hz-neg-1", source: "USGS", title: "M 6.1 Quake near Nile Delta", category: "Earthquake", matched_iso3: "EGY", magnitude: 6.1 },
+    ],
+    news: [
+      { id_hash: "rss-neg-war", title: "Red Sea shipping disruption & tariffs", outlet: "Reuters", matched_iso3: ["EGY"], topic: "conflict", severity: 4 },
+    ],
+  }, { queueInitialCrises: true });
+  assert.equal(sim.nations.EGY.treasuryB, treasBeforeSync, "ingestLiveOverlay must not directly mutate treasuryB synchronously");
+  assert.ok(sim.lastBudget.pestelB < 0, `Negative PESTEL shock must lower weekly PESTEL cashflow below 0, got ${sim.lastBudget.pestelB}`);
+
+  // 4) Opportunity Crisis Card grants Treasury bonus when resolved
+  sim.crisisCooldowns = {};
+  ingestLiveOverlay(sim, world, {
+    news: [
+      { id_hash: "rss-pos-deal", title: "Egypt signs major solar trade investment deal", outlet: "Al Jazeera", matched_iso3: ["EGY"], topic: "trade", severity: 1 },
+    ],
+  }, { queueInitialCrises: true });
+  const oppCard = sim.pendingCrises.find((c) => c.category === "opportunity" && c.iso3 === "EGY");
+  assert.ok(oppCard, "Positive opportunity RSS news must create actionable Opportunity decision card");
+  const treasBeforeOpp = sim.nations.EGY.treasuryB;
+  const oppExec = resolveCrisis(sim, oppCard.id, 1, world); // Private-sector incentive (free + treasury boost)
+  assert.equal(oppExec.ok, true);
+  assert.ok(sim.nations.EGY.treasuryB > treasBeforeOpp, "Resolving economic opportunity must boost sovereign Treasury");
+
+  // 5) Small $3.5B economy must still tick treasury up continuously (round4 anti-stall check)
+  const smallSim = createSimulation(world, countries, null, "SDN", { speed: 1 });
+  const sdnTreas0 = smallSim.nations.SDN.treasuryB;
+  for (let i = 0; i < 4; i++) stepSimulation(smallSim, world, 1.0);
+  assert.ok(smallSim.nations.SDN.treasuryB > sdnTreas0, `Tiny $3.5B economy treasury must keep growing (${sdnTreas0} -> ${smallSim.nations.SDN.treasuryB})`);
+});
