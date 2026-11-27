@@ -65,7 +65,7 @@ export function worldToCanvas(xKm, yKm, vp) {
  * Project geographic (lat, lon) in degrees to Equal Earth (x_km, y_km).
  * Matches data_pipeline/projection.py so live USGS/EONET lat/lon events align with hexes.
  */
-export function equalEarthKm(lat, lon, lon0 = 52.0) {
+export function equalEarthKm(lat, lon, lon0 = 0.0) {
   const phi = (lat * Math.PI) / 180;
   const lam = ((lon - lon0) * Math.PI) / 180;
   const sinTheta = clamp(EE_M * Math.sin(phi), -1, 1);
@@ -765,7 +765,7 @@ function resolveHazardWorldPos(hz, worldState) {
     return [h.x_km, h.y_km];
   }
   if (typeof hz.lat === "number" && typeof hz.lon === "number") {
-    return equalEarthKm(hz.lat, hz.lon, worldState.lon0 ?? 52.0);
+    return equalEarthKm(hz.lat, hz.lon, worldState.lon0 ?? worldState.grid?.lon0 ?? 0.0);
   }
   return null;
 }

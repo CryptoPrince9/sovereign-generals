@@ -1587,7 +1587,7 @@ export function initPanels(app) {
       app.audio?.playClick();
       const lat = Number(hubBtn.dataset.hubLat);
       const lon = Number(hubBtn.dataset.hubLon);
-      const [xKm, yKm] = equalEarthKm(lat, lon, app.worldState?.grid?.lon0 ?? 52.0);
+      const [xKm, yKm] = equalEarthKm(lat, lon, app.worldState?.lon0 ?? app.worldState?.grid?.lon0 ?? 0.0);
       app.panToWorld(xKm, yKm, true);
     }
   });
@@ -1663,7 +1663,7 @@ export function initPanels(app) {
     const panBtn = ev.target.closest("[data-pan-lat]");
     if (panBtn) {
       app.audio?.playClick();
-      const [xKm, yKm] = equalEarthKm(Number(panBtn.dataset.panLat), Number(panBtn.dataset.panLon), app.worldState?.grid?.lon0 ?? 52.0);
+      const [xKm, yKm] = equalEarthKm(Number(panBtn.dataset.panLat), Number(panBtn.dataset.panLon), app.worldState?.lon0 ?? app.worldState?.grid?.lon0 ?? 0.0);
       app.panToWorld(xKm, yKm, true);
     }
   });

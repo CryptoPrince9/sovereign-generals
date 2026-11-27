@@ -440,3 +440,29 @@ test("drawStatic renders Equal Earth Blue Marble satellite backdrop with clipped
   assert.equal(ctxVec.calls.filter((c) => c.name === "drawImage").length, 0, "Disabled satellite must draw 0 satellite rasters");
   assert.ok(fs.existsSync(path.join(ROOT, "web/assets/earth_equal_earth.jpg")), "Bundled Equal Earth satellite asset must exist");
 });
+
+test("equalEarthKm defaults to lon0=0.0 and prepareWorld propagates grid lon0 for hub panning", async () => {
+  const { equalEarthKm } = await import("../../web/js/render/map.js");
+  const { makeGrid } = await import("../../web/js/hex.js");
+  const { prepareWorld } = await import("../../web/js/world.js");
+
+  // Alexandria (31.20°N, 29.92°E) with global Equal Earth lon0=0.0 sits around +2800 km East, not -2000 km Atlantic
+  const [xDefault, yDefault] = equalEarthKm(31.2, 29.92);
+  const [xZero, yZero] = equalEarthKm(31.2, 29.92, 0.0);
+  assert.equal(xDefault, xZero);
+  assert.equal(yDefault, yZero);
+  assert.ok(xDefault > 2600 && xDefault < 2950, `Expected Alexandria x_km around +2780 km under lon0=0, got ${xDefault}`);
+  assert.ok(yDefault > 3600 && yDefault < 3950, `Expected Alexandria y_km around +3770 km, got ${yDefault}`);
+
+  const gridDefault = makeGrid({ radius_km: 55.0 }, []);
+  assert.equal(gridDefault.lon0, 0.0);
+
+  const worldGlobal = prepareWorld(
+    { grid: { radius_km: 55.0, lon0: 0.0 }, hexes: [] },
+    { countries: {}, doctrines: {} },
+    { cities: [] },
+    null
+  );
+  assert.equal(worldGlobal.lon0, 0.0);
+  assert.equal(worldGlobal.grid.lon0, 0.0);
+});

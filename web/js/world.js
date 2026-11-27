@@ -688,6 +688,7 @@ export function prepareWorld(hexWorld, countriesData, citiesData, liveOverlay) {
 
   return {
     grid,
+    lon0: grid.lon0,
     hexes,
     countries,
     doctrines,

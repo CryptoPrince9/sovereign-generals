@@ -73,7 +73,7 @@ export function initAlmanac(dataStore, app) {
 
     return `
       <div class="kv-grid" style="margin-bottom:12px;">
-        <div class="kv-box"><span class="kv-label">Cartographic Projection</span><span class="kv-val">${esc(meth.projection ?? "Equal Earth")} (lon0=${esc(meth.central_meridian_lon0 ?? 52.0)}°)</span></div>
+        <div class="kv-box"><span class="kv-label">Cartographic Projection</span><span class="kv-val">${esc(meth.projection ?? "Equal Earth")} (lon0=${esc(meth.central_meridian_lon0 ?? 0.0)}°)</span></div>
         <div class="kv-box"><span class="kv-label">Pointy-Top Axial Hex Grid</span><span class="kv-val mono">R = ${esc(meth.hex_radius_km ?? 72)} km · ${summary.hex_count ?? "--"} hexes (${summary.land_hex_count ?? "--"} land / ${summary.water_hex_count ?? "--"} water)</span></div>
         <div class="kv-box"><span class="kv-label">Canonical Sovereign Roster</span><span class="kv-val mono">${esc(meth.country_count ?? 197)} Nations · ${summary.city_count ?? "--"} Cities · ${summary.chokepoint_count ?? 12} Chokepoints</span></div>
         <div class="kv-box"><span class="kv-label">Missing Data Policy</span><span class="kv-val">${esc(meth.imputation_policy ?? "World Bank mrv=5 -> doctrine median -> global median")}</span></div>

@@ -75,6 +75,7 @@ export function makeGrid(gridMeta, hexesArg) {
 
   const size = hexes.length;
   const radius = Number(meta.radius_km ?? meta.radius ?? 55.0);
+  const lon0 = Number(meta.lon0 ?? 0.0);
   const byQR = new Map();
   const byId = new Map();
 
@@ -128,6 +129,7 @@ export function makeGrid(gridMeta, hexesArg) {
   return {
     size,
     radius,
+    lon0,
     hexes,
     byId,
     byQR,
