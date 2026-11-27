@@ -4,7 +4,7 @@
  * pointer hex picking, keyboard shortcuts, localStorage autosave/resume, and simulation loop.
  */
 
-import { worldToAxial } from "./hex.js";
+import { pickNearestHex } from "./hex.js";
 import { prepareWorld, LENSES } from "./world.js";
 import { Camera } from "./camera.js";
 import { drawStatic, drawOverlay } from "./render/map.js";
@@ -77,25 +77,6 @@ function cloneHexWorld(rawHexWorld) {
   return structuredClone(rawHexWorld);
 }
 
-function pickNearestHex(worldState, xKm, yKm) {
-  if (!worldState?.grid || !worldState?.hexes?.length) return -1;
-  const radius = worldState.grid.radius ?? 55;
-  const [q, r] = worldToAxial(xKm, yKm, radius);
-  const direct = worldState.grid.at(q, r);
-  if (direct >= 0) return direct;
-
-  let best = -1;
-  let bestDist2 = (radius * 1.45) ** 2;
-  for (let i = 0; i < worldState.hexes.length; i++) {
-    const h = worldState.hexes[i];
-    const d2 = (h.x_km - xKm) ** 2 + (h.y_km - yKm) ** 2;
-    if (d2 < bestDist2) {
-      bestDist2 = d2;
-      best = i;
-    }
-  }
-  return best;
-}
 
 async function bootstrap() {
   const bootOverlay = document.getElementById("boot-overlay");
@@ -350,7 +331,8 @@ async function bootstrap() {
       if (camera.zoom < 0.28) camera.zoom = 0.28;
       camera._clampPosition();
       if (selectNearest) {
-        const hit = pickNearestHex(app.worldState, xKm, yKm);
+        const snapOpts = typeof selectNearest === "object" ? selectNearest : null;
+        const hit = pickNearestHex(app.worldState, xKm, yKm, snapOpts);
         if (hit >= 0) selectHex(hit);
       }
       app.panels?.drawMinimap();

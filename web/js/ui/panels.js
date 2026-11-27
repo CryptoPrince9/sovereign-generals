@@ -704,7 +704,7 @@ export function initPanels(app) {
           <div class="hub-list">
             ${hubs
               .map(([name, lat, lon], i) => `
-                <button class="hub-pill" type="button" data-hub-lat="${Number(lat)}" data-hub-lon="${Number(lon)}" data-hub-name="${esc(name)}">
+                <button class="hub-pill" type="button" data-hub-lat="${Number(lat)}" data-hub-lon="${Number(lon)}" data-hub-iso="${esc(country.iso3)}" data-hub-name="${esc(name)}">
                   <span><strong>${esc(name)}</strong> ${i === 0 ? '<span class="iso-pill">CAP</span>' : ""}</span>
                   <span class="muted mono">${Number(lat).toFixed(2)}°, ${Number(lon).toFixed(2)}°</span>
                 </button>
@@ -1587,8 +1587,9 @@ export function initPanels(app) {
       app.audio?.playClick();
       const lat = Number(hubBtn.dataset.hubLat);
       const lon = Number(hubBtn.dataset.hubLon);
+      const preferIso = hubBtn.dataset.hubIso || app.uiState?.selectedIso3 || app.sim?.playerIso3 || null;
       const [xKm, yKm] = equalEarthKm(lat, lon, app.worldState?.lon0 ?? app.worldState?.grid?.lon0 ?? 0.0);
-      app.panToWorld(xKm, yKm, true);
+      app.panToWorld(xKm, yKm, { preferLand: true, preferIso });
     }
   });
 

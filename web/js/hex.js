@@ -139,3 +139,49 @@ export function makeGrid(gridMeta, hexesArg) {
     distance,
   };
 }
+
+/**
+ * Find the nearest hex index to world coordinates (xKm, yKm).
+ * When `opts.preferLand` is set (e.g. panning to a coastal city hub), skips ocean hexes
+ * and prioritizes land hexes owned by `opts.preferIso`.
+ * @param {object} worldState
+ * @param {number} xKm
+ * @param {number} yKm
+ * @param {{preferLand?: boolean, preferIso?: string|null, maxDistKm?: number}|null} [opts]
+ * @returns {number}
+ */
+export function pickNearestHex(worldState, xKm, yKm, opts = null) {
+  if (!worldState?.grid || !worldState?.hexes?.length) return -1;
+  const radius = worldState.grid.radius ?? 55;
+  const preferLand = Boolean(opts?.preferLand);
+  const preferIso = opts?.preferIso ?? null;
+  const maxDistKm = Number(opts?.maxDistKm ?? radius * (preferLand ? 3.2 : 1.45));
+  const [q, r] = worldToAxial(xKm, yKm, radius);
+  const direct = worldState.grid.at(q, r);
+  const ownerOf = (idx, h) => worldState.ownerByHex?.[idx] ?? h?.owner_iso3 ?? null;
+
+  if (direct >= 0) {
+    const dh = worldState.hexes[direct];
+    const directOwner = ownerOf(direct, dh);
+    if (!preferLand || (!dh.water && (!preferIso || directOwner === preferIso))) {
+      return direct;
+    }
+  }
+
+  let best = -1;
+  let bestScore = Infinity;
+  const maxDist2 = maxDistKm ** 2;
+  const isoPenalty = (radius * 1.4) ** 2;
+  for (let i = 0; i < worldState.hexes.length; i++) {
+    const h = worldState.hexes[i];
+    if (preferLand && h.water) continue;
+    const d2 = (h.x_km - xKm) ** 2 + (h.y_km - yKm) ** 2;
+    if (d2 > maxDist2) continue;
+    const score = d2 + (preferIso && ownerOf(i, h) !== preferIso ? isoPenalty : 0);
+    if (score < bestScore) {
+      bestScore = score;
+      best = i;
+    }
+  }
+  return best >= 0 ? best : direct;
+}

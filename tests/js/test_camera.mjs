@@ -465,4 +465,15 @@ test("equalEarthKm defaults to lon0=0.0 and prepareWorld propagates grid lon0 fo
   );
   assert.equal(worldGlobal.lon0, 0.0);
   assert.equal(worldGlobal.grid.lon0, 0.0);
+
+  // Verify coastal hub coordinates (e.g. Alexandria 31.20°N, 29.92°E) snap to Egyptian land hex, not offshore ocean
+  const { pickNearestHex } = await import("../../web/js/hex.js");
+  const hexWorld = JSON.parse(fs.readFileSync(path.join(ROOT, "data/hex_world.json"), "utf8"));
+  const countries = JSON.parse(fs.readFileSync(path.join(ROOT, "data/countries.json"), "utf8"));
+  const cities = JSON.parse(fs.readFileSync(path.join(ROOT, "data/cities.json"), "utf8"));
+  const realWorld = prepareWorld(hexWorld, countries, cities, null);
+  const alexIdx = pickNearestHex(realWorld, xZero, yZero, { preferLand: true, preferIso: "EGY" });
+  assert.ok(alexIdx >= 0, "Alexandria should snap to a valid land hex");
+  assert.equal(realWorld.hexes[alexIdx].water, false, "Alexandria hub snap must not select an ocean hex");
+  assert.equal(realWorld.hexes[alexIdx].owner_iso3, "EGY", "Alexandria hub snap must select an Egyptian land hex");
 });
