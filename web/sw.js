@@ -1,4 +1,4 @@
-const CACHE_NAME = "sovereign-generals-shell-v1";
+const CACHE_NAME = "sovereign-generals-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -51,6 +51,7 @@ self.addEventListener("fetch", (event) => {
   const isNetworkFirst =
     url.pathname.includes("/data/") ||
     url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css") ||
     url.pathname.endsWith("ad-config.json") ||
     req.mode === "navigate";
 
