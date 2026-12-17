@@ -1,0 +1,4 @@
+# Sovereign Generals — Authorized Digital Sellers (ads.txt)
+# Replace pub-0000000000000000 with your active Google AdSense Publisher ID before AdSense review,
+# and set the matching "ca-pub-..." client + ad slot inside web/ad-config.json.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

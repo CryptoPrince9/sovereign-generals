@@ -28,6 +28,7 @@ import { initPanels } from "./ui/panels.js";
 import { initAlmanac } from "./ui/almanac.js";
 import { initTutorial } from "./ui/tutorial.js";
 import { initCertificate, loadStoredPlayerName, saveStoredPlayerName } from "./ui/certificate.js";
+import { initFootnoteAds } from "./monetization.js";
 
 const SAVE_STORAGE_KEY = "sovereign_generals_save_v1";
 const SATELLITE_STORAGE_KEY = "sovereign_generals_satellite_v1";
@@ -204,6 +205,70 @@ async function bootstrap() {
         localStorage.removeItem(SAVE_STORAGE_KEY);
       } catch {
         // Ignore.
+      }
+    },
+
+    exportCampaignJson() {
+      const targetSim = app.simState;
+      let raw = null;
+      if (targetSim) {
+        raw = JSON.stringify(exportSaveState(targetSim, app.worldState), null, 2);
+      } else {
+        try {
+          raw = localStorage.getItem(SAVE_STORAGE_KEY);
+        } catch {
+          raw = null;
+        }
+      }
+      if (!raw) {
+        app.panels?.showToast("Start or load a campaign first before exporting a save file.", "warn");
+        return false;
+      }
+      const parsedIso = targetSim?.playerIso3 ?? "campaign";
+      const parsedWk = targetSim?.tickWeek ?? 0;
+      const blob = new Blob([raw], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sovereign-generals-${parsedIso}-wk${parsedWk}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      app.panels?.showToast(`Exported save (${parsedIso}, Wk ${parsedWk}).`, "ok");
+      return true;
+    },
+
+    importCampaignJson(rawJson) {
+      try {
+        const parsed = typeof rawJson === "string" ? JSON.parse(rawJson) : rawJson;
+        if (!parsed || typeof parsed !== "object" || !parsed.playerIso3 || !parsed.provinces) {
+          throw new Error("Invalid Sovereign Generals save structure");
+        }
+        try {
+          localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(parsed));
+        } catch {
+          // Proceed in memory even under blocked storage
+        }
+        app.worldState = prepareWorld(cloneHexWorld(rawHexWorld), app.countriesData, citiesData, app.liveOverlay);
+        app.simState = hydrateSaveState(parsed, app.worldState);
+        lastNonZeroSpeed = app.simState.speed > 0 ? app.simState.speed : 1;
+        lastPlayerBrownout = false;
+        const iso3 = app.simState.playerIso3;
+        app.uiState.selectedCountryIso3 = iso3;
+        app.uiState.selectedHexIdx = app.simState.provinces?.[iso3]?.capitalHexIdx ?? null;
+        app.uiState.selectedUnitId = null;
+        app.uiState.moveTargetMode = false;
+        cacheVp = null;
+        app.markStaticDirty();
+        camera.fitCountry(app.worldState, iso3, 72);
+        app.panels?.closeLauncher();
+        app.panels?.renderAll();
+        app.panels?.showToast(`Imported save: ${iso3} at Week ${app.simState.tickWeek}`, "ok");
+        return true;
+      } catch (err) {
+        app.panels?.showToast(`Import failed: ${err.message}`, "danger");
+        return false;
       }
     },
 
@@ -584,11 +649,17 @@ async function bootstrap() {
     app.panels?.renderSidebar();
   }
 
-  // Initialize UI modules
+  // Initialize UI modules & Footnote Ads
   app.panels = initPanels(app);
   app.almanac = initAlmanac(dataStore, app);
   app.tutorial = initTutorial(app);
   app.certificate = initCertificate(app);
+  app.footnoteAds = initFootnoteAds(app);
+
+  // Register Offline PWA Service Worker cleanly (no-op on file: or unsupported contexts)
+  if (typeof navigator !== "undefined" && "serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("./sw.js").catch(() => null);
+  }
 
   // Canvas resize management
   function syncCanvasSize() {
@@ -609,30 +680,73 @@ async function bootstrap() {
     new ResizeObserver(syncCanvasSize).observe(document.getElementById("map-stage"));
   }
 
-  // Pointer Pan / Zoom / Hex Picking
+  // Pointer Pan / Touch Pinch-Zoom / Hex Picking
+  const activePointers = new Map();
   let dragging = false;
+  let wasMultiTouch = false;
   let dragMovedPx = 0;
   let lastPtrX = 0;
   let lastPtrY = 0;
+  let pinchLastDist = 0;
 
   function canvasClientToCss(ev) {
     const r = mapCanvas.getBoundingClientRect();
     return [ev.clientX - r.left, ev.clientY - r.top];
   }
 
+  function getPinchStats() {
+    const pts = [...activePointers.values()];
+    if (pts.length < 2) return null;
+    const dx = pts[1].x - pts[0].x;
+    const dy = pts[1].y - pts[0].y;
+    return {
+      dist: Math.hypot(dx, dy),
+      cx: (pts[0].x + pts[1].x) / 2,
+      cy: (pts[0].y + pts[1].y) / 2,
+    };
+  }
+
   mapCanvas.addEventListener("pointerdown", (ev) => {
     audio.unlock();
-    if (ev.button !== 0) return;
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    const [cx, cy] = canvasClientToCss(ev);
+    activePointers.set(ev.pointerId, { x: cx, y: cy });
+    mapCanvas.setPointerCapture?.(ev.pointerId);
+
+    if (activePointers.size >= 2) {
+      wasMultiTouch = true;
+      dragging = false;
+      pinchLastDist = getPinchStats()?.dist ?? 0;
+      return;
+    }
+
+    wasMultiTouch = false;
     dragging = true;
     dragMovedPx = 0;
     lastPtrX = ev.clientX;
     lastPtrY = ev.clientY;
     mapCanvas.classList.add("panning");
-    mapCanvas.setPointerCapture?.(ev.pointerId);
   });
 
   mapCanvas.addEventListener("pointermove", (ev) => {
     const [cx, cy] = canvasClientToCss(ev);
+    if (activePointers.has(ev.pointerId)) {
+      activePointers.set(ev.pointerId, { x: cx, y: cy });
+    }
+
+    if (activePointers.size >= 2) {
+      const pinch = getPinchStats();
+      if (pinch && pinchLastDist > 10 && pinch.dist > 10) {
+        const factor = pinch.dist / pinchLastDist;
+        if (Math.abs(factor - 1) > 0.004) {
+          camera.zoomAt(factor, pinch.cx, pinch.cy);
+          app.panels?.drawMinimap();
+        }
+      }
+      pinchLastDist = pinch?.dist ?? pinchLastDist;
+      return;
+    }
+
     if (dragging) {
       const dx = ev.clientX - lastPtrX;
       const dy = ev.clientY - lastPtrY;
@@ -651,11 +765,25 @@ async function bootstrap() {
     app.panels?.updateTooltip(ev.clientX, ev.clientY, app.uiState.hoveredHexIdx);
   });
 
+  function clearPointer(ev) {
+    activePointers.delete(ev.pointerId);
+    if (activePointers.size < 2) {
+      pinchLastDist = 0;
+    }
+  }
+
+  mapCanvas.addEventListener("pointercancel", (ev) => {
+    clearPointer(ev);
+    dragging = false;
+    mapCanvas.classList.remove("panning");
+  });
+
   mapCanvas.addEventListener("pointerup", (ev) => {
+    clearPointer(ev);
     if (!dragging) return;
     dragging = false;
     mapCanvas.classList.remove("panning");
-    if (dragMovedPx >= 6) return;
+    if (wasMultiTouch || dragMovedPx >= 6) return;
 
     const [cx, cy] = canvasClientToCss(ev);
     const [wx, wy] = camera.screenToWorld(cx, cy);

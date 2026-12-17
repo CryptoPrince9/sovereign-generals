@@ -73,7 +73,7 @@ a:focus-visible {
 
 #app-shell {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
   width: 100vw;
   height: 100vh;
   overflow: hidden;
@@ -708,7 +708,7 @@ a:focus-visible {
 
 .sidebar-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
 }
@@ -1140,13 +1140,83 @@ a:focus-visible {
 
 .toast-stack {
   position: fixed;
-  bottom: 14px;
+  bottom: 58px;
   right: 396px;
   display: flex;
   flex-direction: column;
   gap: 6px;
   z-index: 60;
   pointer-events: none;
+}
+
+/* Footnote Ad & Free-Market Distribution Bar */
+.footnote-ad-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 5px 12px;
+  background: linear-gradient(180deg, #0b1320 0%, #060a11 100%);
+  border-top: 1px solid var(--border-strong);
+  z-index: 19;
+  font-size: 11.5px;
+}
+
+.footnote-ad-bar.minimized {
+  min-height: 28px;
+  padding: 2px 10px;
+}
+
+.footnote-inner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.footnote-copy,
+.footnote-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.footnote-text {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footnote-network-slot {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.footnote-actions,
+.footnote-min-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.footnote-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 11px;
+}
+
+.footnote-link:hover {
+  color: var(--cyan);
+  text-decoration: underline;
 }
 
 .toast {
@@ -1168,8 +1238,11 @@ a:focus-visible {
   #workspace {
     grid-template-columns: 1fr 320px;
   }
+  .floating-left-stack {
+    max-width: min(360px, calc(100% - 295px));
+  }
   .live-wire-panel {
-    width: 280px;
+    width: 270px;
   }
   .toast-stack {
     right: 336px;
@@ -1184,9 +1257,30 @@ a:focus-visible {
     height: auto;
     min-height: 100vh;
   }
+  .brand-sub {
+    display: none;
+  }
   #workspace {
     grid-template-columns: 1fr;
-    grid-template-rows: 62vh auto;
+    grid-template-rows: 60vh auto;
+  }
+  .floating-left-stack {
+    max-width: calc(100% - 20px);
+  }
+  .live-wire-panel {
+    width: min(260px, calc(100% - 20px));
+    max-height: 185px;
+    top: auto;
+    bottom: 84px;
+    right: 10px;
+  }
+  .minimap-panel {
+    display: none;
+  }
+  .lens-dock {
+    left: 10px;
+    right: 10px;
+    max-width: calc(100% - 20px);
   }
   #sidebar {
     border-left: none;
@@ -1194,6 +1288,22 @@ a:focus-visible {
   }
   .toast-stack {
     right: 14px;
+    bottom: 54px;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar-brand,
+  .topbar-yields,
+  .topbar-controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .lens-legend {
+    display: none;
+  }
+  .footnote-text {
+    white-space: normal;
   }
 }
 

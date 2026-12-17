@@ -238,6 +238,13 @@ export function initPanels(app) {
   let minimapCacheCanvas = null;
   let minimapCacheKey = "";
 
+  function setMemoizedHtml(node, key, sig, buildHtml) {
+    if (!node) return;
+    if (node.dataset[key] === sig) return;
+    node.dataset[key] = sig;
+    node.innerHTML = buildHtml();
+  }
+
   function showToast(message, variant = "info", durationMs = 4200) {
     if (!el.toastStack) return;
     const node = document.createElement("div");
@@ -719,13 +726,15 @@ export function initPanels(app) {
       }
     }
 
-    // 3. Regional Hubs Card (Laayoune/Dakhla under MAR, Hargeisa/Garowe under SOM, etc.)
+    // 3. Regional Hubs Card (memoized by active country so weekly ticks never detach clicks)
     if (el.inspectorHubsCard) {
       const hubs = country?.hubs ?? [];
-      if (!country || hubs.length === 0) {
-        el.inspectorHubsCard.innerHTML = `<h3>Regional Hubs</h3><p class="muted">No subnational hubs listed.</p>`;
-      } else {
-        el.inspectorHubsCard.innerHTML = `
+      const hubsSig = `${activeIso ?? "none"}:${hubs.length}`;
+      setMemoizedHtml(el.inspectorHubsCard, "hubsSig", hubsSig, () => {
+        if (!country || hubs.length === 0) {
+          return `<h3>Regional Hubs</h3><p class="muted">No subnational hubs listed.</p>`;
+        }
+        return `
           <h3>${esc(country.name)} Hubs</h3>
           <div class="hub-list">
             ${hubs
@@ -738,7 +747,7 @@ export function initPanels(app) {
               .join("")}
           </div>
         `;
-      }
+      });
     }
 
     // 4. Build Menu (memoized by hex/ownership/affordability/live-weather so ticks never detach mid-click)
@@ -799,14 +808,19 @@ export function initPanels(app) {
       }
     }
 
-    // 5. Forces & Deployment
+    // 5. Forces & Deployment (memoized by hex/ownership/affordability/unit positions so clicks never drop mid-tick)
     if (el.inspectorForcesCard) {
       const canDeploy = Boolean(hex && !hex.water && ownerIso === sim.playerIso3);
       const nat = sim.nations?.[sim.playerIso3];
       const playerUnits = (sim.units ?? []).filter((u) => u.ownerIso3 === sim.playerIso3);
       const atCap = playerUnits.length >= (nat?.forceCap ?? 0);
+      const uAfford = Object.values(UNIT_CATALOG).map((u) => ((nat?.treasuryB ?? 0) >= u.costB ? "1" : "0")).join("");
+      const uState = playerUnits
+        .map((u) => `${u.id}:${u.hexIdx}:${Math.round(u.hp)}:${Math.round(u.readiness * 10)}:${u.supplied ? 1 : 0}:${u.pathQueue?.length ?? 0}`)
+        .join("|");
+      const forcesSig = `${sim.playerIso3}:${hex?.id ?? "none"}:${canDeploy ? 1 : 0}:${atCap ? 1 : 0}:${uAfford}:${app.uiState.selectedUnitId ?? ""}:${uState}`;
 
-      el.inspectorForcesCard.innerHTML = `
+      setMemoizedHtml(el.inspectorForcesCard, "forcesSig", forcesSig, () => `
         <div class="card-head">
           <h3>Task Forces (${playerUnits.length}/${nat?.forceCap ?? 0})</h3>
           <span class="muted" style="font-size:10.5px;">${canDeploy ? `Deploy @ #${hex.id}` : "Select owned hex"}</span>
@@ -857,7 +871,7 @@ export function initPanels(app) {
                   .join("")
           }
         </div>
-      `;
+      `);
     }
   }
 
@@ -1153,7 +1167,7 @@ export function initPanels(app) {
 
     if (el.diploPathsCard) {
       if (!targetIso || !rel || !targetProv) {
-        el.diploPathsCard.innerHTML = `<h3>4-Path Statecraft</h3><p class="muted">Select a sovereign target above.</p>`;
+        setMemoizedHtml(el.diploPathsCard, "diploPathsSig", "none", () => `<h3>4-Path Statecraft</h3><p class="muted">Select a sovereign target above.</p>`);
       } else {
         const atWar = rel.pact === "war" || playerNat?.atWarWith?.includes(targetIso);
         const charterDisc = playerNat?.unlockedPowers?.includes("union_charter") ? 15 : 0;
@@ -1163,8 +1177,9 @@ export function initPanels(app) {
             : rel.pact === "trade" || rel.pact === "alliance"
               ? "Form Confederation & Grid Compact"
               : "Sign Trade & Grid Compact";
+        const dSig = `${playerIso}:${targetIso}:${rel.pact}:${atWar ? 1 : 0}:${Math.round(rel.affinity)}:${Math.round(playerProv?.legitimacy ?? 0)}:${charterDisc}`;
 
-        el.diploPathsCard.innerHTML = `
+        setMemoizedHtml(el.diploPathsCard, "diploPathsSig", dSig, () => `
           <h3>4-Path Unification &amp; Conflict</h3>
           <div class="build-grid">
             <div class="action-row">
@@ -1196,7 +1211,7 @@ export function initPanels(app) {
               <button class="btn btn-xs ${atWar ? "btn-gold" : "btn-danger"}" type="button" data-unify-path="${atWar ? "ceasefire" : "war"}">${atWar ? "Ceasefire" : "Declare War"}</button>
             </div>
           </div>
-        `;
+        `);
       }
     }
 
@@ -1208,9 +1223,13 @@ export function initPanels(app) {
         seen.add(cp);
         cps.push(cp);
       }
+      const chokeSig = `${playerIso}:${cps.map((cp) => {
+        const canToggle = (cp.blockaded && cp.blockadedBy === playerIso) || canControlChokepoint(sim, world, cp, playerIso);
+        return `${cp.name}:${cp.controllerIso3 ?? ""}:${cp.blockaded ? 1 : 0}:${canToggle ? 1 : 0}:${(cp.tollRevenueB ?? 0).toFixed(2)}`;
+      }).join("|")}`;
 
-      el.chokepointsCard.innerHTML = `
-        <h3>Maritime Chokepoints (8 Gates)</h3>
+      setMemoizedHtml(el.chokepointsCard, "chokeSig", chokeSig, () => `
+        <h3>Maritime Chokepoints (${cps.length} Gates)</h3>
         <div class="choke-list">
           ${cps
             .map((cp) => {
@@ -1235,7 +1254,7 @@ export function initPanels(app) {
             })
             .join("")}
         </div>
-      `;
+      `);
     }
   }
 
@@ -1245,7 +1264,8 @@ export function initPanels(app) {
 
     if (el.pendingCrisesCard) {
       const pending = sim.pendingCrises ?? [];
-      el.pendingCrisesCard.innerHTML = `
+      const crisesSig = `${pending.length}:${pending.map((c) => c.id).join("|")}`;
+      setMemoizedHtml(el.pendingCrisesCard, "crisesSig", crisesSig, () => `
         <h3>Pending Crisis Decisions (${pending.length})</h3>
         ${
           pending.length === 0
@@ -1266,12 +1286,13 @@ export function initPanels(app) {
                   .join("")}
               </div>`
         }
-      `;
+      `);
     }
 
     if (el.activeHazardsCard) {
       const hazards = sim.activeHazards ?? [];
-      el.activeHazardsCard.innerHTML = `
+      const hazardsSig = `${hazards.length}:${hazards.slice(0, 15).map((hz) => hz.id ?? hz.title).join("|")}`;
+      setMemoizedHtml(el.activeHazardsCard, "hazardsSig", hazardsSig, () => `
         <h3>Live USGS &amp; EONET Hazards (${hazards.length})</h3>
         ${
           hazards.length === 0
@@ -1294,7 +1315,7 @@ export function initPanels(app) {
                   .join("")}
               </div>`
         }
-      `;
+      `);
     }
 
     if (el.campaignHistoryCard) {
@@ -1519,6 +1540,30 @@ export function initPanels(app) {
 
   // Wire UI Events
   populateLauncherDoctrines();
+  if (typeof window !== "undefined" && window.innerWidth <= 820 && el.liveWire) {
+    el.liveWire.classList.add("collapsed");
+    if (el.liveWireToggle) el.liveWireToggle.textContent = "▸";
+  }
+
+  document.getElementById("btn-launcher-export-save")?.addEventListener("click", () => {
+    app.audio?.playClick();
+    app.exportCampaignJson?.();
+  });
+  const importInput = document.getElementById("input-import-save");
+  document.getElementById("btn-launcher-import-save")?.addEventListener("click", () => {
+    app.audio?.playClick();
+    importInput?.click();
+  });
+  importInput?.addEventListener("change", async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    try {
+      const txt = await file.text();
+      app.importCampaignJson?.(txt);
+    } finally {
+      ev.target.value = "";
+    }
+  });
 
   el.btnOpenLauncher?.addEventListener("click", () => {
     app.audio?.playClick();

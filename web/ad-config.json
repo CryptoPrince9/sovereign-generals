@@ -1,0 +1,46 @@
+{
+  "enabled": true,
+  "provider": "auto",
+  "position": "footnote",
+  "adsense": {
+    "client": "",
+    "slot": "",
+    "format": "horizontal",
+    "fullWidthResponsive": true
+  },
+  "ethicalads": {
+    "publisher": "",
+    "type": "text"
+  },
+  "aads": {
+    "unitId": "",
+    "size": "728x90"
+  },
+  "rotateSeconds": 18,
+  "footnoteCampaigns": [
+    {
+      "tag": "FOOTNOTE AD SLOT",
+      "title": "Free Open-Market Edition — Configure Google AdSense, EthicalAds, or A-Ads in ad-config.json",
+      "cta": "Monetization Setup",
+      "action": "open_markets_info"
+    },
+    {
+      "tag": "INSTALL FREE",
+      "title": "Play Offline Anytime — Install Sovereign Generals as a Free Desktop & Mobile App (PWA)",
+      "cta": "Install App",
+      "action": "install_pwa"
+    },
+    {
+      "tag": "OPEN TELEMETRY",
+      "title": "Powered by Live World Bank WDI · Open-Meteo · NASA Blue Marble · EONET & USGS Quake Feeds",
+      "cta": "Audit Sources",
+      "action": "open_almanac"
+    },
+    {
+      "tag": "FREE PORTALS",
+      "title": "Available Free Across Web, Windows MS Store PWA, Android TWA & itch.io HTML5 Bundles",
+      "cta": "Export Save",
+      "action": "export_save"
+    }
+  ]
+}

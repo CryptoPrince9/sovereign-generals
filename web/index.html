@@ -2,9 +2,42 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sovereign Generals — 197-Nation Global Live Command</title>
+  <meta name="description" content="Free 197-nation real-time global strategy, power grid, and PESTEL macro-economic command game powered by live weather, FX, earthquake, hazard, and World Bank telemetry." />
+  <meta name="theme-color" content="#0d1520" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Sovereign Generals — 197-Nation Global Live Command" />
+  <meta property="og:description" content="Command any of 197 sovereign nations on an Equal Earth NASA Blue Marble hex map with real live PESTEL telemetry, power grids, diplomacy, and victory certificates." />
+  <meta property="og:url" content="https://cryptoprince9.github.io/sovereign-generals/" />
+  <meta property="og:image" content="https://cryptoprince9.github.io/sovereign-generals/assets/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Sovereign Generals — Free Global Strategy" />
+  <meta name="twitter:description" content="Free browser & PWA strategy command across 197 nations with live PESTEL & climate data." />
+  <link rel="canonical" href="https://cryptoprince9.github.io/sovereign-generals/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="css/style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Sovereign Generals",
+    "genre": ["Strategy", "Simulation", "Educational"],
+    "gamePlatform": ["Web Browser", "PWA", "Desktop", "Mobile"],
+    "applicationCategory": "Game",
+    "operatingSystem": "Any",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
 </head>
 <body>
   <div id="app-shell">
@@ -201,6 +234,9 @@
       </aside>
     </main>
 
+    <!-- Non-Intrusive Footnote Ad & Free-Market Distribution Bar -->
+    <footer id="footnote-ad-bar" class="footnote-ad-bar" role="contentinfo" aria-label="Footnote Ad &amp; Open Data Strip"></footer>
+
     <!-- Toast Notifications -->
     <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
   </div>
@@ -242,6 +278,9 @@
           <span>Live Hazard Shocks</span>
         </label>
         <button id="btn-launcher-tutorial" class="btn btn-gold" type="button" title="Launch interactive guided leadership tutorial">Interactive Tutorial</button>
+        <button id="btn-launcher-import-save" class="btn" type="button" title="Load a portable campaign .json file (itch.io / cross-device saves)">Import Save</button>
+        <button id="btn-launcher-export-save" class="btn" type="button" title="Download active campaign as a .json save file">Export Save</button>
+        <input id="input-import-save" type="file" accept="application/json,.json" class="hidden" aria-hidden="true" />
       </div>
 
       <div id="launcher-country-grid" class="launcher-grid"></div>

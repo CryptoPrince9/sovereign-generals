@@ -1,0 +1,50 @@
+{
+  "id": "./?source=pwa",
+  "name": "Sovereign Generals — 197-Nation Global Live Command",
+  "short_name": "Sovereign Generals",
+  "description": "Free 197-nation real-time strategy & macro-energy command game powered by live weather, FX, earthquake, hazard, and World Bank data.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#070c14",
+  "theme_color": "#0d1520",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["games", "strategy", "education", "simulation"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Global Command",
+      "short_name": "Play Now",
+      "description": "Launch Sovereign Generals across 197 nations",
+      "url": "./"
+    },
+    {
+      "name": "Privacy & Footnote Ads",
+      "short_name": "Privacy",
+      "description": "View privacy and footnote ad disclosure",
+      "url": "./privacy.html"
+    }
+  ]
+}

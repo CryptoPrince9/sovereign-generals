@@ -19,6 +19,7 @@ data_pipeline/raw_cache/
 .worktrees/
 .superpowers/
 _site/
+dist/
 
 # OS & Editor
 .DS_Store

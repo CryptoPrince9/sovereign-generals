@@ -18,10 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-verify-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -55,13 +52,16 @@ jobs:
           for f in $(find web/js -name '*.js'); do node --check "$f"; done
           node --test tests/js/*.mjs
 
-      - name: Assemble static GitHub Pages bundle
-        run: |
-          rm -rf _site
-          mkdir -p _site/data
-          cp -r web/* _site/
-          cp data/*.json _site/data/
-          touch _site/.nojekyll
+      - name: Assemble GitHub Pages site & Free-Market HTML5 portal bundle
+        run: uv run python scripts/build_markets.py --site-dir _site --dist-dir dist
+
+      - name: Upload free-market HTML5 portal bundle (itch.io / GameJolt / CrazyGames)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sovereign-generals-html5-portal
+          path: dist/sovereign-generals-html5-portal.zip
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -71,6 +71,14 @@ jobs:
         with:
           path: _site
 
+  deploy:
+    needs: build
+    if: always() && needs.build.result == 'success'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
